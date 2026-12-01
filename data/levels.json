@@ -1,0 +1,32 @@
+[
+  {
+    "id": 1,
+    "name": "找到 45°",
+    "firstAngle": 0,
+    "rotateFirst": false,
+    "target": 0.25,
+    "tolerance": 0.02,
+    "holdMs": 1000,
+    "hint": "试着把第二片偏振片转到 45° 附近。"
+  },
+  {
+    "id": 2,
+    "name": "更暗一点",
+    "firstAngle": 0,
+    "rotateFirst": false,
+    "target": 0.125,
+    "tolerance": 0.02,
+    "holdMs": 1000,
+    "hint": "提示：两片夹角 60° 时会更暗。"
+  },
+  {
+    "id": 3,
+    "name": "两片都能转",
+    "firstAngle": 30,
+    "rotateFirst": true,
+    "target": 0.05,
+    "tolerance": 0.02,
+    "holdMs": 1000,
+    "hint": "第一片也能转了。两片各自是多少不重要，重要的是它们的夹角。"
+  }
+]

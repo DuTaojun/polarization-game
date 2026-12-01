@@ -1,0 +1,136 @@
+:root {
+  color-scheme: light;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+  background: #f7f7f4;
+  color: #2c2c2a;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding: 32px 16px;
+  display: flex;
+  justify-content: center;
+}
+
+.wrap {
+  width: 100%;
+  max-width: 760px;
+  background: #ffffff;
+  border: 1px solid #e3e1da;
+  border-radius: 16px;
+  padding: 28px;
+}
+
+header h1 {
+  font-size: 22px;
+  font-weight: 600;
+  margin: 0 0 6px;
+}
+
+.sub {
+  margin: 0 0 20px;
+  font-size: 14px;
+  color: #6b6a64;
+}
+
+canvas {
+  width: 100%;
+  height: auto;
+  display: block;
+  background: #fbfbf8;
+  border: 1px solid #e8e6df;
+  border-radius: 12px;
+  touch-action: none;
+  cursor: grab;
+}
+
+canvas.dragging { cursor: grabbing; }
+
+.readout {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin: 18px 0 10px;
+}
+
+.label { font-size: 13px; color: #6b6a64; }
+
+#intensity {
+  font-size: 26px;
+  font-variant-numeric: tabular-nums;
+  color: #185fa5;
+}
+
+.target-label {
+  margin-left: auto;
+  font-size: 13px;
+  color: #5f5e5a;
+}
+
+.bar {
+  position: relative;
+  height: 12px;
+  background: #eeece6;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.bar-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 0%;
+  background: #85b7eb;
+  border-radius: 6px;
+}
+
+.bar-target {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: #9fe1cb;
+  border-left: 1px solid #0f6e56;
+  border-right: 1px solid #0f6e56;
+}
+
+.hint {
+  margin: 14px 0 4px;
+  font-size: 13px;
+  color: #6b6a64;
+}
+
+.status {
+  margin: 0;
+  min-height: 22px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #993c1d;
+}
+
+.status.pass { color: #0f6e56; }
+
+footer {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid #e8e6df;
+}
+
+button {
+  font: inherit;
+  font-size: 14px;
+  padding: 8px 16px;
+  border: 1px solid #b4b2a9;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #2c2c2a;
+  cursor: pointer;
+}
+
+button:hover { background: #f1efe8; }
+
+.tip, .progress {
+  margin: 10px 0 0;
+  font-size: 12px;
+  color: #888780;
+}
