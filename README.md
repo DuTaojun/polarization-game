@@ -32,6 +32,20 @@
 - 本地运行：在项目根目录执行 `python -m http.server 8000`，浏览器打开 `http://localhost:8000`
 - 不需要安装任何依赖。不要直接双击 `index.html`，浏览器会拦住关卡数据的读取
 
+## 自动演示
+
+`demos/demo.webm` 是一段 28 秒的自动演示：先在真实 Chrome 里把迷宫两关玩通（第二关加半波片转到 22.5°，上下两路都是 0.25），再逐张复盘浏览器实测抓出的五个 bug。视频由 `scripts/record-demo.mjs` 自动生成，无需人工录屏。
+
+`demo/story.html` 是视频后半段的复盘幻灯片，可以单独打开、用左右方向键翻页，也可以加 `?auto=1` 自动播放。视频分镜与实测读数记在 `demos/demo-steps.txt`。
+
+重新生成演示：
+
+```
+python -m http.server 8000          # 另开一个终端先起服务器
+npx playwright-core install ffmpeg  # 首次需要，只装一次
+npm run demo                        # 输出 demos/demo.webm
+```
+
 ## 规则背后的物理
 
 旧版只用马吕斯定律，它是 Jones 向量在一个特例下的结果：
@@ -64,6 +78,7 @@ PBS           透射水平偏振、反射垂直偏振，一束变两路
 - **入口**：`src/app.js` 按 hash 切换模式，切走时清理渲染循环
 - **关卡数据**：`data/` 下四个 JSON，参数集中，判定和提示都从这里读
 - **测试**：物理验算 + 逻辑测试 + 两个浏览器实测脚本
+- **自动演示**：`scripts/record-demo.mjs` 真实浏览器录制 + `demo/story.html` 复盘幻灯片
 
 ## 怎么验证
 
@@ -105,6 +120,14 @@ polarization-game/
 │   ├── lab-check.mjs          浏览器打开与截图
 │   ├── lab-playthrough.mjs    浏览器通关实测
 │   └── browser-check.mjs      旧版浏览器实测
+├── scripts/
+│   ├── record-demo.mjs        自动演示录制脚本
+│   └── upload_to_github.py    早期 REST API 上传脚本
+├── demo/
+│   └── story.html             演示复盘幻灯片
+├── demos/
+│   ├── demo.webm              自动演示视频（28 秒）
+│   └── demo-steps.txt         视频分镜与读数记录
 ├── screenshots/               验证输出与真实画面截图
 ├── README.md                  作品说明
 ├── PROCESS.md                 制作过程记录
