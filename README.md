@@ -34,6 +34,8 @@
 
 ## 自动演示
 
+打开 `demo/index.html` 看演示：页面内嵌视频，下面有复盘幻灯片和分镜记录的入口。
+
 `demos/demo.webm` 是一段 28 秒的自动演示：先在真实 Chrome 里把迷宫两关玩通（第二关加半波片转到 22.5°，上下两路都是 0.25），再逐张复盘浏览器实测抓出的五个 bug。视频由 `scripts/record-demo.mjs` 自动生成，无需人工录屏。
 
 `demo/story.html` 是视频后半段的复盘幻灯片，可以单独打开、用左右方向键翻页，也可以加 `?auto=1` 自动播放。视频分镜与实测读数记在 `demos/demo-steps.txt`。
@@ -124,6 +126,7 @@ polarization-game/
 │   ├── record-demo.mjs        自动演示录制脚本
 │   └── upload_to_github.py    早期 REST API 上传脚本
 ├── demo/
+│   ├── index.html             演示入口页（内嵌视频）
 │   └── story.html             演示复盘幻灯片
 ├── demos/
 │   ├── demo.webm              自动演示视频（28 秒）
