@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>偏振实验室 · 制作演示</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    background: radial-gradient(1200px 700px at 15% 10%, #142a4a 0%, #0b1020 55%, #070a14 100%);
+    color: #e8f1ff;
+    font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    overflow: hidden;
+  }
+  .slide {
+    position: absolute; inset: 0;
+    display: none;
+    padding: 54px 72px;
+    gap: 48px;
+    align-items: center;
+    grid-template-columns: 1fr 1fr;
+  }
+  .slide.active { display: grid; animation: rise .45s ease-out both; }
+  @keyframes rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+  .slide.cover, .slide.end { grid-template-columns: 1fr; text-align: center; align-content: center; }
+  .kicker { color: #6fd3ff; font-size: 15px; letter-spacing: .28em; font-weight: 700; margin-bottom: 18px; }
+  h1 { font-size: 58px; line-height: 1.15; margin: 0 0 20px; letter-spacing: -.02em; }
+  h2 { font-size: 42px; line-height: 1.2; margin: 0 0 18px; }
+  p { font-size: 19px; line-height: 1.75; color: #b9cbe4; margin: 0 0 16px; }
+  .tag { display: inline-block; padding: 6px 14px; border: 1px solid #3b6ea8; border-radius: 999px; color: #8fd0ff; font-size: 14px; margin-bottom: 22px; }
+  .row { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 22px; }
+  .chip { padding: 10px 16px; border-radius: 10px; background: #152b47; color: #d8e8ff; font-size: 16px; }
+  .bad { border-left: 4px solid #ff7a6b; padding-left: 16px; }
+  .good { border-left: 4px solid #5be0a8; padding-left: 16px; }
+  .code { font-family: ui-monospace, Consolas, monospace; font-size: 16px; color: #ffd479; background: #101d33; padding: 14px 18px; border-radius: 10px; display: inline-block; }
+  img { width: 100%; max-height: 560px; object-fit: contain; border-radius: 14px; border: 1px solid #274166; box-shadow: 0 18px 50px rgba(0,0,0,.45); }
+  .caption { font-size: 13px; color: #7e9ac0; margin-top: 10px; }
+  .footer { position: absolute; left: 72px; bottom: 24px; font-size: 13px; color: #5f7ba3; }
+  .num { position: absolute; right: 72px; bottom: 24px; font-size: 13px; color: #5f7ba3; }
+  .bar { position: absolute; left: 0; bottom: 0; height: 3px; background: linear-gradient(90deg,#4fc3ff,#b06bff); width: 0; }
+  .slide.active .bar { animation: progress var(--dur, 5s) linear forwards; }
+  @keyframes progress { to { width: 100%; } }
+</style>
+</head>
+<body>
+
+<section class="slide cover active" data-dur="5">
+  <div class="kicker">POLARIZATION LAB · 制作演示</div>
+  <h1>从单调三关<br>到四个物理玩法</h1>
+  <p>同一套 Jones 向量内核，长出解谜、推理、分束三种新玩法。<br>下面先看迷宫怎么玩，再复盘浏览器实测抓出的五个真 bug。</p>
+  <div class="row">
+    <span class="chip">偏振物理</span><span class="chip">Canvas 光路</span><span class="chip">真实浏览器通关</span>
+  </div>
+</section>
+
+<section class="slide" data-dur="5">
+  <div>
+    <div class="tag">BUG 01 · 读数全变成「—」</div>
+    <h2>选择器重复加井号</h2>
+    <p class="bad">辅助函数写成 <span class="code">$ = (id) =&gt; root.querySelector('#' + id)</span>，调用时却传 <span class="code">$('#t-reset')</span>，拼出 <span class="code">##t-reset</span>，控制台直接抛 invalid selector。</p>
+    <p class="good">改成直接接收完整选择器：<span class="code">$ = (s) =&gt; root.querySelector(s)</span>，四个模式统一处理。重跑实测，读数全部正常。</p>
+  </div>
+  <div><img src="../screenshots/lab-maze.png" alt="迷宫模式读数正常显示"><div class="caption">修复后：迷宫模式四个读数正常显示</div></div>
+  <div class="bar"></div>
+</section>
+
+<section class="slide" data-dur="5">
+  <div>
+    <div class="tag">BUG 02 · 切模式就空指针</div>
+    <h2>旧渲染循环没停</h2>
+    <p class="bad">各模式 <span class="code">mount</span> 是 async，返回的是 Promise。路由直接判断 <span class="code">typeof result === 'function'</span>，永远拿不到清理函数，切走后旧循环还在操作已删除的 DOM。</p>
+    <p class="good">路由改为 <span class="code">await mount()</span> 再取 dispose；加 token，等待期间又切模式就放弃这次结果并清理。页面错误清零。</p>
+  </div>
+  <div><img src="../screenshots/lab-home.png" alt="游戏集首页"><div class="caption">修复后：四个模式可以来回切换</div></div>
+  <div class="bar"></div>
+</section>
+
+<section class="slide" data-dur="5">
+  <div>
+    <div class="tag">BUG 03 · 光路中间断开</div>
+    <h2>透射光被画成偏折</h2>
+    <p class="bad">PBS 画在 y=210，下路透射光却画在 y=280。透射光应该沿原方向直行，不该偏到另一个高度，画面上出现一段空白。</p>
+    <p class="good">把 <span class="code">LOWER_Y</span> 改为等于 <span class="code">PBS_Y</span>，透射光从 PBS 边缘向右画。现在一束光清楚劈成「向上反射」和「向右透射」两路。</p>
+  </div>
+  <div><img src="../screenshots/lab-maze-solved.png" alt="迷宫通关画面"><div class="caption">修复后：两路光束连贯，第二关通关</div></div>
+  <div class="bar"></div>
+</section>
+
+<section class="slide" data-dur="5">
+  <div>
+    <div class="tag">BUG 04 · 元件要拖两次</div>
+    <h2>放下时没进入拖动状态</h2>
+    <p class="bad">通关实测里放下半波片后角度一直是 0°。元件放上去了，但 <span class="code">placeAt</span> 没设置 <span class="code">dragging=true</span>，后续 <span class="code">pointermove</span> 全被忽略。</p>
+    <p class="good">放下元件时直接进入拖动状态，一次手势摆好并旋转。重跑实测：半波片转到 22.5°，上下两路都是 0.25。</p>
+  </div>
+  <div><img src="../screenshots/lab-maze-solved.png" alt="半波片22.5度两路均衡"><div class="caption">修复后：一次手势放到位并旋转</div></div>
+  <div class="bar"></div>
+</section>
+
+<section class="slide" data-dur="5">
+  <div>
+    <div class="tag">BUG 05 · 插了片却没反应</div>
+    <h2>默认角度是 0°</h2>
+    <p class="bad">解谜第一关在 0° 和 90° 之间插一片 0° 偏振片，读数还是 0——这个角度什么都没改变，玩家以为点击无效。</p>
+    <p class="good">先试 22.5°，读数只有 0.063；改成 35°，读数约 0.11，看得见变化又留了调整空间。物理没让步，默认角度改了而已。</p>
+  </div>
+  <div><img src="../screenshots/lab-paradox-solved.png" alt="解谜第一关破解"><div class="caption">修复后：插片立刻有读数，转到 45° 破解</div></div>
+  <div class="bar"></div>
+</section>
+
+<section class="slide end" data-dur="5">
+  <div class="kicker">验收结果</div>
+  <h1>四个模式，真实通关</h1>
+  <p>基础训练拖到 45°；解谜插片破解；侦探选对黑盒；迷宫半波片 22.5° 两路均衡。<br>标量物理、Jones 内核、浏览器通关三层测试全过，控制台零错误。</p>
+  <div class="row" style="justify-content:center">
+    <span class="chip">npm test ✅</span><span class="chip">npm run test:browser ✅</span><span class="chip">四个模式通关 ✅</span>
+  </div>
+</section>
+
+<div class="footer">PROCESS.md · 五个真实 bug 的发现与修复</div>
+<div class="num" id="num"></div>
+
+<script>
+  const slides = [...document.querySelectorAll('.slide')];
+  const params = new URLSearchParams(location.search);
+  let i = Math.max(0, Math.min(slides.length - 1, parseInt(params.get('slide') || '1', 10) - 1));
+  function show(n) {
+    i = (n + slides.length) % slides.length;
+    slides.forEach((s, k) => s.classList.toggle('active', k === i));
+    document.getElementById('num').textContent = `${i + 1} / ${slides.length}`;
+    const s = slides[i];
+    s.style.setProperty('--dur', (s.dataset.dur || 5) + 's');
+    if (params.get('auto') === '1') setTimeout(() => show(i + 1), (s.dataset.dur || 5) * 1000);
+  }
+  show(i);
+  window.showSlide = show;
+  document.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') show(i + 1); if (e.key === 'ArrowLeft') show(i - 1); });
+</script>
+</body>
+</html>
