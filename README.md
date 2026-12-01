@@ -16,7 +16,8 @@
 
 ## 怎么打开
 
-- 在线试玩：待补（GitHub Pages 链接）
+- 代码仓库：https://github.com/DuTaojun/polarization-game
+- 在线试玩：待补（GitHub Pages 链接，Day 5 加上 `index.html` 后填写）
 - 本地运行：在项目根目录执行 `python -m http.server 8000`，浏览器打开 `http://localhost:8000`
 - 不需要安装任何依赖
 
