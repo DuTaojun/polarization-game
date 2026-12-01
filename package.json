@@ -1,9 +1,11 @@
 {
-  "name": "polarization-game",
-  "version": "0.1.0",
+  "name": "polarization-lab",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
+  "description": "偏振实验室：一个 Jones 向量内核上的四种玩法",
   "scripts": {
-    "test": "node tests/physics.test.mjs && node tests/game.test.mjs"
+    "test": "node tests/physics.test.mjs && node tests/game.test.mjs && node tests/jones.test.mjs",
+    "test:browser": "node tests/lab-check.mjs && node tests/lab-playthrough.mjs"
   }
 }

@@ -1,0 +1,51 @@
+[
+  {
+    "id": 1,
+    "name": "消不掉的暗",
+    "story": "两片偏振片已经正交锁死，探测器读数是 0。规则：这两片不许动、不许拿走。你的任务是在中间的空位插进一片元件，让光重新出现。",
+    "goal": "让探测器读数 ≥ 0.10",
+    "fixed": [
+      { "slot": 0, "type": "polarizer", "angle": 0 },
+      { "slot": 2, "type": "polarizer", "angle": 90 }
+    ],
+    "slots": [1],
+    "allowed": ["polarizer"],
+    "target": 0.10,
+    "compare": "gte",
+    "answer": { "slot": 1, "type": "polarizer", "angleRange": [30, 60] },
+    "hint": "只插一片偏振片。想想：光的偏振方向是逐步被转过去的，不是一次跳到 90°。"
+  },
+  {
+    "id": 2,
+    "name": "消不掉的光",
+    "story": "一束光经过一片神秘的 λ/4 波片后，你拿起检偏器转了整整一圈——读数始终是 0.25，永远消不掉。它变成了圆偏振光。请在波片后面再加一片元件，让它能被消光。",
+    "goal": "让某个检偏角度下读数 ≤ 0.02",
+    "fixed": [
+      { "slot": 0, "type": "polarizer", "angle": 0 },
+      { "slot": 1, "type": "quarter", "angle": 45 },
+      { "slot": 3, "type": "polarizer", "angle": 0, "analyzer": true }
+    ],
+    "slots": [2],
+    "allowed": ["quarter", "half", "polarizer"],
+    "target": 0.02,
+    "compare": "lte",
+    "answer": { "slot": 2, "type": "quarter", "angleRange": [120, 150] },
+    "hint": "圆偏振光再过一片 λ/4 波片会变回线偏振。插好后，转动末端的检偏器找消光点。"
+  },
+  {
+    "id": 3,
+    "name": "两个囚徒",
+    "story": "起点 0°，终点 90° 的检偏器，中间有两个空位。这次要插两片偏振片，让探测器读数尽可能大。看看每多插一片，光是变多还是变少。",
+    "goal": "让探测器读数 ≥ 0.20",
+    "fixed": [
+      { "slot": 0, "type": "polarizer", "angle": 0 },
+      { "slot": 3, "type": "polarizer", "angle": 90 }
+    ],
+    "slots": [1, 2],
+    "allowed": ["polarizer"],
+    "target": 0.20,
+    "compare": "gte",
+    "answer": { "slot": 1, "type": "polarizer", "angleRange": [25, 40], "slot2": { "type": "polarizer", "angleRange": [50, 65] } },
+    "hint": "两片分开转，每片只转一点点角度。30° 和 60° 是个不错的起点。"
+  }
+]
