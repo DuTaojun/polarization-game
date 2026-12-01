@@ -138,6 +138,19 @@
 - 游戏逻辑七项测试全过，覆盖三关达标角、保持时间、角度归一化、数据单一来源
 - 本地服务器打开页面，`index.html`、`data/levels.json`、`src/main.js` 都返回 200
 - 逐关手算过目标角：第一关 45°、第二关 60°、第三关夹角约 71.6°
+- 用真实浏览器模拟鼠标拖拽，逐关转到目标角度、等保持时间、确认过关并自动切关，全程走完到"全部通关"。每一关都截了真实画面，见下表
+
+浏览器实测的文字输出存档：`screenshots/browser-walkthrough.txt`。每关拖动后的读数：
+
+```
+初始画面：intensity 0.000，目标 0.250 ± 0.020，进度 1 / 3
+第一关 45°：0.250 → 保持住 0.6 秒 → 过关 → 切到第 2 关
+第二关 60°：0.125 → 保持住 0.7 秒 → 过关 → 切到第 3 关
+第三关 101.565°：0.050 → 保持住 0.7 秒 → 过关
+最终：全部通关。
+```
+
+验证脚本是 `tests/browser-check.mjs`，复用系统 Chrome，不下载浏览器。它是开发时的验证工具，运行需要额外装 `playwright-core`；游戏本身零依赖，不装也能玩。
 
 ---
 
@@ -148,3 +161,10 @@
 | `screenshots/physics-check.txt` | 四组物理验算的原始输出 |
 | `screenshots/angle-before.txt` | 角度归一化之前的输出 |
 | `screenshots/angle-after.txt` | 角度归一化之后的输出 |
+| `screenshots/browser-walkthrough.txt` | 浏览器实测逐关通关的文字输出 |
+| `screenshots/game-level1.png` | 第一关真实画面：拖到 45°，读数 0.250，正在保持 |
+| `screenshots/game-level2.png` | 第二关真实画面：拖到 60°，读数 0.125 |
+| `screenshots/game-level3.png` | 第三关真实画面：两片夹角 71.6°，读数 0.050 |
+| `screenshots/game-all-done.png` | 三关全部通关后的画面 |
+
+四张 PNG 是真实浏览器截图，保存在本地 `screenshots/` 目录，用于录屏和现场演示。GitHub 连接器的文件接口只传文本，没有把 PNG 推上仓库；仓库里对应的是 `browser-walkthrough.txt` 文字记录。

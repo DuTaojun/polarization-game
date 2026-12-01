@@ -80,6 +80,8 @@ npm test
 
 游戏逻辑测试覆盖三关达标角度、保持时间判定、负角度归一化，以及"提示文案与判定值来自同一份 json"。原始输出留在 `screenshots/`。
 
+另外用真实浏览器模拟鼠标拖拽，逐关转到目标角度、等保持时间、确认过关并自动切关，直到"全部通关"。每关的真实画面截图存在 `screenshots/game-level*.png`，通关画面是 `screenshots/game-all-done.png`。验证脚本在 `tests/browser-check.mjs`。
+
 ## 文件结构
 
 ```
@@ -94,8 +96,9 @@ polarization-game/
 │   └── main.js                入口
 ├── tests/
 │   ├── physics.test.mjs       物理验算
-│   └── game.test.mjs          游戏逻辑测试
-├── screenshots/               验证过程的原始输出
+│   ├── game.test.mjs          游戏逻辑测试
+│   └── browser-check.mjs      浏览器实测与截图（开发用）
+├── screenshots/               验证过程的原始输出与真实游戏截图
 ├── package.json               ES 模块配置与 npm test
 ├── README.md                  作品说明
 ├── PROCESS.md                 制作过程记录
