@@ -118,9 +118,11 @@ Jones 内核额外验收：
 - [x] `EXECUTION.md` 按流程、目的、验收组织，没有阶段编号
 - [x] 源码、三份 Markdown、关卡数据、测试与截图都放进 GitHub 仓库
 - [x] 发布公开试玩链接并确认能打开：https://polarization-gate.app.workbuddy.host/?sharecode=PVAUQBL77X
-- [ ] 录一段演示：先玩一遍迷宫，再打开 `PROCESS.md` 讲那几个 bug 怎么发现怎么改的
+- [x] 自动生成演示：迷宫两关真实通关 + 五个 bug 复盘，输出 `demos/demo.webm`
 
-**关于发布链接**：代码项目要交 GitHub 仓库链接，只交 ZIP 不行。本机连不上 `github.com:443`，上传走 GitHub 连接器的 API，不要依赖 `git push`。GitHub 连接器没有开启 Pages 的工具，所以试玩链接用在线发布生成——打开后四个模式都能直接进入。这项由本人录屏，尚未完成。
+**关于发布链接**：代码项目要交 GitHub 仓库链接，只交 ZIP 不行。本机连不上 `github.com:443`，上传走 GitHub 连接器的 API，不要依赖 `git push`。GitHub 连接器没有开启 Pages 的工具，所以试玩链接用在线发布生成——打开后四个模式都能直接进入。
+
+**关于演示**：演示不用人工录屏。`npm run demo` 会起真实 Chrome 走完迷宫两关，再播放 `demo/story.html` 的复盘幻灯片，输出 `demos/demo.webm`。首次运行前需 `npx playwright-core install ffmpeg` 装一次录屏依赖。分镜、读数和页面错误记在 `demos/demo-steps.txt`。
 
 ---
 
@@ -145,5 +147,6 @@ Jones 内核额外验收：
 - [x] 三份文档按流程、目的、实现内容组织，没有阶段编号
 - [x] `npm test` 全过
 - [x] `npm run test:browser` 全过
+- [x] `npm run demo` 生成演示视频，抽帧检查画面清晰
 
-提交链接：作品链接填在线试玩地址，代码仓库填 https://github.com/DuTaojun/polarization-game。录屏那项由本人完成后补交。
+提交链接：作品链接填在线试玩地址，代码仓库填 https://github.com/DuTaojun/polarization-game。演示视频 `demos/demo.webm` 在本地，提交时一并附上。
