@@ -192,5 +192,25 @@
 | `screenshots/lab-detective.png` | 侦探模式 |
 | `screenshots/lab-maze.png` | 迷宫第一关 |
 | `screenshots/lab-maze-solved.png` | 迷宫第二关通关 |
+| `demos/demo.webm` | 自动演示视频：迷宫两关通关 + 五个 bug 复盘 |
+| `demos/demo-steps.txt` | 演示分镜、每一步读数与页面错误记录 |
+| `screenshots/demo-maze-final.png` | 演示里迷宫通关的最终画面 |
 
-真实 PNG 保存在本地 `screenshots/`。GitHub 连接器的文件接口只传文本，PNG 没有推上仓库，仓库里对应的是文字记录。
+真实 PNG 和视频保存在本地 `screenshots/`、`demos/`。GitHub 连接器的文件接口只传文本，二进制没有推上仓库，仓库里对应的是文字记录。
+
+---
+
+## 自动演示怎么做的
+
+**目的**：把"先玩一遍迷宫，再对着 PROCESS.md 讲 bug 怎么改"这件事变成可重复生成的文件，不用人工录屏。
+
+**卡在哪**：系统没有独立的 ffmpeg。Playwright 录视频要用它自己的 ffmpeg 二进制，得先跑 `npx playwright-core install ffmpeg` 装一次。
+
+**实现内容**：
+- `scripts/record-demo.mjs`：复用系统 Chrome，在真实浏览器里点「选半波片 → 放进入射段 → 拖到 22.5° → 验证」，两关都通关；再打开幻灯片逐张展示五个 bug。
+- `demo/story.html`：演示后半段的七张幻灯片，左文右图，图片直接引用 `screenshots/` 里的真实截图。支持方向键翻页和 `?auto=1` 自动播放。
+- 视口设成 1080×1000，画布内部坐标 900×340 与原通关脚本一致。
+
+**踩到的坑**：第一版把画布内部坐标误当成视口尺寸，拖拽落点偏了，半波片停在 0°，读数上 0 下 0.5，演示里出现了"还没破解"的提示。改成独立的 `VIEW_W/VIEW_H` 与 `W/H` 两套常量后重录，第二关一次通过，上下两路都是 0.25。
+
+**验证**：28.56 秒 VP9 视频，1080×1000、25fps。抽帧看过封面、迷宫通关和 bug 复盘三个画面，文字与图都清晰；全程页面错误为零。分镜与读数记在 `demos/demo-steps.txt`。
