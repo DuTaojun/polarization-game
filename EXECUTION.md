@@ -104,14 +104,14 @@
 
 **操作**：
 
-- [ ] `README.md` 写清怎么打开、怎么玩、物理规则、实现内容、验证方法
-- [ ] `PROCESS.md` 只写真实发生的事，不补写没说过的想法
-- [ ] 检查两份文档里没有占位符
-- [ ] 源码、两份 Markdown 和素材都放进 GitHub 仓库根目录
-- [ ] 申请 GitHub Pages，用公开链接打开确认
+- [x] `README.md` 写清怎么打开、怎么玩、物理规则、实现内容、验证方法
+- [x] `PROCESS.md` 只写真实发生的事，不补写没说过的想法
+- [x] 检查两份文档里没有占位符
+- [x] 源码、两份 Markdown 和素材都放进 GitHub 仓库根目录
+- [x] 发布公开试玩链接并确认能打开：https://polarization-gate.app.workbuddy.host/?sharecode=PVAUQBL77X
 - [ ] 录一段演示：先玩一遍，再打开 `PROCESS.md` 讲那次角度问题怎么改的
 
-**注意**：代码项目要交 GitHub 仓库链接，只交 ZIP 不行。本机连不上 `github.com:443`，上传走 GitHub 连接器的 API，不要依赖 `git push`。
+**关于发布链接**：代码项目要交 GitHub 仓库链接，只交 ZIP 不行。本机连不上 `github.com:443`，上传走 GitHub 连接器的 API，不要依赖 `git push`。GitHub 连接器没有开启 Pages 的工具，所以试玩链接用在线发布生成——打开后 `index.html` 和 `data/levels.json` 都返回 200，可直接玩。这项由本人录屏，尚未完成。
 
 ---
 
@@ -130,8 +130,10 @@
 
 ## 提交前最后检查
 
-- [ ] 评审点开链接，10 秒内能玩到东西
-- [ ] `README.md` 和 `PROCESS.md` 没有占位符
-- [ ] 源码和两份 Markdown 都在仓库里
-- [ ] 两份文档按流程、目的、实现内容组织，没有阶段编号
-- [ ] `npm test` 全过
+- [x] 评审点开链接，10 秒内能玩到东西
+- [x] `README.md` 和 `PROCESS.md` 没有占位符
+- [x] 源码和两份 Markdown 都在仓库里
+- [x] 两份文档按流程、目的、实现内容组织，没有阶段编号
+- [x] `npm test` 全过
+
+提交链接：作品链接填在线试玩地址，代码仓库填 https://github.com/DuTaojun/polarization-game。录屏那项由本人完成后补交。

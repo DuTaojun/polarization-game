@@ -14,6 +14,7 @@
 
 ## 怎么打开
 
+- 在线试玩：https://polarization-gate.app.workbuddy.host/?sharecode=PVAUQBL77X
 - 代码仓库：https://github.com/DuTaojun/polarization-game
 - 本地运行：在项目根目录执行 `python -m http.server 8000`，浏览器打开 `http://localhost:8000`
 - 不需要安装任何依赖。不要直接双击 `index.html`，浏览器会拦住关卡数据的读取
