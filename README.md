@@ -48,6 +48,27 @@ npx playwright-core install ffmpeg  # 首次需要，只装一次
 npm run demo                        # 输出 demos/demo.webm
 ```
 
+## 游戏数据集
+
+`dataset/` 把四个游戏整理成可复现、可校验的结构化数据集：11 个关卡的配置、标准答案，以及由 `src/jones.js` 现算的物理读数。所有读数都当场复算，不是从文档里抄的。
+
+浏览器打开 `dataset/index.html` 可以搜索、按模式筛选、展开每关看解法和原始 JSON。文件说明见 `dataset/README.md`。
+
+| 文件 | 用途 |
+| --- | --- |
+| `dataset/dataset.json` | 主数据集，嵌套结构，含全部字段 |
+| `dataset/records.jsonl` | 扁平记录，每关一行 |
+| `dataset/games.csv` / `levels.csv` | 游戏清单与关卡表格，Excel 可直接打开 |
+| `dataset/schema.json` | 字段定义与枚举 |
+| `dataset/stats.json` | 统计信息 |
+
+重新生成与校验：
+
+```
+npm run dataset        # 从 data/*.json + src/jones.js 重建
+npm run test:dataset   # 用 Jones 内核独立复算，校验 23 项
+```
+
 ## 规则背后的物理
 
 旧版只用马吕斯定律，它是 Jones 向量在一个特例下的结果：
@@ -81,12 +102,14 @@ PBS           透射水平偏振、反射垂直偏振，一束变两路
 - **关卡数据**：`data/` 下四个 JSON，参数集中，判定和提示都从这里读
 - **测试**：物理验算 + 逻辑测试 + 两个浏览器实测脚本
 - **自动演示**：`scripts/record-demo.mjs` 真实浏览器录制 + `demo/story.html` 复盘幻灯片
+- **游戏数据集**：`scripts/build-dataset.mjs` 从关卡 JSON 与物理内核生成 `dataset/`，附 schema、CSV、JSONL 与浏览页
 
 ## 怎么验证
 
 ```
-npm test              # 物理与逻辑测试
+npm test              # 物理、逻辑、数据集测试（含 Jones 内核独立复算）
 npm run test:browser  # 浏览器实测（需先起本地服务器，且装了 playwright-core）
+npm run dataset       # 重新生成数据集
 ```
 
 物理验算覆盖四组角度（含"相对夹角"那组）和 Jones 内核的四个物理事实：马吕斯退化、三片悖论、圆偏振消不掉、波片转回线偏振。
@@ -123,14 +146,25 @@ polarization-game/
 │   ├── lab-playthrough.mjs    浏览器通关实测
 │   └── browser-check.mjs      旧版浏览器实测
 ├── scripts/
+│   ├── build-dataset.mjs      游戏数据集生成脚本
 │   ├── record-demo.mjs        自动演示录制脚本
 │   └── upload_to_github.py    早期 REST API 上传脚本
+├── tests/
+│   └── ...                    另有 dataset.test.mjs 数据集校验
 ├── demo/
 │   ├── index.html             演示入口页（内嵌视频）
 │   └── story.html             演示复盘幻灯片
 ├── demos/
 │   ├── demo.webm              自动演示视频（28 秒）
 │   └── demo-steps.txt         视频分镜与读数记录
+├── dataset/
+│   ├── dataset.json           主数据集
+│   ├── records.jsonl          扁平记录（每关一行）
+│   ├── games.csv / levels.csv 清单与关卡表格
+│   ├── schema.json            字段定义
+│   ├── stats.json             统计信息
+│   ├── index.html             可视化浏览页
+│   └── README.md              数据集说明
 ├── screenshots/               验证输出与真实画面截图
 ├── README.md                  作品说明
 ├── PROCESS.md                 制作过程记录
@@ -141,6 +175,7 @@ polarization-game/
 
 - `PROCESS.md` 记录实际遇到的问题、怎么发现的、怎么改的
 - `EXECUTION.md` 说明每个环节的目的、操作和验收方法
+- `dataset/README.md` 说明数据集字段、物理约定与复算方法
 
 ## 已知不足
 
