@@ -4,13 +4,14 @@ import { loadLevels } from './game.js';
 import { propagate, intensity } from './jones.js';
 import {
   CW, CH, BEAM_Y, clear, drawBeam, drawElement, drawDetector, drawSource,
-  drawHandle, C,
+  drawHandle, handlePosition, C,
 } from './render.js';
 
 const FIRST_X = 260;
 const SECOND_X = 560;
 const DETECTOR_X = 820;
 const SOURCE_X = 70;
+const RADIUS = 38;
 const HANDLE_R = 66;
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
@@ -137,8 +138,8 @@ export async function mountTraining(root) {
     drawBeam(ctx, FIRST_X, SECOND_X, 0.5);
     drawBeam(ctx, SECOND_X, DETECTOR_X, value);
     drawSource(ctx, SOURCE_X, BEAM_Y);
-    drawElement(ctx, FIRST_X, BEAM_Y, 'polarizer', first, { locked: !lv.rotateFirst, showAngle: lv.rotateFirst });
-    drawElement(ctx, SECOND_X, BEAM_Y, 'polarizer', second, { showAngle: true, active: dragging === 'second' });
+    drawElement(ctx, FIRST_X, BEAM_Y, 'polarizer', first, { locked: !lv.rotateFirst, showAngle: lv.rotateFirst, handle: lv.rotateFirst });
+    drawElement(ctx, SECOND_X, BEAM_Y, 'polarizer', second, { showAngle: true, active: dragging === 'second', handle: true });
     drawHandle(ctx, SECOND_X, BEAM_Y, second, HANDLE_R);
     if (lv.rotateFirst) drawHandle(ctx, FIRST_X, BEAM_Y, first, HANDLE_R);
     drawDetector(ctx, DETECTOR_X, BEAM_Y, value, { showValue: true });
