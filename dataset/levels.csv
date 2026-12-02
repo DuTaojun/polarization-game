@@ -10,3 +10,13 @@ detective-02,detective,偏振侦探,detective,2,永远到不了 0.5,,,黑盒是 
 detective-03,detective,偏振侦探,detective,3,方向被转走了,,,黑盒是 1/2 波片（30°）,true,data/detective.json
 maze-01,maze,光路迷宫,beam-splitting,1,一束变两路,0.15,,什么都不放，直接验证,true,data/maze.json
 maze-02,maze,光路迷宫,beam-splitting,2,被封死的回路,0.2,,在入射段放一片 λ/2 波片并转到 22.5°,true,data/maze.json
+exam-01,exam,补考现场,reflex,1,第 1 题,0.25,,把检偏器转到与第一片夹角 45°（或 135°）,true,data/exam.json
+exam-02,exam,补考现场,reflex,2,第 2 题,0.375,,把检偏器转到与第一片夹角 30°（或 150°）,true,data/exam.json
+exam-03,exam,补考现场,reflex,3,第 3 题,0.125,,把检偏器转到与第一片夹角 60°（或 120°）,true,data/exam.json
+exam-04,exam,补考现场,reflex,4,第 4 题,0.44,,把检偏器转到与第一片夹角 20.268°（或 159.732°）,true,data/exam.json
+exam-05,exam,补考现场,reflex,5,第 5 题,0.05,,把检偏器转到与第一片夹角 71.565°（或 108.435°）,true,data/exam.json
+exam-06,exam,补考现场,reflex,6,第 6 题,0.19,,把检偏器转到与第一片夹角 51.943°（或 128.057°）,true,data/exam.json
+exam-07,exam,补考现场,reflex,7,第 7 题,0.31,,把检偏器转到与第一片夹角 38.057°（或 141.943°）,true,data/exam.json
+exam-08,exam,补考现场,reflex,8,第 8 题,0.02,,把检偏器转到与第一片夹角 78.463°（或 101.537°）,true,data/exam.json
+exam-09,exam,补考现场,reflex,9,第 9 题,0.48,,把检偏器转到与第一片夹角 11.537°（或 168.463°）,true,data/exam.json
+exam-10,exam,补考现场,reflex,10,第 10 题,0.22,,把检偏器转到与第一片夹角 48.446°（或 131.554°）,true,data/exam.json
