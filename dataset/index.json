@@ -1,0 +1,97 @@
+{
+  "name": "polarization-lab-games",
+  "title": "偏振实验室 · 游戏关卡与物理解数据集",
+  "version": "1.0.0",
+  "description": "四个偏振物理小游戏的完整关卡配置、标准答案与由 Jones 向量内核现算的物理读数。可用于复现游戏、校验谜题是否成立、或作为偏振物理教学样本。",
+  "generatedBy": "scripts/build-dataset.mjs",
+  "physicsKernel": "src/jones.js",
+  "conventions": {
+    "intensity": "I = |Ex|² + |Ey|²，入射自然光强度记为 1，过第一片偏振片后为 0.5",
+    "angleUnit": "度（°），透振轴/快轴 0° 沿 x 方向，偏振片轴以 180° 为周期",
+    "elements": {
+      "polarizer": "线偏振片，透振轴 θ 的投影矩阵",
+      "quarter": "1/4 波片，两分量相位差 π/2",
+      "half": "1/2 波片，两分量相位差 π，线偏振方向旋转 2θ",
+      "pbs": "偏振分束器，透射水平偏振、反射垂直偏振"
+    }
+  },
+  "playground": "https://polarization-gate.app.workbuddy.host/?sharecode=PVAUQBL77X",
+  "repository": "https://github.com/DuTaojun/polarization-game",
+  "gameCount": 4,
+  "games": [
+    {
+      "id": "training",
+      "name": "基础训练",
+      "mode": "target-tuning",
+      "coreQuestion": "转动偏振片，让亮度落进目标区间并保持 1 秒",
+      "interaction": [
+        "拖动第二片偏振片的手柄改变角度",
+        "亮度连续落在目标区间 1 秒即过关",
+        "按 R 重开"
+      ],
+      "physicsFocus": "马吕斯定律：I = 0.5 × cos²(Δθ)",
+      "levelCount": 3,
+      "sourceFile": "data/levels.json",
+      "module": "src/training.js",
+      "route": "#training",
+      "playUrl": "https://polarization-gate.app.workbuddy.host/?sharecode=PVAUQBL77X#training",
+      "levelFile": "games/training.json"
+    },
+    {
+      "id": "paradox",
+      "name": "不可能的光",
+      "mode": "paradox",
+      "coreQuestion": "两片正交偏振片已把光消掉，不许动它们，让光回来",
+      "interaction": [
+        "从元件库选元件",
+        "点空槽放下",
+        "拖手柄旋转",
+        "点验证"
+      ],
+      "physicsFocus": "三片悖论、圆偏振消不掉、Jones 向量逐步旋转",
+      "levelCount": 3,
+      "sourceFile": "data/paradox.json",
+      "module": "src/paradox.js",
+      "route": "#paradox",
+      "playUrl": "https://polarization-gate.app.workbuddy.host/?sharecode=PVAUQBL77X#paradox",
+      "levelFile": "games/paradox.json"
+    },
+    {
+      "id": "detective",
+      "name": "偏振侦探",
+      "mode": "detective",
+      "coreQuestion": "只靠检偏器读数曲线，猜出黑盒里藏的是哪种元件",
+      "interaction": [
+        "转动检偏器",
+        "记录不同角度的读数",
+        "从三个选项里选黑盒元件"
+      ],
+      "physicsFocus": "偏振片损耗光强、λ/4 波片产生圆偏振、λ/2 波片旋转偏振方向",
+      "levelCount": 3,
+      "sourceFile": "data/detective.json",
+      "module": "src/detective.js",
+      "route": "#detective",
+      "playUrl": "https://polarization-gate.app.workbuddy.host/?sharecode=PVAUQBL77X#detective",
+      "levelFile": "games/detective.json"
+    },
+    {
+      "id": "maze",
+      "name": "光路迷宫",
+      "mode": "beam-splitting",
+      "coreQuestion": "用 PBS 把一束光劈成两路，让两个探测器同时达标",
+      "interaction": [
+        "选元件",
+        "放进入射段",
+        "拖手柄旋转",
+        "点验证"
+      ],
+      "physicsFocus": "PBS 分束、半波片旋转偏振方向、两路独立检偏",
+      "levelCount": 2,
+      "sourceFile": "data/maze.json",
+      "module": "src/maze.js",
+      "route": "#maze",
+      "playUrl": "https://polarization-gate.app.workbuddy.host/?sharecode=PVAUQBL77X#maze",
+      "levelFile": "games/maze.json"
+    }
+  ]
+}

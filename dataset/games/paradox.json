@@ -1,0 +1,341 @@
+{
+  "id": "paradox",
+  "name": "不可能的光",
+  "mode": "paradox",
+  "coreQuestion": "两片正交偏振片已把光消掉，不许动它们，让光回来",
+  "interaction": [
+    "从元件库选元件",
+    "点空槽放下",
+    "拖手柄旋转",
+    "点验证"
+  ],
+  "physicsFocus": "三片悖论、圆偏振消不掉、Jones 向量逐步旋转",
+  "levelCount": 3,
+  "sourceFile": "data/paradox.json",
+  "module": "src/paradox.js",
+  "route": "#paradox",
+  "playUrl": "https://polarization-gate.app.workbuddy.host/?sharecode=PVAUQBL77X#paradox",
+  "levels": [
+    {
+      "id": "paradox-01",
+      "name": "消不掉的暗",
+      "story": "两片偏振片已经正交锁死，探测器读数是 0。规则：这两片不许动、不许拿走。你的任务是在中间的空位插进一片元件，让光重新出现。",
+      "goal": "让探测器读数 ≥ 0.10",
+      "hint": "只插一片偏振片。想想：光的偏振方向是逐步被转过去的，不是一次跳到 90°。",
+      "config": {
+        "id": 1,
+        "name": "消不掉的暗",
+        "story": "两片偏振片已经正交锁死，探测器读数是 0。规则：这两片不许动、不许拿走。你的任务是在中间的空位插进一片元件，让光重新出现。",
+        "goal": "让探测器读数 ≥ 0.10",
+        "fixed": [
+          {
+            "slot": 0,
+            "type": "polarizer",
+            "angle": 0
+          },
+          {
+            "slot": 2,
+            "type": "polarizer",
+            "angle": 90
+          }
+        ],
+        "slots": [
+          1
+        ],
+        "allowed": [
+          "polarizer"
+        ],
+        "target": 0.1,
+        "compare": "gte",
+        "answer": {
+          "slot": 1,
+          "type": "polarizer",
+          "angleRange": [
+            30,
+            60
+          ]
+        },
+        "hint": "只插一片偏振片。想想：光的偏振方向是逐步被转过去的，不是一次跳到 90°。"
+      },
+      "solution": {
+        "summary": "在空槽 1 插入 偏振片，角度落在 30~60°",
+        "answer": {
+          "slot": 1,
+          "type": "polarizer",
+          "angleRange": [
+            30,
+            60
+          ]
+        }
+      },
+      "physics": {
+        "emptyReading": 0,
+        "solvedReading": 0.125,
+        "examplePlacement": [
+          {
+            "slot": 1,
+            "type": "polarizer",
+            "angle": 45
+          }
+        ],
+        "chainAtSolution": [
+          {
+            "type": "polarizer",
+            "angle": 0
+          },
+          {
+            "type": "polarizer",
+            "angle": 45
+          },
+          {
+            "type": "polarizer",
+            "angle": 90
+          }
+        ],
+        "targetMet": true,
+        "formula": "Jones 向量 E 依次左乘元件矩阵，I = |Ex|² + |Ey|²"
+      },
+      "evidence": [
+        "screenshots/lab-paradox.png",
+        "screenshots/lab-paradox-solved.png"
+      ],
+      "gameId": "paradox",
+      "gameName": "不可能的光",
+      "mode": "paradox",
+      "index": 1,
+      "verified": true,
+      "sourceFile": "data/paradox.json"
+    },
+    {
+      "id": "paradox-02",
+      "name": "消不掉的光",
+      "story": "一束光经过一片神秘的 λ/4 波片后，你拿起检偏器转了整整一圈——读数始终是 0.25，永远消不掉。它变成了圆偏振光。请在波片后面再加一片元件，让它能被消光。",
+      "goal": "让某个检偏角度下读数 ≤ 0.02",
+      "hint": "圆偏振光再过一片 λ/4 波片会变回线偏振。插好后，转动末端的检偏器找消光点。",
+      "config": {
+        "id": 2,
+        "name": "消不掉的光",
+        "story": "一束光经过一片神秘的 λ/4 波片后，你拿起检偏器转了整整一圈——读数始终是 0.25，永远消不掉。它变成了圆偏振光。请在波片后面再加一片元件，让它能被消光。",
+        "goal": "让某个检偏角度下读数 ≤ 0.02",
+        "fixed": [
+          {
+            "slot": 0,
+            "type": "polarizer",
+            "angle": 0
+          },
+          {
+            "slot": 1,
+            "type": "quarter",
+            "angle": 45
+          },
+          {
+            "slot": 3,
+            "type": "polarizer",
+            "angle": 0,
+            "analyzer": true
+          }
+        ],
+        "slots": [
+          2
+        ],
+        "allowed": [
+          "quarter",
+          "half",
+          "polarizer"
+        ],
+        "target": 0.02,
+        "compare": "lte",
+        "answer": {
+          "slot": 2,
+          "type": "quarter",
+          "angleRange": [
+            120,
+            150
+          ]
+        },
+        "hint": "圆偏振光再过一片 λ/4 波片会变回线偏振。插好后，转动末端的检偏器找消光点。"
+      },
+      "solution": {
+        "summary": "在空槽 2 插入 1/4 波片，角度落在 120~150°，再把末端检偏器转到 90° 消光",
+        "answer": {
+          "slot": 2,
+          "type": "quarter",
+          "angleRange": [
+            120,
+            150
+          ]
+        },
+        "analyzer": {
+          "initialAngleDeg": 0,
+          "requiredAngleDeg": 90,
+          "readingAtRequired": 0
+        }
+      },
+      "physics": {
+        "emptyReading": 0.25,
+        "solvedReading": 0,
+        "examplePlacement": [
+          {
+            "slot": 2,
+            "type": "quarter",
+            "angle": 135
+          }
+        ],
+        "chainAtSolution": [
+          {
+            "type": "polarizer",
+            "angle": 0
+          },
+          {
+            "type": "quarter",
+            "angle": 45
+          },
+          {
+            "type": "quarter",
+            "angle": 135
+          },
+          {
+            "type": "polarizer",
+            "angle": 90
+          }
+        ],
+        "targetMet": true,
+        "analyzerSolution": {
+          "initialAngleDeg": 0,
+          "requiredAngleDeg": 90,
+          "readingAtRequired": 0
+        },
+        "analyzerSweepBeforeFinal": {
+          "min": 0,
+          "max": 0.5,
+          "contrast": 0.5
+        },
+        "formula": "Jones 向量 E 依次左乘元件矩阵，I = |Ex|² + |Ey|²"
+      },
+      "evidence": [
+        "screenshots/lab-paradox.png",
+        "screenshots/lab-paradox-solved.png"
+      ],
+      "gameId": "paradox",
+      "gameName": "不可能的光",
+      "mode": "paradox",
+      "index": 2,
+      "verified": true,
+      "sourceFile": "data/paradox.json"
+    },
+    {
+      "id": "paradox-03",
+      "name": "两个囚徒",
+      "story": "起点 0°，终点 90° 的检偏器，中间有两个空位。这次要插两片偏振片，让探测器读数尽可能大。看看每多插一片，光是变多还是变少。",
+      "goal": "让探测器读数 ≥ 0.20",
+      "hint": "两片分开转，每片只转一点点角度。30° 和 60° 是个不错的起点。",
+      "config": {
+        "id": 3,
+        "name": "两个囚徒",
+        "story": "起点 0°，终点 90° 的检偏器，中间有两个空位。这次要插两片偏振片，让探测器读数尽可能大。看看每多插一片，光是变多还是变少。",
+        "goal": "让探测器读数 ≥ 0.20",
+        "fixed": [
+          {
+            "slot": 0,
+            "type": "polarizer",
+            "angle": 0
+          },
+          {
+            "slot": 3,
+            "type": "polarizer",
+            "angle": 90
+          }
+        ],
+        "slots": [
+          1,
+          2
+        ],
+        "allowed": [
+          "polarizer"
+        ],
+        "target": 0.2,
+        "compare": "gte",
+        "answer": {
+          "slot": 1,
+          "type": "polarizer",
+          "angleRange": [
+            25,
+            40
+          ],
+          "slot2": {
+            "type": "polarizer",
+            "angleRange": [
+              50,
+              65
+            ]
+          }
+        },
+        "hint": "两片分开转，每片只转一点点角度。30° 和 60° 是个不错的起点。"
+      },
+      "solution": {
+        "summary": "在两个空槽各插一片偏振片，角度分别落在给定区间",
+        "answer": {
+          "slot": 1,
+          "type": "polarizer",
+          "angleRange": [
+            25,
+            40
+          ],
+          "slot2": {
+            "type": "polarizer",
+            "angleRange": [
+              50,
+              65
+            ]
+          }
+        }
+      },
+      "physics": {
+        "emptyReading": 0,
+        "solvedReading": 0.207796,
+        "examplePlacement": [
+          {
+            "slot": 1,
+            "type": "polarizer",
+            "angle": 32.5
+          },
+          {
+            "slot": 2,
+            "type": "polarizer",
+            "angle": 57.5
+          }
+        ],
+        "chainAtSolution": [
+          {
+            "type": "polarizer",
+            "angle": 0
+          },
+          {
+            "type": "polarizer",
+            "angle": 32.5
+          },
+          {
+            "type": "polarizer",
+            "angle": 57.5
+          },
+          {
+            "type": "polarizer",
+            "angle": 90
+          }
+        ],
+        "targetMet": true,
+        "formula": "Jones 向量 E 依次左乘元件矩阵，I = |Ex|² + |Ey|²"
+      },
+      "evidence": [
+        "screenshots/lab-paradox.png",
+        "screenshots/lab-paradox-solved.png"
+      ],
+      "gameId": "paradox",
+      "gameName": "不可能的光",
+      "mode": "paradox",
+      "index": 3,
+      "verified": true,
+      "sourceFile": "data/paradox.json"
+    }
+  ]
+}
