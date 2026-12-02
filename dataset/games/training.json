@@ -1,0 +1,253 @@
+{
+  "id": "training",
+  "name": "基础训练",
+  "mode": "target-tuning",
+  "coreQuestion": "转动偏振片，让亮度落进目标区间并保持 1 秒",
+  "interaction": [
+    "拖动第二片偏振片的手柄改变角度",
+    "亮度连续落在目标区间 1 秒即过关",
+    "按 R 重开"
+  ],
+  "physicsFocus": "马吕斯定律：I = 0.5 × cos²(Δθ)",
+  "levelCount": 3,
+  "sourceFile": "data/levels.json",
+  "module": "src/training.js",
+  "route": "#training",
+  "playUrl": "https://polarization-gate.app.workbuddy.host/?sharecode=PVAUQBL77X#training",
+  "levels": [
+    {
+      "id": "training-01",
+      "name": "找到 45°",
+      "config": {
+        "id": 1,
+        "name": "找到 45°",
+        "firstAngle": 0,
+        "rotateFirst": false,
+        "target": 0.25,
+        "tolerance": 0.02,
+        "holdMs": 1000,
+        "hint": "试着把第二片偏振片转到 45° 附近。"
+      },
+      "solution": {
+        "summary": "两片相对夹角调到 45°",
+        "relativeAngleDeg": 45
+      },
+      "physics": {
+        "requiredRelativeAngleDeg": 45,
+        "exampleFirstAngleDeg": 0,
+        "exampleSecondAngleDeg": 45,
+        "readingAtExample": 0.25,
+        "readingAtExampleMatchesTarget": true,
+        "sweep": [
+          {
+            "angle": 0,
+            "intensity": 0.5
+          },
+          {
+            "angle": 15,
+            "intensity": 0.466506
+          },
+          {
+            "angle": 30,
+            "intensity": 0.375
+          },
+          {
+            "angle": 45,
+            "intensity": 0.25
+          },
+          {
+            "angle": 60,
+            "intensity": 0.125
+          },
+          {
+            "angle": 75,
+            "intensity": 0.033494
+          },
+          {
+            "angle": 90,
+            "intensity": 0
+          },
+          {
+            "angle": 120,
+            "intensity": 0.125
+          },
+          {
+            "angle": 150,
+            "intensity": 0.375
+          },
+          {
+            "angle": 180,
+            "intensity": 0.5
+          }
+        ],
+        "formula": "I = 0.5 * cos²(Δθ)，Δθ 为两片透振轴的相对夹角"
+      },
+      "evidence": [
+        "screenshots/physics-check.txt",
+        "screenshots/lab-training.png"
+      ],
+      "gameId": "training",
+      "gameName": "基础训练",
+      "mode": "target-tuning",
+      "index": 1,
+      "verified": true,
+      "sourceFile": "data/levels.json"
+    },
+    {
+      "id": "training-02",
+      "name": "更暗一点",
+      "config": {
+        "id": 2,
+        "name": "更暗一点",
+        "firstAngle": 0,
+        "rotateFirst": false,
+        "target": 0.125,
+        "tolerance": 0.02,
+        "holdMs": 1000,
+        "hint": "提示：两片夹角 60° 时会更暗。"
+      },
+      "solution": {
+        "summary": "两片相对夹角调到 60°",
+        "relativeAngleDeg": 60
+      },
+      "physics": {
+        "requiredRelativeAngleDeg": 60,
+        "exampleFirstAngleDeg": 0,
+        "exampleSecondAngleDeg": 60,
+        "readingAtExample": 0.125,
+        "readingAtExampleMatchesTarget": true,
+        "sweep": [
+          {
+            "angle": 0,
+            "intensity": 0.5
+          },
+          {
+            "angle": 15,
+            "intensity": 0.466506
+          },
+          {
+            "angle": 30,
+            "intensity": 0.375
+          },
+          {
+            "angle": 45,
+            "intensity": 0.25
+          },
+          {
+            "angle": 60,
+            "intensity": 0.125
+          },
+          {
+            "angle": 75,
+            "intensity": 0.033494
+          },
+          {
+            "angle": 90,
+            "intensity": 0
+          },
+          {
+            "angle": 120,
+            "intensity": 0.125
+          },
+          {
+            "angle": 150,
+            "intensity": 0.375
+          },
+          {
+            "angle": 180,
+            "intensity": 0.5
+          }
+        ],
+        "formula": "I = 0.5 * cos²(Δθ)，Δθ 为两片透振轴的相对夹角"
+      },
+      "evidence": [
+        "screenshots/physics-check.txt",
+        "screenshots/lab-training.png"
+      ],
+      "gameId": "training",
+      "gameName": "基础训练",
+      "mode": "target-tuning",
+      "index": 2,
+      "verified": true,
+      "sourceFile": "data/levels.json"
+    },
+    {
+      "id": "training-03",
+      "name": "两片都能转",
+      "config": {
+        "id": 3,
+        "name": "两片都能转",
+        "firstAngle": 30,
+        "rotateFirst": true,
+        "target": 0.05,
+        "tolerance": 0.02,
+        "holdMs": 1000,
+        "hint": "第一片也能转了。两片各自是多少不重要，重要的是它们的夹角。"
+      },
+      "solution": {
+        "summary": "两片相对夹角调到 71.565°",
+        "relativeAngleDeg": 71.565
+      },
+      "physics": {
+        "requiredRelativeAngleDeg": 71.565,
+        "exampleFirstAngleDeg": 30,
+        "exampleSecondAngleDeg": 101.565,
+        "readingAtExample": 0.05,
+        "readingAtExampleMatchesTarget": true,
+        "sweep": [
+          {
+            "angle": 0,
+            "intensity": 0.5
+          },
+          {
+            "angle": 15,
+            "intensity": 0.466506
+          },
+          {
+            "angle": 30,
+            "intensity": 0.375
+          },
+          {
+            "angle": 45,
+            "intensity": 0.25
+          },
+          {
+            "angle": 60,
+            "intensity": 0.125
+          },
+          {
+            "angle": 75,
+            "intensity": 0.033494
+          },
+          {
+            "angle": 90,
+            "intensity": 0
+          },
+          {
+            "angle": 120,
+            "intensity": 0.125
+          },
+          {
+            "angle": 150,
+            "intensity": 0.375
+          },
+          {
+            "angle": 180,
+            "intensity": 0.5
+          }
+        ],
+        "formula": "I = 0.5 * cos²(Δθ)，Δθ 为两片透振轴的相对夹角"
+      },
+      "evidence": [
+        "screenshots/physics-check.txt",
+        "screenshots/lab-training.png"
+      ],
+      "gameId": "training",
+      "gameName": "基础训练",
+      "mode": "target-tuning",
+      "index": 3,
+      "verified": true,
+      "sourceFile": "data/levels.json"
+    }
+  ]
+}
