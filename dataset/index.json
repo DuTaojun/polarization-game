@@ -2,7 +2,7 @@
   "name": "polarization-lab-games",
   "title": "偏振实验室 · 游戏关卡与物理解数据集",
   "version": "1.0.0",
-  "description": "四个偏振物理小游戏的完整关卡配置、标准答案与由 Jones 向量内核现算的物理读数。可用于复现游戏、校验谜题是否成立、或作为偏振物理教学样本。",
+  "description": "五个偏振物理小游戏的完整关卡配置、标准答案与由 Jones 向量内核现算的物理读数。可用于复现游戏、校验谜题是否成立、或作为偏振物理教学样本。",
   "generatedBy": "scripts/build-dataset.mjs",
   "physicsKernel": "src/jones.js",
   "conventions": {
@@ -17,7 +17,7 @@
   },
   "playground": "https://polarization-gate.app.workbuddy.host/?sharecode=PVAUQBL77X",
   "repository": "https://github.com/DuTaojun/polarization-game",
-  "gameCount": 4,
+  "gameCount": 5,
   "games": [
     {
       "id": "training",
@@ -92,6 +92,25 @@
       "route": "#maze",
       "playUrl": "https://polarization-gate.app.workbuddy.host/?sharecode=PVAUQBL77X#maze",
       "levelFile": "games/maze.json"
+    },
+    {
+      "id": "exam",
+      "name": "补考现场",
+      "mode": "reflex",
+      "coreQuestion": "在每题倒计时归零前，把读数停进目标区间并保持住",
+      "interaction": [
+        "拖动检偏器手柄",
+        "读数进绿框后保持住",
+        "方向键微调，Shift 更精细",
+        "按 R 重开"
+      ],
+      "physicsFocus": "马吕斯定律的手感版：只调亮度，不算角度",
+      "levelCount": 10,
+      "sourceFile": "data/exam.json",
+      "module": "src/exam.js",
+      "route": "#exam",
+      "playUrl": "https://polarization-gate.app.workbuddy.host/?sharecode=PVAUQBL77X#exam",
+      "levelFile": "games/exam.json"
     }
   ]
 }

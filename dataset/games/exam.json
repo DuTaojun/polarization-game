@@ -1,0 +1,700 @@
+{
+  "id": "exam",
+  "name": "补考现场",
+  "mode": "reflex",
+  "coreQuestion": "在每题倒计时归零前，把读数停进目标区间并保持住",
+  "interaction": [
+    "拖动检偏器手柄",
+    "读数进绿框后保持住",
+    "方向键微调，Shift 更精细",
+    "按 R 重开"
+  ],
+  "physicsFocus": "马吕斯定律的手感版：只调亮度，不算角度",
+  "levelCount": 10,
+  "sourceFile": "data/exam.json",
+  "module": "src/exam.js",
+  "route": "#exam",
+  "playUrl": "https://polarization-gate.app.workbuddy.host/?sharecode=PVAUQBL77X#exam",
+  "levels": [
+    {
+      "id": "exam-01",
+      "name": "第 1 题",
+      "hint": "最容易的一题：随便转，读数总会经过 0.25。",
+      "config": {
+        "target": 0.25,
+        "tolerance": 0.06,
+        "holdMs": 350,
+        "limitMs": 10000,
+        "hint": "最容易的一题：随便转，读数总会经过 0.25。",
+        "id": 1
+      },
+      "solution": {
+        "summary": "把检偏器转到与第一片夹角 45°（或 135°）",
+        "relativeAngleDeg": 45
+      },
+      "physics": {
+        "requiredRelativeAngleDeg": 45,
+        "alternativeRelativeAngleDeg": 135,
+        "firstAngle": "runtime-random",
+        "checkedFirstAngles": [
+          0,
+          45,
+          90,
+          135
+        ],
+        "samples": [
+          {
+            "firstAngle": 0,
+            "angle": 45,
+            "reading": 0.25,
+            "inTolerance": true
+          },
+          {
+            "firstAngle": 45,
+            "angle": 90,
+            "reading": 0.25,
+            "inTolerance": true
+          },
+          {
+            "firstAngle": 90,
+            "angle": 135,
+            "reading": 0.25,
+            "inTolerance": true
+          },
+          {
+            "firstAngle": 135,
+            "angle": 180,
+            "reading": 0.25,
+            "inTolerance": true
+          }
+        ],
+        "holdMs": 350,
+        "limitMs": 10000,
+        "targetMet": true,
+        "formula": "I = 0.5 * cos²(Δθ)，Δθ 为检偏器与第一片的相对夹角"
+      },
+      "evidence": [
+        "screenshots/exam-play.png",
+        "screenshots/exam-result.png"
+      ],
+      "gameId": "exam",
+      "gameName": "补考现场",
+      "mode": "reflex",
+      "index": 1,
+      "verified": true,
+      "sourceFile": "data/exam.json"
+    },
+    {
+      "id": "exam-02",
+      "name": "第 2 题",
+      "hint": "往上走，让读数更亮一点。",
+      "config": {
+        "target": 0.375,
+        "tolerance": 0.055,
+        "holdMs": 350,
+        "limitMs": 9500,
+        "hint": "往上走，让读数更亮一点。",
+        "id": 2
+      },
+      "solution": {
+        "summary": "把检偏器转到与第一片夹角 30°（或 150°）",
+        "relativeAngleDeg": 30
+      },
+      "physics": {
+        "requiredRelativeAngleDeg": 30,
+        "alternativeRelativeAngleDeg": 150,
+        "firstAngle": "runtime-random",
+        "checkedFirstAngles": [
+          0,
+          45,
+          90,
+          135
+        ],
+        "samples": [
+          {
+            "firstAngle": 0,
+            "angle": 30,
+            "reading": 0.375,
+            "inTolerance": true
+          },
+          {
+            "firstAngle": 45,
+            "angle": 75,
+            "reading": 0.375,
+            "inTolerance": true
+          },
+          {
+            "firstAngle": 90,
+            "angle": 120,
+            "reading": 0.375,
+            "inTolerance": true
+          },
+          {
+            "firstAngle": 135,
+            "angle": 165,
+            "reading": 0.375,
+            "inTolerance": true
+          }
+        ],
+        "holdMs": 350,
+        "limitMs": 9500,
+        "targetMet": true,
+        "formula": "I = 0.5 * cos²(Δθ)，Δθ 为检偏器与第一片的相对夹角"
+      },
+      "evidence": [
+        "screenshots/exam-play.png",
+        "screenshots/exam-result.png"
+      ],
+      "gameId": "exam",
+      "gameName": "补考现场",
+      "mode": "reflex",
+      "index": 2,
+      "verified": true,
+      "sourceFile": "data/exam.json"
+    },
+    {
+      "id": "exam-03",
+      "name": "第 3 题",
+      "hint": "往下走，让它暗下来。",
+      "config": {
+        "target": 0.125,
+        "tolerance": 0.05,
+        "holdMs": 400,
+        "limitMs": 9000,
+        "hint": "往下走，让它暗下来。",
+        "id": 3
+      },
+      "solution": {
+        "summary": "把检偏器转到与第一片夹角 60°（或 120°）",
+        "relativeAngleDeg": 60
+      },
+      "physics": {
+        "requiredRelativeAngleDeg": 60,
+        "alternativeRelativeAngleDeg": 120,
+        "firstAngle": "runtime-random",
+        "checkedFirstAngles": [
+          0,
+          45,
+          90,
+          135
+        ],
+        "samples": [
+          {
+            "firstAngle": 0,
+            "angle": 60,
+            "reading": 0.125,
+            "inTolerance": true
+          },
+          {
+            "firstAngle": 45,
+            "angle": 105,
+            "reading": 0.125,
+            "inTolerance": true
+          },
+          {
+            "firstAngle": 90,
+            "angle": 150,
+            "reading": 0.125,
+            "inTolerance": true
+          },
+          {
+            "firstAngle": 135,
+            "angle": 195,
+            "reading": 0.125,
+            "inTolerance": true
+          }
+        ],
+        "holdMs": 400,
+        "limitMs": 9000,
+        "targetMet": true,
+        "formula": "I = 0.5 * cos²(Δθ)，Δθ 为检偏器与第一片的相对夹角"
+      },
+      "evidence": [
+        "screenshots/exam-play.png",
+        "screenshots/exam-result.png"
+      ],
+      "gameId": "exam",
+      "gameName": "补考现场",
+      "mode": "reflex",
+      "index": 3,
+      "verified": true,
+      "sourceFile": "data/exam.json"
+    },
+    {
+      "id": "exam-04",
+      "name": "第 4 题",
+      "hint": "接近最亮了，慢慢来。",
+      "config": {
+        "target": 0.44,
+        "tolerance": 0.045,
+        "holdMs": 450,
+        "limitMs": 8500,
+        "hint": "接近最亮了，慢慢来。",
+        "id": 4
+      },
+      "solution": {
+        "summary": "把检偏器转到与第一片夹角 20.268°（或 159.732°）",
+        "relativeAngleDeg": 20.268
+      },
+      "physics": {
+        "requiredRelativeAngleDeg": 20.268,
+        "alternativeRelativeAngleDeg": 159.732,
+        "firstAngle": "runtime-random",
+        "checkedFirstAngles": [
+          0,
+          45,
+          90,
+          135
+        ],
+        "samples": [
+          {
+            "firstAngle": 0,
+            "angle": 20.268,
+            "reading": 0.439999,
+            "inTolerance": true
+          },
+          {
+            "firstAngle": 45,
+            "angle": 65.268,
+            "reading": 0.439999,
+            "inTolerance": true
+          },
+          {
+            "firstAngle": 90,
+            "angle": 110.268,
+            "reading": 0.439999,
+            "inTolerance": true
+          },
+          {
+            "firstAngle": 135,
+            "angle": 155.268,
+            "reading": 0.439999,
+            "inTolerance": true
+          }
+        ],
+        "holdMs": 450,
+        "limitMs": 8500,
+        "targetMet": true,
+        "formula": "I = 0.5 * cos²(Δθ)，Δθ 为检偏器与第一片的相对夹角"
+      },
+      "evidence": [
+        "screenshots/exam-play.png",
+        "screenshots/exam-result.png"
+      ],
+      "gameId": "exam",
+      "gameName": "补考现场",
+      "mode": "reflex",
+      "index": 4,
+      "verified": true,
+      "sourceFile": "data/exam.json"
+    },
+    {
+      "id": "exam-05",
+      "name": "第 5 题",
+      "hint": "快到消光了，手要稳。",
+      "config": {
+        "target": 0.05,
+        "tolerance": 0.04,
+        "holdMs": 500,
+        "limitMs": 8500,
+        "hint": "快到消光了，手要稳。",
+        "id": 5
+      },
+      "solution": {
+        "summary": "把检偏器转到与第一片夹角 71.565°（或 108.435°）",
+        "relativeAngleDeg": 71.565
+      },
+      "physics": {
+        "requiredRelativeAngleDeg": 71.565,
+        "alternativeRelativeAngleDeg": 108.435,
+        "firstAngle": "runtime-random",
+        "checkedFirstAngles": [
+          0,
+          45,
+          90,
+          135
+        ],
+        "samples": [
+          {
+            "firstAngle": 0,
+            "angle": 71.565,
+            "reading": 0.05,
+            "inTolerance": true
+          },
+          {
+            "firstAngle": 45,
+            "angle": 116.565,
+            "reading": 0.05,
+            "inTolerance": true
+          },
+          {
+            "firstAngle": 90,
+            "angle": 161.565,
+            "reading": 0.05,
+            "inTolerance": true
+          },
+          {
+            "firstAngle": 135,
+            "angle": 206.565,
+            "reading": 0.05,
+            "inTolerance": true
+          }
+        ],
+        "holdMs": 500,
+        "limitMs": 8500,
+        "targetMet": true,
+        "formula": "I = 0.5 * cos²(Δθ)，Δθ 为检偏器与第一片的相对夹角"
+      },
+      "evidence": [
+        "screenshots/exam-play.png",
+        "screenshots/exam-result.png"
+      ],
+      "gameId": "exam",
+      "gameName": "补考现场",
+      "mode": "reflex",
+      "index": 5,
+      "verified": true,
+      "sourceFile": "data/exam.json"
+    },
+    {
+      "id": "exam-06",
+      "name": "第 6 题",
+      "hint": "中间偏暗，别一下转过头。",
+      "config": {
+        "target": 0.19,
+        "tolerance": 0.04,
+        "holdMs": 550,
+        "limitMs": 8000,
+        "hint": "中间偏暗，别一下转过头。",
+        "id": 6
+      },
+      "solution": {
+        "summary": "把检偏器转到与第一片夹角 51.943°（或 128.057°）",
+        "relativeAngleDeg": 51.943
+      },
+      "physics": {
+        "requiredRelativeAngleDeg": 51.943,
+        "alternativeRelativeAngleDeg": 128.057,
+        "firstAngle": "runtime-random",
+        "checkedFirstAngles": [
+          0,
+          45,
+          90,
+          135
+        ],
+        "samples": [
+          {
+            "firstAngle": 0,
+            "angle": 51.943,
+            "reading": 0.190002,
+            "inTolerance": true
+          },
+          {
+            "firstAngle": 45,
+            "angle": 96.943,
+            "reading": 0.190002,
+            "inTolerance": true
+          },
+          {
+            "firstAngle": 90,
+            "angle": 141.943,
+            "reading": 0.190002,
+            "inTolerance": true
+          },
+          {
+            "firstAngle": 135,
+            "angle": 186.943,
+            "reading": 0.190002,
+            "inTolerance": true
+          }
+        ],
+        "holdMs": 550,
+        "limitMs": 8000,
+        "targetMet": true,
+        "formula": "I = 0.5 * cos²(Δθ)，Δθ 为检偏器与第一片的相对夹角"
+      },
+      "evidence": [
+        "screenshots/exam-play.png",
+        "screenshots/exam-result.png"
+      ],
+      "gameId": "exam",
+      "gameName": "补考现场",
+      "mode": "reflex",
+      "index": 6,
+      "verified": true,
+      "sourceFile": "data/exam.json"
+    },
+    {
+      "id": "exam-07",
+      "name": "第 7 题",
+      "hint": "中间偏亮，稳住。",
+      "config": {
+        "target": 0.31,
+        "tolerance": 0.035,
+        "holdMs": 600,
+        "limitMs": 7500,
+        "hint": "中间偏亮，稳住。",
+        "id": 7
+      },
+      "solution": {
+        "summary": "把检偏器转到与第一片夹角 38.057°（或 141.943°）",
+        "relativeAngleDeg": 38.057
+      },
+      "physics": {
+        "requiredRelativeAngleDeg": 38.057,
+        "alternativeRelativeAngleDeg": 141.943,
+        "firstAngle": "runtime-random",
+        "checkedFirstAngles": [
+          0,
+          45,
+          90,
+          135
+        ],
+        "samples": [
+          {
+            "firstAngle": 0,
+            "angle": 38.057,
+            "reading": 0.309998,
+            "inTolerance": true
+          },
+          {
+            "firstAngle": 45,
+            "angle": 83.057,
+            "reading": 0.309998,
+            "inTolerance": true
+          },
+          {
+            "firstAngle": 90,
+            "angle": 128.057,
+            "reading": 0.309998,
+            "inTolerance": true
+          },
+          {
+            "firstAngle": 135,
+            "angle": 173.057,
+            "reading": 0.309998,
+            "inTolerance": true
+          }
+        ],
+        "holdMs": 600,
+        "limitMs": 7500,
+        "targetMet": true,
+        "formula": "I = 0.5 * cos²(Δθ)，Δθ 为检偏器与第一片的相对夹角"
+      },
+      "evidence": [
+        "screenshots/exam-play.png",
+        "screenshots/exam-result.png"
+      ],
+      "gameId": "exam",
+      "gameName": "补考现场",
+      "mode": "reflex",
+      "index": 7,
+      "verified": true,
+      "sourceFile": "data/exam.json"
+    },
+    {
+      "id": "exam-08",
+      "name": "第 8 题",
+      "hint": "深消光，只差一点点。",
+      "config": {
+        "target": 0.02,
+        "tolerance": 0.025,
+        "holdMs": 700,
+        "limitMs": 7000,
+        "hint": "深消光，只差一点点。",
+        "id": 8
+      },
+      "solution": {
+        "summary": "把检偏器转到与第一片夹角 78.463°（或 101.537°）",
+        "relativeAngleDeg": 78.463
+      },
+      "physics": {
+        "requiredRelativeAngleDeg": 78.463,
+        "alternativeRelativeAngleDeg": 101.537,
+        "firstAngle": "runtime-random",
+        "checkedFirstAngles": [
+          0,
+          45,
+          90,
+          135
+        ],
+        "samples": [
+          {
+            "firstAngle": 0,
+            "angle": 78.463,
+            "reading": 0.02,
+            "inTolerance": true
+          },
+          {
+            "firstAngle": 45,
+            "angle": 123.463,
+            "reading": 0.02,
+            "inTolerance": true
+          },
+          {
+            "firstAngle": 90,
+            "angle": 168.463,
+            "reading": 0.02,
+            "inTolerance": true
+          },
+          {
+            "firstAngle": 135,
+            "angle": 213.463,
+            "reading": 0.02,
+            "inTolerance": true
+          }
+        ],
+        "holdMs": 700,
+        "limitMs": 7000,
+        "targetMet": true,
+        "formula": "I = 0.5 * cos²(Δθ)，Δθ 为检偏器与第一片的相对夹角"
+      },
+      "evidence": [
+        "screenshots/exam-play.png",
+        "screenshots/exam-result.png"
+      ],
+      "gameId": "exam",
+      "gameName": "补考现场",
+      "mode": "reflex",
+      "index": 8,
+      "verified": true,
+      "sourceFile": "data/exam.json"
+    },
+    {
+      "id": "exam-09",
+      "name": "第 9 题",
+      "hint": "几乎全亮，差一点都进不去。",
+      "config": {
+        "target": 0.48,
+        "tolerance": 0.025,
+        "holdMs": 800,
+        "limitMs": 6500,
+        "hint": "几乎全亮，差一点都进不去。",
+        "id": 9
+      },
+      "solution": {
+        "summary": "把检偏器转到与第一片夹角 11.537°（或 168.463°）",
+        "relativeAngleDeg": 11.537
+      },
+      "physics": {
+        "requiredRelativeAngleDeg": 11.537,
+        "alternativeRelativeAngleDeg": 168.463,
+        "firstAngle": "runtime-random",
+        "checkedFirstAngles": [
+          0,
+          45,
+          90,
+          135
+        ],
+        "samples": [
+          {
+            "firstAngle": 0,
+            "angle": 11.537,
+            "reading": 0.48,
+            "inTolerance": true
+          },
+          {
+            "firstAngle": 45,
+            "angle": 56.537,
+            "reading": 0.48,
+            "inTolerance": true
+          },
+          {
+            "firstAngle": 90,
+            "angle": 101.537,
+            "reading": 0.48,
+            "inTolerance": true
+          },
+          {
+            "firstAngle": 135,
+            "angle": 146.537,
+            "reading": 0.48,
+            "inTolerance": true
+          }
+        ],
+        "holdMs": 800,
+        "limitMs": 6500,
+        "targetMet": true,
+        "formula": "I = 0.5 * cos²(Δθ)，Δθ 为检偏器与第一片的相对夹角"
+      },
+      "evidence": [
+        "screenshots/exam-play.png",
+        "screenshots/exam-result.png"
+      ],
+      "gameId": "exam",
+      "gameName": "补考现场",
+      "mode": "reflex",
+      "index": 9,
+      "verified": true,
+      "sourceFile": "data/exam.json"
+    },
+    {
+      "id": "exam-10",
+      "name": "第 10 题",
+      "hint": "最后一题，容差最窄。",
+      "config": {
+        "target": 0.22,
+        "tolerance": 0.02,
+        "holdMs": 900,
+        "limitMs": 6000,
+        "hint": "最后一题，容差最窄。",
+        "id": 10
+      },
+      "solution": {
+        "summary": "把检偏器转到与第一片夹角 48.446°（或 131.554°）",
+        "relativeAngleDeg": 48.446
+      },
+      "physics": {
+        "requiredRelativeAngleDeg": 48.446,
+        "alternativeRelativeAngleDeg": 131.554,
+        "firstAngle": "runtime-random",
+        "checkedFirstAngles": [
+          0,
+          45,
+          90,
+          135
+        ],
+        "samples": [
+          {
+            "firstAngle": 0,
+            "angle": 48.446,
+            "reading": 0.22,
+            "inTolerance": true
+          },
+          {
+            "firstAngle": 45,
+            "angle": 93.446,
+            "reading": 0.22,
+            "inTolerance": true
+          },
+          {
+            "firstAngle": 90,
+            "angle": 138.446,
+            "reading": 0.22,
+            "inTolerance": true
+          },
+          {
+            "firstAngle": 135,
+            "angle": 183.446,
+            "reading": 0.22,
+            "inTolerance": true
+          }
+        ],
+        "holdMs": 900,
+        "limitMs": 6000,
+        "targetMet": true,
+        "formula": "I = 0.5 * cos²(Δθ)，Δθ 为检偏器与第一片的相对夹角"
+      },
+      "evidence": [
+        "screenshots/exam-play.png",
+        "screenshots/exam-result.png"
+      ],
+      "gameId": "exam",
+      "gameName": "补考现场",
+      "mode": "reflex",
+      "index": 10,
+      "verified": true,
+      "sourceFile": "data/exam.json"
+    }
+  ]
+}
