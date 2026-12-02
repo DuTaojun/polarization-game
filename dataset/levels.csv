@@ -1,0 +1,12 @@
+id,gameId,gameName,mode,index,name,target,compare,solution,verified,sourceFile
+training-01,training,基础训练,target-tuning,1,找到 45°,0.25,,两片相对夹角调到 45°,true,data/levels.json
+training-02,training,基础训练,target-tuning,2,更暗一点,0.125,,两片相对夹角调到 60°,true,data/levels.json
+training-03,training,基础训练,target-tuning,3,两片都能转,0.05,,两片相对夹角调到 71.565°,true,data/levels.json
+paradox-01,paradox,不可能的光,paradox,1,消不掉的暗,0.1,gte,在空槽 1 插入 偏振片，角度落在 30~60°,true,data/paradox.json
+paradox-02,paradox,不可能的光,paradox,2,消不掉的光,0.02,lte,在空槽 2 插入 1/4 波片，角度落在 120~150°，再把末端检偏器转到 90° 消光,true,data/paradox.json
+paradox-03,paradox,不可能的光,paradox,3,两个囚徒,0.2,gte,在两个空槽各插一片偏振片，角度分别落在给定区间,true,data/paradox.json
+detective-01,detective,偏振侦探,detective,1,转不完的读数,,,黑盒是 1/4 波片（45°）,true,data/detective.json
+detective-02,detective,偏振侦探,detective,2,永远到不了 0.5,,,黑盒是 偏振片（60°）,true,data/detective.json
+detective-03,detective,偏振侦探,detective,3,方向被转走了,,,黑盒是 1/2 波片（30°）,true,data/detective.json
+maze-01,maze,光路迷宫,beam-splitting,1,一束变两路,0.15,,什么都不放，直接验证,true,data/maze.json
+maze-02,maze,光路迷宫,beam-splitting,2,被封死的回路,0.2,,在入射段放一片 λ/2 波片并转到 22.5°,true,data/maze.json
