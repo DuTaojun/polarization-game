@@ -6,6 +6,7 @@ import { mountDetective } from './detective.js';
 import { mountMaze } from './maze.js';
 import { mountExam } from './exam.js';
 import { mountRogue } from './rogue.js';
+import { mountCamera } from './camera.js';
 import { installFx } from './fx.js';
 import { installAudio } from './audio.js';
 
@@ -17,6 +18,7 @@ const ROUTES = {
   maze: mountMaze,
   exam: mountExam,
   rogue: mountRogue,
+  camera: mountCamera,
 };
 
 const view = document.querySelector('#view');
@@ -34,6 +36,8 @@ async function route() {
   document.querySelectorAll('.nav a').forEach((a) => {
     a.classList.toggle('active', a.dataset.route === key);
   });
+  // 让个别模式（比如取景器）可以有自己的版心宽度
+  document.body.dataset.route = key;
 
   const result = await ROUTES[key](view);
   // 如果等待期间用户又切了模式，放弃这次的结果，避免旧循环操作已删除的 DOM

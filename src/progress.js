@@ -5,7 +5,7 @@ const KEY = 'polarization.progress.v1';
 const LEGACY_EXAM_BEST = 'polarization.exam.best';
 const GRADE_ORDER = ['D', 'C', 'B', 'A', 'S'];
 
-export const MODE_IDS = ['training', 'paradox', 'detective', 'maze', 'exam', 'rogue'];
+export const MODE_IDS = ['training', 'paradox', 'detective', 'maze', 'exam', 'rogue', 'camera'];
 
 function emptyState() {
   return {
@@ -13,6 +13,7 @@ function emptyState() {
     cleared: { training: [], paradox: [], detective: [], maze: [] },
     exam: { best: 0, grade: null, plays: 0 },
     rogue: { best: 0, grade: null, runs: 0, bestHits: 0, daily: {} },
+    camera: { shots: {}, taken: 0 },
   };
 }
 
@@ -57,6 +58,17 @@ export function readState() {
           }
         }
       }
+    }
+    if (raw.camera && typeof raw.camera === 'object') {
+      const shots = raw.camera.shots && typeof raw.camera.shots === 'object' ? raw.camera.shots : {};
+      for (const [id, v] of Object.entries(shots)) {
+        const n = Number(v);
+        if (/^[a-z-]{2,20}$/.test(id) && Number.isFinite(n) && n > 0) {
+          state.camera.shots[id] = Math.min(100, Math.round(n * 10) / 10);
+        }
+      }
+      const taken = Number(raw.camera.taken);
+      state.camera.taken = Number.isFinite(taken) && taken > 0 ? Math.round(taken) : 0;
     }
   }
 
@@ -145,6 +157,21 @@ export function recordRogueRun(score, gradeKey, {
 
 export function rogueRecord() {
   return readState().rogue;
+}
+
+// 「取景器」：每个场景只留最高完成度，外加总拍摄张数。
+export function recordCameraShot(sceneId, rating) {
+  const state = readState();
+  const next = Math.max(0, Math.min(100, Number(rating) || 0));
+  state.camera.taken += 1;
+  const prev = state.camera.shots[sceneId] || 0;
+  if (next > prev) state.camera.shots[sceneId] = Math.round(next * 10) / 10;
+  writeState(state);
+  return state.camera;
+}
+
+export function cameraRecord() {
+  return readState().camera;
 }
 
 export function totalCleared() {

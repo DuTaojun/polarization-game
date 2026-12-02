@@ -110,6 +110,11 @@ export const sfx = {
   click() {
     tone({ freq: 880, to: 660, dur: 0.045, type: 'sine', gain: 0.22 });
   },
+  // 相机快门：反光板抬起 + 帘幕落下，两声很短，第二声更低
+  shutter() {
+    tone({ freq: 2100, to: 720, dur: 0.035, type: 'square', gain: 0.24 });
+    tone({ freq: 1200, to: 380, dur: 0.05, type: 'square', gain: 0.18, delay: 0.048 });
+  },
 };
 
 export function isMuted() {

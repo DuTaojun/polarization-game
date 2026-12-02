@@ -31,7 +31,7 @@ try {
   await go('home');
   check('首页标题出现', (await page.title()).includes('偏振实验室') &&
     (await page.locator('.hero h1').textContent()).trim().length > 0);
-  check('首页五个模式卡片', (await page.locator('.mode-card').count()) === 5);
+  check('首页六张模式卡片（期末周走横幅）', (await page.locator('.mode-card').count()) === 6);
   await page.screenshot({ path: path.join(SHOTS, 'lab-home.png') });
 
   // 基础训练

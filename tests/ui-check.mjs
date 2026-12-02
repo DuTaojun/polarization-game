@@ -14,6 +14,7 @@ const SEED = {
   v: 1,
   cleared: { training: [0, 1, 2], paradox: [0], detective: [], maze: [0] },
   exam: { best: 6127, grade: 'S', plays: 3 },
+  camera: { shots: { window: 98, lake: 91 }, taken: 4 },
 };
 
 let failed = 0;
@@ -37,15 +38,16 @@ try {
   await sleep(500);
 
   const meters = await page.locator('.card-meter').allTextContents();
-  check('五个固定玩法卡片都有进度', meters.length === 5, meters.join(' | '));
-  check('全清的关卡显示 3/3', meters[1] === '3/3 通关', meters[1]);
-  check('部分通关显示 1/3', meters[2] === '1/3 通关', meters[2]);
-  check('未通关显示 0/3', meters[3] === '0/3 通关', meters[3]);
-  check('补考卡片显示最佳分与评级', meters[0] === '最佳 6127 · S', meters[0]);
+  check('六张有进度的卡片都在', meters.length === 6, meters.join(' | '));
+  check('取景器卡片显示拍过几张', meters[0] === '拍过 2/5 · 平均 95', meters[0]);
+  check('补考卡片显示最佳分与评级', meters[1] === '最佳 6127 · S', meters[1]);
+  check('全清的关卡显示 3/3', meters[2] === '3/3 通关', meters[2]);
+  check('部分通关显示 1/3', meters[3] === '1/3 通关', meters[3]);
+  check('未通关显示 0/3', meters[4] === '0/3 通关', meters[4]);
   check('首页有期末周跑局入口', (await page.locator('.run-banner').count()) === 1);
 
   const stat = (await page.locator('.hero-stats').textContent()).replace(/\s+/g, ' ');
-  check('英雄区统计已通关关卡', stat.includes('06玩法') && stat.includes('05/11'), stat);
+  check('英雄区统计已通关关卡', stat.includes('07玩法') && stat.includes('05/11'), stat);
   await page.screenshot({ path: path.join(SHOTS, 'home-progress.png') });
 
   // 音效开关：点击静音、写进 localStorage、M 键恢复

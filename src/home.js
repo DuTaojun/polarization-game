@@ -8,8 +8,11 @@ const COUNT_SOURCES = {
   detective: ['./data/detective.json', (d) => d.length],
   maze: ['./data/maze.json', (d) => d.length],
   exam: ['./data/exam.json', (d) => d.questions.length],
+  camera: ['./data/camera.json', (d) => d.scenes.length],
 };
-const FALLBACK_COUNTS = { training: 3, paradox: 3, detective: 3, maze: 2, exam: 10 };
+const FALLBACK_COUNTS = {
+  training: 3, paradox: 3, detective: 3, maze: 2, exam: 10, camera: 5,
+};
 
 async function loadCounts() {
   const rows = await Promise.all(Object.entries(COUNT_SOURCES).map(async ([id, [url, pick]]) => {
@@ -26,7 +29,7 @@ async function loadCounts() {
   return Object.fromEntries(rows);
 }
 
-// 补考现场没有「第几关」，用最高分折算进度条；其余模式按已通关关卡数。
+// 补考现场没有「第几关」，用最高分折算进度条；取景器按拍过的场景数；其余模式按已通关关卡数。
 function meter(modeId, total, state) {
   if (modeId === 'exam') {
     const { best, grade } = state.exam;
@@ -34,6 +37,16 @@ function meter(modeId, total, state) {
       pct: Math.min(100, Math.round((best / 6200) * 100)),
       label: best > 0 ? `最佳 ${best}${grade ? ` · ${grade}` : ''}` : '还没考过',
       done: grade === 'S',
+    };
+  }
+  if (modeId === 'camera') {
+    const shots = state.camera?.shots || {};
+    const ids = Object.keys(shots);
+    const avg = ids.length ? ids.reduce((sum, id) => sum + shots[id], 0) / ids.length : 0;
+    return {
+      pct: total > 0 ? Math.round((ids.length / total) * 100) : 0,
+      label: ids.length > 0 ? `拍过 ${ids.length}/${total} · 平均 ${avg.toFixed(0)}` : '还没按过快门',
+      done: ids.length >= total && avg >= 95,
     };
   }
   const cleared = state.cleared[modeId]?.length ?? 0;
@@ -66,17 +79,17 @@ export async function renderHome(root) {
 
   root.innerHTML = `
     <div class="hero">
-      <div class="eyebrow">Polarization Lab · 一个引擎，六种玩法</div>
+      <div class="eyebrow">Polarization Lab · 一个引擎，七种玩法</div>
       <h1>把光拧弯，<br>再让它自己说话。</h1>
       <p>
         从一片偏振片出发，走到连物理学家都觉得反直觉的地方。
-        六种玩法共用同一套 Jones 向量内核——你转的每一个角度、看到的每一个读数，
+        七种玩法共用同一套 Jones 向量内核——你转的每一个角度、看到的每一个读数，
         都来自真实的偏振计算，不是写死的动画。
       </p>
       <div class="formula">E' = J · E　　I = |Eₓ|² + |Eᵧ|²</div>
 
       <div class="hero-stats">
-        <div><b>06</b><span>玩法</span></div>
+        <div><b>07</b><span>玩法</span></div>
         <div><b>${pad(cleared)}/${levels}</b><span>关卡通关</span></div>
         <div><b>1</b><span>物理内核</span></div>
         <div><b>0</b><span>运行依赖</span></div>
@@ -129,18 +142,26 @@ export async function renderHome(root) {
     </div>
 
     <div class="mode-grid">
-      <a class="mode-card accent-red featured" href="#exam">
+      <a class="mode-card accent-teal featured" href="#camera">
+        <div class="tag teal">新 · 拍照</div>
+        <h2>取景器</h2>
+        <p>你举着相机站在橱窗前，玻璃上全是街灯的反光。转动偏振镜，反光会真的消失——它不是画上去的动画，是马吕斯定律在画面上算出来的。五个场景，没有实时分数，按快门才知道拍成什么样。</p>
+        ${cardProgress('camera', counts.camera, state)}
+        <div class="go teal">${counts.camera} 个场景 →</div>
+        <div class="card-visual" aria-hidden="true">
+          <span class="ring"></span>
+          <span class="ring"></span>
+          <span class="ring"></span>
+          <b>◎</b>
+        </div>
+      </a>
+
+      <a class="mode-card accent-red" href="#exam">
         <div class="tag red">街机 · 手感</div>
         <h2>补考现场</h2>
         <p>物理期末补考，每题限时。把读数停进绿框并保持住，连对加倍。后半场第一片还会慢慢转，读数自己会跑，你得跟着追。不用算公式。</p>
         ${cardProgress('exam', counts.exam, state)}
         <div class="go red">${counts.exam} 题 →</div>
-        <div class="card-visual" aria-hidden="true">
-          <span class="ring"></span>
-          <span class="ring"></span>
-          <span class="ring"></span>
-          <b>S</b>
-        </div>
       </a>
 
       <a class="mode-card accent-blue" href="#training">
@@ -183,6 +204,8 @@ export async function renderHome(root) {
         解谜、侦探、迷宫需要波片、圆偏振、分束——标量公式不够用了，所以换成 Jones 向量。
         补考现场把手感单独拎出来；期末周在同样的手感上再叠一层构筑：
         卡牌只改容差、时间、保持与漂移，题目本身仍然由同一个内核算出。
+        取景器换了个动词——不再"把读数挪进绿框"，而是转偏振镜、按快门：
+        反光按 cos²(Δθ) 衰减，画面上是真的在消失。
       </p>
     </div>
   `;

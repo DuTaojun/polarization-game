@@ -1,0 +1,146 @@
+{
+  "title": "取景器",
+  "intro": "你手里是一台装着圆偏振镜的相机。画面里的反光不是画上去的——它按马吕斯定律随角度衰减，转对了它真的会消失。",
+  "scenes": [
+    {
+      "id": "window",
+      "name": "橱窗",
+      "place": "19:40 · 南京西路",
+      "brief": "玻璃像一面镜子，把整条街的灯都反了进来。橱窗里那双鞋，根本看不见。",
+      "hint": "玻璃正面的镜面反射几乎完全偏振，方向与地面平行。把偏振镜转到与它垂直，反光会整个消失。",
+      "start": 0,
+      "glare": {
+        "intensity": 0.84,
+        "polarization": 0.94,
+        "angle": 0,
+        "label": "玻璃反光"
+      },
+      "subject": {
+        "intensity": 0.5,
+        "polarization": 0,
+        "angle": 0,
+        "label": "橱窗陈列"
+      },
+      "weights": {
+        "suppress": 0.75,
+        "keep": 0.25
+      },
+      "labels": {
+        "suppress": "反光残留",
+        "keep": "主体保留"
+      }
+    },
+    {
+      "id": "lake",
+      "name": "湖面",
+      "place": "17:20 · 西湖北岸",
+      "brief": "太阳压在水面上，那一道白光比岸边的芦苇亮好几倍。你想要水下的石头，不想要那片碎银。",
+      "hint": "水面反射的是太阳的偏振光。转到垂直方向，碎光会被抽走，水下反而更清楚。",
+      "start": 34,
+      "glare": {
+        "intensity": 0.88,
+        "polarization": 0.91,
+        "angle": 0,
+        "label": "水面碎光"
+      },
+      "subject": {
+        "intensity": 0.56,
+        "polarization": 0.18,
+        "angle": 72,
+        "label": "水下与芦苇"
+      },
+      "weights": {
+        "suppress": 0.7,
+        "keep": 0.3
+      },
+      "labels": {
+        "suppress": "碎光残留",
+        "keep": "水下细节"
+      }
+    },
+    {
+      "id": "sky",
+      "name": "天空",
+      "place": "11:05 · 教学楼天台",
+      "brief": "云是白的，天是灰白的。可你记得中午的天应该是深蓝的——它被散射光洗淡了。",
+      "hint": "瑞利散射出来的蓝天本身就是部分偏振的。把偏振镜转到垂直，天会压深，云反而更立体。这个场景里，'压暗'才是目的。",
+      "start": 68,
+      "glare": {
+        "intensity": 0.92,
+        "polarization": 0.62,
+        "angle": 90,
+        "label": "天空散射"
+      },
+      "subject": {
+        "intensity": 0.52,
+        "polarization": 0.06,
+        "angle": 10,
+        "label": "云层"
+      },
+      "weights": {
+        "suppress": 0.62,
+        "keep": 0.38
+      },
+      "labels": {
+        "suppress": "天空杂光",
+        "keep": "云层层次"
+      }
+    },
+    {
+      "id": "lcd",
+      "name": "屏幕",
+      "place": "21:15 · 宿舍书桌",
+      "brief": "你想拍屏幕上那张照片，可台灯在玻璃面板上留了一条白杠。奇怪的是，转偏振镜的时候，屏幕自己也变暗了。",
+      "hint": "反光和屏幕光的方向差得不多。把反光压到最低的那个角度，屏幕也只剩一半亮度；反过来，画面最亮的那个角度，反光一条不少。这一张没有完美解，好的角度在中间。",
+      "start": 0,
+      "glare": {
+        "intensity": 0.85,
+        "polarization": 0.94,
+        "angle": 0,
+        "label": "面板反光"
+      },
+      "subject": {
+        "intensity": 0.95,
+        "polarization": 0.86,
+        "angle": 40,
+        "label": "屏幕内容"
+      },
+      "weights": {
+        "suppress": 0.5,
+        "keep": 0.5
+      },
+      "labels": {
+        "suppress": "面板反光",
+        "keep": "屏幕亮度"
+      }
+    },
+    {
+      "id": "night",
+      "name": "车窗",
+      "place": "22:50 · 环城高架",
+      "brief": "隔着车窗拍夜景，车内仪表盘的光映在玻璃上，和窗外的霓虹叠在一起。两样东西都想留一点。",
+      "hint": "车内倒影和窗外街灯的偏振方向差得很远。没有完美答案——只能找一个两边都不算太差的折中角度。",
+      "start": 28,
+      "glare": {
+        "intensity": 0.78,
+        "polarization": 0.82,
+        "angle": 18,
+        "label": "车内倒影"
+      },
+      "subject": {
+        "intensity": 0.64,
+        "polarization": 0.34,
+        "angle": 64,
+        "label": "窗外街景"
+      },
+      "weights": {
+        "suppress": 0.64,
+        "keep": 0.36
+      },
+      "labels": {
+        "suppress": "倒影残留",
+        "keep": "街景保留"
+      }
+    }
+  ]
+}

@@ -36,7 +36,7 @@ try {
   // 首页：第五张卡片与导航入口
   await page.goto(`${BASE}#home`, { waitUntil: 'networkidle' });
   await sleep(300);
-  check('首页有五张模式卡片', (await page.locator('.mode-card').count()) === 5);
+  check('首页有六张模式卡片（期末周走横幅）', (await page.locator('.mode-card').count()) === 6);
   check('首页出现补考现场入口', (await page.locator('.mode-card[href="#exam"]').count()) === 1);
   check('导航有补考现场', (await page.locator('.nav a[data-route="exam"]').count()) === 1);
 
