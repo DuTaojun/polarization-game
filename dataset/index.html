@@ -124,7 +124,10 @@ function physicsBrief(lv) {
   if (lv.mode === 'target-tuning') return `目标 ${lv.config.target} · 需夹角 ${p.requiredRelativeAngleDeg}°`;
   if (lv.mode === 'paradox') return `空手 ${p.emptyReading} → 正解 ${p.solvedReading}`;
   if (lv.mode === 'detective') return `峰值 ${p.answerMax} · 三条曲线可区分`;
-  if (lv.mode === 'reflex') return `目标 ${lv.config.target} · 相对夹角 ${p.requiredRelativeAngleDeg}°`;
+  if (lv.mode === 'reflex') {
+    const drift = p.driftDegPerSec ? ` · 漂移 ${p.driftDegPerSec}°/s` : ' · 静态';
+    return `目标 ${lv.config.target} · 相对夹角 ${p.requiredRelativeAngleDeg}°${drift}`;
+  }
   return `空手 ${p.empty.upper}/${p.empty.lower} → 正解 ${p.solved.upper}/${p.solved.lower}`;
 }
 
