@@ -77,7 +77,7 @@
     "paradox": "emptyReading / solvedReading / examplePlacement[] / chainAtSolution[] / targetMet / analyzerSweepBeforeFinal? / formula",
     "detective": "analyzerAnglesDeg[] / hidden / curvesByCandidate / answerCurve / answerMin / answerMax / distinguishable",
     "beam-splitting": "empty{upper,lower,before} / solved{...} / solutionElement / targetMet / formula",
-    "reflex": "requiredRelativeAngleDeg / alternativeRelativeAngleDeg / firstAngle=runtime-random / checkedFirstAngles[] / samples[] / holdMs / limitMs / targetMet / formula"
+    "reflex": "requiredRelativeAngleDeg / alternativeRelativeAngleDeg / firstAngle=runtime-random / driftDegPerSec / tracking / checkedFirstAngles[] / samples[] / holdMs / limitMs / targetMet / formula"
   },
   "files": {
     "index.json": "数据集清单：元信息 + 五个游戏的分片路径",
