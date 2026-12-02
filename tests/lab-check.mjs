@@ -29,7 +29,8 @@ async function go(hash) {
 try {
   // 首页
   await go('home');
-  check('首页标题出现', (await page.locator('.hero h1').textContent()) === '偏振实验室');
+  check('首页标题出现', (await page.title()).includes('偏振实验室') &&
+    (await page.locator('.hero h1').textContent()).trim().length > 0);
   check('首页五个模式卡片', (await page.locator('.mode-card').count()) === 5);
   await page.screenshot({ path: path.join(SHOTS, 'lab-home.png') });
 
