@@ -1,0 +1,32 @@
+{
+  "gameCount": 4,
+  "levelCount": 11,
+  "levelsByMode": {
+    "target-tuning": 3,
+    "paradox": 3,
+    "detective": 3,
+    "beam-splitting": 2
+  },
+  "verifiedCount": 11,
+  "elementTypes": [
+    "polarizer",
+    "quarter",
+    "half",
+    "pbs"
+  ],
+  "targetRange": {
+    "min": 0.02,
+    "max": 0.25
+  },
+  "evidenceFiles": [
+    "demos/demo.webm",
+    "screenshots/lab-detective.png",
+    "screenshots/lab-maze-solved.png",
+    "screenshots/lab-maze.png",
+    "screenshots/lab-paradox-solved.png",
+    "screenshots/lab-paradox.png",
+    "screenshots/lab-training.png",
+    "screenshots/physics-check.txt"
+  ],
+  "generatedAt": "2026-12-01T23:52:00.901Z"
+}
