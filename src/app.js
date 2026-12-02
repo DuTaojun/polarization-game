@@ -5,6 +5,7 @@ import { mountParadox } from './paradox.js';
 import { mountDetective } from './detective.js';
 import { mountMaze } from './maze.js';
 import { mountExam } from './exam.js';
+import { installFx } from './fx.js';
 
 const ROUTES = {
   home: renderHome,
@@ -38,8 +39,15 @@ async function route() {
     return;
   }
   if (typeof result === 'function') dispose = result;
+
+  // 入场动画：重放一次，让切模式有"换场景"的手感
+  view.classList.remove('enter');
+  void view.offsetWidth;
+  view.classList.add('enter');
+
   window.scrollTo({ top: 0 });
 }
 
 window.addEventListener('hashchange', route);
+installFx();
 route();
