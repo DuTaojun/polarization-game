@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import {
   createSession, currentQuestion, tick, setAngle, readingOf, inBand,
   multiplier, solveAngle, grade, summary, takeEvent, normalizeAxis,
+  firstAngleAt, isDrifting,
 } from '../src/exam-core.js';
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
@@ -52,6 +53,48 @@ check('第一片方向不同，同角度读数不同',
 const band = { firstAngle: 0, target: 0.25, tolerance: 0.05 };
 check('容差边界内算命中', inBand(band, 45) === true);
 check('容差边界外不算命中', inBand(band, 70) === false);
+
+// 漂移题：第一片自己转，读数随时间变化。
+// 关键性质是「相对夹角不变则读数不变」，所以跟着转的人能稳住，站着不动的人一定掉出区间。
+const driftQ = { firstAngle: 10, target: 0.25, tolerance: 0.02, holdMs: 400, limitMs: 8000, drift: 2 };
+check('漂移速率改变第一片方向', Math.abs(firstAngleAt(driftQ, 1000) - 12) < 1e-9,
+  `${firstAngleAt(driftQ, 1000)}`);
+check('非漂移题第一片不随时间变', firstAngleAt({ firstAngle: 10, drift: 0 }, 5000) === 10);
+check('漂移题读数随时间变化',
+  r(readingOf(driftQ, 55, 0)) !== r(readingOf(driftQ, 55, 1500)),
+  `${r(readingOf(driftQ, 55, 0))} → ${r(readingOf(driftQ, 55, 1500))}`);
+check('非漂移题读数不随时间变',
+  r(readingOf({ firstAngle: 10 }, 55, 1500)) === r(readingOf({ firstAngle: 10 }, 55)));
+check('isDrifting 判定', isDrifting(driftQ) === true && isDrifting({ drift: 0 }) === false);
+
+const scoring = { baseScore: 100, speedBonus: 100, maxMultiplier: 5 };
+
+// 跟踪者：每帧把检偏器保持在「当前第一片 + 45°」，读数应恒定在 0.25。
+const tracker = createSession({ ...scoring, questions: [{ ...driftQ, hint: '' }] }, { random: () => 0.5 });
+for (let t = 0; t < 2000 && tracker.index === 0; t += 16) {
+  const q = currentQuestion(tracker);
+  setAngle(tracker, firstAngleAt(q, tracker.questionMs) + 45);
+  tick(tracker, 16, scoring);
+}
+check('漂移题：跟着转能答对', tracker.index === 1 && tracker.correct === 1,
+  `index=${tracker.index} score=${tracker.score}`);
+
+// 不动的人：角度固定，第一片却转了 15°，一定保持不住。
+const frozen = createSession({ ...scoring, questions: [{ ...driftQ, drift: 6, tolerance: 0.01, hint: '' }] }, { random: () => 0.5 });
+const frozenQ = currentQuestion(frozen);
+setAngle(frozen, frozenQ.firstAngle + 45);
+let frozenPassed = false;
+for (let t = 0; t < 2400 && frozen.index === 0; t += 16) {
+  tick(frozen, 16, scoring);
+  if (frozen.index === 1) frozenPassed = true;
+}
+check('漂移题：不跟着转保持不住', !frozenPassed && frozen.index === 0, `hold=${Math.round(frozen.hold)}ms`);
+
+check('前五题静态、后五题带漂移',
+  config.questions.slice(0, 5).every((q) => !q.drift) &&
+  config.questions.slice(5).every((q) => Number(q.drift) !== 0));
+check('漂移速率都在 0~6°/s 之间',
+  config.questions.every((q) => Math.abs(Number(q.drift) || 0) <= 6));
 
 // 连击倍率
 const multipliers = [0, 1, 2, 3, 4, 5, 6, 7, 8, 12].map((c) => multiplier(c));
