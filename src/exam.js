@@ -4,7 +4,10 @@
 import {
   createSession, currentQuestion, tick, setAngle, takeEvent, readingOf,
   inBand, multiplier, solveAngle, summary, clamp, normalizeAxis,
+  firstAngleAt, isDrifting,
 } from './exam-core.js';
+import { recordExam, examBest } from './progress.js';
+import { sfx } from './audio.js';
 import {
   CW, CH, BEAM_Y, clear, drawBeam, drawElement, drawDetector, drawSource, drawHandle,
 } from './render.js';
@@ -16,23 +19,6 @@ const SECOND_X = 560;
 const DETECTOR_X = 820;
 const HANDLE_R = 66;
 const DET_H = 84;
-const BEST_KEY = 'polarization.exam.best';
-
-function readBest() {
-  try {
-    return Number(localStorage.getItem(BEST_KEY) || 0) || 0;
-  } catch {
-    return 0;
-  }
-}
-
-function writeBest(value) {
-  try {
-    localStorage.setItem(BEST_KEY, String(value));
-  } catch {
-    // 隐私模式下 localStorage 可能不可用，最高分只是锦上添花，静默跳过。
-  }
-}
 
 export async function mountExam(root) {
   root.innerHTML = `
@@ -51,6 +37,7 @@ export async function mountExam(root) {
         <h3>本题</h3>
         <p id="e-hint">载入中…</p>
         <div class="goal" id="e-goal"></div>
+        <div class="drift-slot"><span class="drift-chip" id="e-drift" hidden></span></div>
       </div>
 
       <div class="exam-hud">
@@ -72,7 +59,7 @@ export async function mountExam(root) {
       </div>
 
       <div class="exam-board">
-        <canvas id="e-canvas" width="${CW}" height="${CH}" aria-label="补考光路"></canvas>
+        <div class="canvas-scroll"><canvas id="e-canvas" width="${CW}" height="${CH}" aria-label="补考光路"></canvas></div>
         <div class="exam-flash" id="e-flash" aria-hidden="true"></div>
         <div class="exam-toast" id="e-toast" aria-hidden="true"></div>
         <div class="exam-result" id="e-result" hidden>
@@ -144,8 +131,9 @@ export async function mountExam(root) {
   let raf = 0;
   let flashTimer = 0;
   let toastTimer = 0;
-  let best = readBest();
+  let best = examBest();
   let lastIndex = 0;
+  let lastTick = 0;
 
   $('#e-total').textContent = String(config.questions.length);
   $('#e-best').textContent = `历史最高 ${best}`;
@@ -171,11 +159,18 @@ export async function mountExam(root) {
     canvas.classList.add('grabbing');
     canvas.setPointerCapture(event.pointerId);
     setAngle(session, pointerAngle(event));
+    sfx.tick(1 + session.angle / 360);
   }
 
   function onMove(event) {
     if (!dragging) return;
     setAngle(session, pointerAngle(event));
+    // 拖动时每秒几十次事件，限频成"咔哒"的刻度声，否则糊成噪音
+    const now = performance.now();
+    if (now - lastTick > 55) {
+      lastTick = now;
+      sfx.tick(1 + session.angle / 360);
+    }
   }
 
   function onUp() {
@@ -206,6 +201,7 @@ export async function mountExam(root) {
     event.preventDefault();
     const step = event.shiftKey ? 0.2 : 1;
     setAngle(session, session.angle + (key === 'ArrowRight' ? step : -step));
+    sfx.tick(1 + session.angle / 360);
   };
 
   $('#e-restart').addEventListener('click', reset);
@@ -221,6 +217,7 @@ export async function mountExam(root) {
     if (!question) {
       $('#e-hint').textContent = '考试结束。';
       $('#e-goal').textContent = '';
+      $('#e-drift').hidden = true;
       return;
     }
     // 第一片方向写在 dataset 上，自动化验收可以读它算目标角度；玩法本身不需要它。
@@ -228,6 +225,15 @@ export async function mountExam(root) {
     $('#e-hint').textContent = question.hint;
     $('#e-goal').textContent =
       `目标 ${question.target.toFixed(3)} ± ${question.tolerance.toFixed(3)}，保持 ${(question.holdMs / 1000).toFixed(2)} 秒`;
+
+    const chip = $('#e-drift');
+    if (isDrifting(question)) {
+      chip.hidden = false;
+      chip.textContent = `第一片在转 ${question.drift > 0 ? '↻' : '↺'} ${Math.abs(question.drift).toFixed(1)}°/s`;
+      chip.classList.toggle('reverse', question.drift < 0);
+    } else {
+      chip.hidden = true;
+    }
   }
 
   function flash(kind) {
@@ -284,7 +290,9 @@ export async function mountExam(root) {
   function drawCanvas() {
     const question = currentQuestion(session);
     if (!question) return;
-    const value = readingOf(question, session.angle);
+    const elapsed = session.questionMs;
+    const value = readingOf(question, session.angle, elapsed);
+    const firstNow = firstAngleAt(question, elapsed);
 
     clear(ctx);
     // 先画光路再画元件，元件压在光束上，圆环边缘不会被光束切断
@@ -293,7 +301,8 @@ export async function mountExam(root) {
     drawBeam(ctx, SECOND_X, DETECTOR_X, value);
 
     drawSource(ctx, SOURCE_X, BEAM_Y);
-    drawElement(ctx, FIRST_X, BEAM_Y, 'polarizer', question.firstAngle, {
+    // 漂移题里第一片每帧都在转，玩家能直接看见"题在动"
+    drawElement(ctx, FIRST_X, BEAM_Y, 'polarizer', firstNow, {
       locked: true,
       showAngle: true,
     });
@@ -306,7 +315,7 @@ export async function mountExam(root) {
     drawTargetLine(DETECTOR_X, question.target);
     drawDetector(ctx, DETECTOR_X, BEAM_Y, value, { showValue: true });
 
-    if (session.status === 'playing' && session.moved && inBand(question, session.angle)) {
+    if (session.status === 'playing' && session.moved && inBand(question, session.angle, elapsed)) {
       drawHoldRing(SECOND_X, BEAM_Y, session.hold / question.holdMs);
     }
   }
@@ -332,7 +341,7 @@ export async function mountExam(root) {
       return;
     }
 
-    const value = readingOf(question, session.angle);
+    const value = readingOf(question, session.angle, session.questionMs);
     const ratio = question.limitMs > 0 ? clamp(session.timeLeftMs / question.limitMs, 0, 1) : 0;
 
     $('#e-no').textContent = String(Math.min(session.index + 1, config.questions.length));
@@ -350,26 +359,26 @@ export async function mountExam(root) {
     $('#e-band').style.left = `${bandLo}%`;
     $('#e-band').style.width = `${bandHi - bandLo}%`;
 
-    if (inBand(question, session.angle)) {
+    const drifting = isDrifting(question);
+    if (inBand(question, session.angle, session.questionMs)) {
       status.textContent = session.moved
         ? `保持住… ${Math.max(0, (question.holdMs - session.hold) / 1000).toFixed(1)} 秒`
         : '读数已经进区间了，转一下旋钮确认。';
       status.classList.add('pass');
     } else if (value < question.target - question.tolerance) {
-      status.textContent = '读数偏低，再转一点让它更亮。';
+      status.textContent = drifting ? '读数偏低，而且还在漂——往上追。' : '读数偏低，再转一点让它更亮。';
     } else {
-      status.textContent = '读数偏高，往回转让它更暗。';
+      status.textContent = drifting ? '读数偏高，反向追回去。' : '读数偏高，往回转让它更暗。';
     }
   }
 
   function showResult() {
     const data = summary(session);
     const isNewBest = data.score > best;
-    if (isNewBest) {
-      best = data.score;
-      writeBest(best);
-      $('#e-best').textContent = `历史最高 ${best}`;
-    }
+    const saved = recordExam(data.score, data.grade.key);
+    best = saved.best;
+    $('#e-best').textContent = `历史最高 ${best}`;
+    sfx.grade(data.grade.key);
 
     $('#r-key').textContent = data.grade.key;
     $('#r-key').dataset.grade = data.grade.key;
@@ -386,6 +395,13 @@ export async function mountExam(root) {
     } else {
       wrongEl.innerHTML = data.wrong.map((item) => {
         const question = session.questions[item.index];
+        if (isDrifting(question)) {
+          return `<p class="wrong-line">
+            第 ${item.index + 1} 题 · 目标 ${item.target.toFixed(3)} ·
+            你停在 ${item.reading.toFixed(3)} ·
+            第一片在转 ${question.drift > 0 ? '+' : ''}${question.drift.toFixed(1)}°/s，得一直跟着
+          </p>`;
+        }
         const solved = solveAngle(question);
         return `<p class="wrong-line">
           第 ${item.index + 1} 题 · 目标 ${item.target.toFixed(3)} ·
@@ -417,6 +433,7 @@ export async function mountExam(root) {
     if (event === 'hit') {
       flash('hit');
       toast(`+${session.lastGain}`);
+      sfx.hit(session.combo);
       const comboEl = $('#e-combo');
       comboEl.classList.remove('bump');
       void comboEl.offsetWidth;
@@ -424,6 +441,7 @@ export async function mountExam(root) {
     } else if (event === 'miss') {
       flash('miss');
       toast('超时', 'miss');
+      sfx.miss();
     }
 
     drawCanvas();
