@@ -1,0 +1,547 @@
+{
+  "id": "detective",
+  "name": "偏振侦探",
+  "mode": "detective",
+  "coreQuestion": "只靠检偏器读数曲线，猜出黑盒里藏的是哪种元件",
+  "interaction": [
+    "转动检偏器",
+    "记录不同角度的读数",
+    "从三个选项里选黑盒元件"
+  ],
+  "physicsFocus": "偏振片损耗光强、λ/4 波片产生圆偏振、λ/2 波片旋转偏振方向",
+  "levelCount": 3,
+  "sourceFile": "data/detective.json",
+  "module": "src/detective.js",
+  "route": "#detective",
+  "playUrl": "https://polarization-gate.app.workbuddy.host/?sharecode=PVAUQBL77X#detective",
+  "levels": [
+    {
+      "id": "detective-01",
+      "name": "转不完的读数",
+      "story": "光路里藏着一个看不透的元件。你拿起末端的检偏器转了一整圈，读数却像钉死了一样。三种元件 Candidate：偏振片、λ/4 波片、λ/2 波片——到底是哪一个？",
+      "task": "转动检偏器到不同角度，记录 4 个以上读数，然后判断黑盒是什么。",
+      "hint": "读数几乎不变，说明光的偏振方向没有偏好——这是圆偏振的特征。",
+      "config": {
+        "id": 1,
+        "name": "转不完的读数",
+        "story": "光路里藏着一个看不透的元件。你拿起末端的检偏器转了一整圈，读数却像钉死了一样。三种元件 Candidate：偏振片、λ/4 波片、λ/2 波片——到底是哪一个？",
+        "task": "转动检偏器到不同角度，记录 4 个以上读数，然后判断黑盒是什么。",
+        "hidden": {
+          "type": "quarter",
+          "angle": 45
+        },
+        "choices": [
+          {
+            "type": "polarizer",
+            "label": "偏振片",
+            "why": "偏振片会让光变成线偏振，转检偏器应该出现明显的明暗变化。"
+          },
+          {
+            "type": "quarter",
+            "label": "λ/4 波片",
+            "why": "线偏振光过 λ/4 波片（快轴 45°）变成圆偏振，转检偏器读数恒定。"
+          },
+          {
+            "type": "half",
+            "label": "λ/2 波片",
+            "why": "λ/2 波片把线偏振方向旋转，转检偏器会有明暗变化。"
+          }
+        ],
+        "answer": "quarter",
+        "hint": "读数几乎不变，说明光的偏振方向没有偏好——这是圆偏振的特征。"
+      },
+      "solution": {
+        "summary": "黑盒是 1/4 波片（45°）",
+        "answer": "quarter",
+        "hidden": {
+          "type": "quarter",
+          "angle": 45
+        }
+      },
+      "physics": {
+        "analyzerAnglesDeg": [
+          0,
+          30,
+          45,
+          60,
+          90,
+          120
+        ],
+        "hidden": {
+          "type": "quarter",
+          "angle": 45
+        },
+        "curvesByCandidate": {
+          "polarizer": [
+            {
+              "angle": 0,
+              "intensity": 0.125
+            },
+            {
+              "angle": 30,
+              "intensity": 0.233253
+            },
+            {
+              "angle": 45,
+              "intensity": 0.25
+            },
+            {
+              "angle": 60,
+              "intensity": 0.233253
+            },
+            {
+              "angle": 90,
+              "intensity": 0.125
+            },
+            {
+              "angle": 120,
+              "intensity": 0.016747
+            }
+          ],
+          "quarter": [
+            {
+              "angle": 0,
+              "intensity": 0.25
+            },
+            {
+              "angle": 30,
+              "intensity": 0.25
+            },
+            {
+              "angle": 45,
+              "intensity": 0.25
+            },
+            {
+              "angle": 60,
+              "intensity": 0.25
+            },
+            {
+              "angle": 90,
+              "intensity": 0.25
+            },
+            {
+              "angle": 120,
+              "intensity": 0.25
+            }
+          ],
+          "half": [
+            {
+              "angle": 0,
+              "intensity": 0
+            },
+            {
+              "angle": 30,
+              "intensity": 0.125
+            },
+            {
+              "angle": 45,
+              "intensity": 0.25
+            },
+            {
+              "angle": 60,
+              "intensity": 0.375
+            },
+            {
+              "angle": 90,
+              "intensity": 0.5
+            },
+            {
+              "angle": 120,
+              "intensity": 0.375
+            }
+          ]
+        },
+        "answerCurve": [
+          {
+            "angle": 0,
+            "intensity": 0.25
+          },
+          {
+            "angle": 30,
+            "intensity": 0.25
+          },
+          {
+            "angle": 45,
+            "intensity": 0.25
+          },
+          {
+            "angle": 60,
+            "intensity": 0.25
+          },
+          {
+            "angle": 90,
+            "intensity": 0.25
+          },
+          {
+            "angle": 120,
+            "intensity": 0.25
+          }
+        ],
+        "answerMin": 0.25,
+        "answerMax": 0.25,
+        "distinguishable": true
+      },
+      "evidence": [
+        "screenshots/lab-detective.png"
+      ],
+      "gameId": "detective",
+      "gameName": "偏振侦探",
+      "mode": "detective",
+      "index": 1,
+      "verified": true,
+      "sourceFile": "data/detective.json"
+    },
+    {
+      "id": "detective-02",
+      "name": "永远到不了 0.5",
+      "story": "第二个黑盒。这次转检偏器时读数会变，但最大也只有 0.125 左右，怎么都上不去。它是什么？",
+      "task": "记录不同角度的读数，注意最大值出现在哪里、有多大。",
+      "hint": "最大值远小于 0.5，说明黑盒本身在吃掉光——只有偏振片会。",
+      "config": {
+        "id": 2,
+        "name": "永远到不了 0.5",
+        "story": "第二个黑盒。这次转检偏器时读数会变，但最大也只有 0.125 左右，怎么都上不去。它是什么？",
+        "task": "记录不同角度的读数，注意最大值出现在哪里、有多大。",
+        "hidden": {
+          "type": "polarizer",
+          "angle": 60
+        },
+        "choices": [
+          {
+            "type": "polarizer",
+            "label": "偏振片",
+            "why": "黑盒是 60° 的偏振片：入射的 0° 线偏振过它后减到 0.5·cos²60° = 0.125，再过检偏器最多就是 0.125。"
+          },
+          {
+            "type": "quarter",
+            "label": "λ/4 波片",
+            "why": "λ/4 波片不会产生这么低的固定上限。"
+          },
+          {
+            "type": "half",
+            "label": "λ/2 波片",
+            "why": "λ/2 波片不损耗光强，过检偏器的最大值应该能到 0.5。"
+          }
+        ],
+        "answer": "polarizer",
+        "hint": "最大值远小于 0.5，说明黑盒本身在吃掉光——只有偏振片会。"
+      },
+      "solution": {
+        "summary": "黑盒是 偏振片（60°）",
+        "answer": "polarizer",
+        "hidden": {
+          "type": "polarizer",
+          "angle": 60
+        }
+      },
+      "physics": {
+        "analyzerAnglesDeg": [
+          0,
+          30,
+          45,
+          60,
+          90,
+          120
+        ],
+        "hidden": {
+          "type": "polarizer",
+          "angle": 60
+        },
+        "curvesByCandidate": {
+          "polarizer": [
+            {
+              "angle": 0,
+              "intensity": 0.03125
+            },
+            {
+              "angle": 30,
+              "intensity": 0.09375
+            },
+            {
+              "angle": 45,
+              "intensity": 0.116627
+            },
+            {
+              "angle": 60,
+              "intensity": 0.125
+            },
+            {
+              "angle": 90,
+              "intensity": 0.09375
+            },
+            {
+              "angle": 120,
+              "intensity": 0.03125
+            }
+          ],
+          "quarter": [
+            {
+              "angle": 0,
+              "intensity": 0.3125
+            },
+            {
+              "angle": 30,
+              "intensity": 0.1875
+            },
+            {
+              "angle": 45,
+              "intensity": 0.141747
+            },
+            {
+              "angle": 60,
+              "intensity": 0.125
+            },
+            {
+              "angle": 90,
+              "intensity": 0.1875
+            },
+            {
+              "angle": 120,
+              "intensity": 0.3125
+            }
+          ],
+          "half": [
+            {
+              "angle": 0,
+              "intensity": 0.125
+            },
+            {
+              "angle": 30,
+              "intensity": 0
+            },
+            {
+              "angle": 45,
+              "intensity": 0.033494
+            },
+            {
+              "angle": 60,
+              "intensity": 0.125
+            },
+            {
+              "angle": 90,
+              "intensity": 0.375
+            },
+            {
+              "angle": 120,
+              "intensity": 0.5
+            }
+          ]
+        },
+        "answerCurve": [
+          {
+            "angle": 0,
+            "intensity": 0.03125
+          },
+          {
+            "angle": 30,
+            "intensity": 0.09375
+          },
+          {
+            "angle": 45,
+            "intensity": 0.116627
+          },
+          {
+            "angle": 60,
+            "intensity": 0.125
+          },
+          {
+            "angle": 90,
+            "intensity": 0.09375
+          },
+          {
+            "angle": 120,
+            "intensity": 0.03125
+          }
+        ],
+        "answerMin": 0.03125,
+        "answerMax": 0.125,
+        "distinguishable": true
+      },
+      "evidence": [
+        "screenshots/lab-detective.png"
+      ],
+      "gameId": "detective",
+      "gameName": "偏振侦探",
+      "mode": "detective",
+      "index": 2,
+      "verified": true,
+      "sourceFile": "data/detective.json"
+    },
+    {
+      "id": "detective-03",
+      "name": "方向被转走了",
+      "story": "第三个黑盒。转检偏器时读数在 0 和 0.5 之间完整变化，但最亮点不在 0°，而在一个奇怪的角度。它是什么？",
+      "task": "记录读数，找出最亮时检偏器的角度。",
+      "hint": "光强没被吃掉（最大 0.5），但最亮角度变了——λ/2 波片会旋转偏振方向。",
+      "config": {
+        "id": 3,
+        "name": "方向被转走了",
+        "story": "第三个黑盒。转检偏器时读数在 0 和 0.5 之间完整变化，但最亮点不在 0°，而在一个奇怪的角度。它是什么？",
+        "task": "记录读数，找出最亮时检偏器的角度。",
+        "hidden": {
+          "type": "half",
+          "angle": 30
+        },
+        "choices": [
+          {
+            "type": "polarizer",
+            "label": "偏振片",
+            "why": "最亮点会偏离 0°，偏振片做不到只转方向不损耗。"
+          },
+          {
+            "type": "quarter",
+            "label": "λ/4 波片",
+            "why": "λ/4 波片会产生圆偏振或椭圆偏振，读数不会从 0 到 0.5 完整变化。"
+          },
+          {
+            "type": "half",
+            "label": "λ/2 波片",
+            "why": "λ/2 波片把线偏振方向转过 2θ = 60°，所以最亮点在检偏器 60°，且最大值仍是 0.5。"
+          }
+        ],
+        "answer": "half",
+        "hint": "光强没被吃掉（最大 0.5），但最亮角度变了——λ/2 波片会旋转偏振方向。"
+      },
+      "solution": {
+        "summary": "黑盒是 1/2 波片（30°）",
+        "answer": "half",
+        "hidden": {
+          "type": "half",
+          "angle": 30
+        }
+      },
+      "physics": {
+        "analyzerAnglesDeg": [
+          0,
+          30,
+          45,
+          60,
+          90,
+          120
+        ],
+        "hidden": {
+          "type": "half",
+          "angle": 30
+        },
+        "curvesByCandidate": {
+          "polarizer": [
+            {
+              "angle": 0,
+              "intensity": 0.28125
+            },
+            {
+              "angle": 30,
+              "intensity": 0.375
+            },
+            {
+              "angle": 45,
+              "intensity": 0.34988
+            },
+            {
+              "angle": 60,
+              "intensity": 0.28125
+            },
+            {
+              "angle": 90,
+              "intensity": 0.09375
+            },
+            {
+              "angle": 120,
+              "intensity": 0
+            }
+          ],
+          "quarter": [
+            {
+              "angle": 0,
+              "intensity": 0.3125
+            },
+            {
+              "angle": 30,
+              "intensity": 0.375
+            },
+            {
+              "angle": 45,
+              "intensity": 0.358253
+            },
+            {
+              "angle": 60,
+              "intensity": 0.3125
+            },
+            {
+              "angle": 90,
+              "intensity": 0.1875
+            },
+            {
+              "angle": 120,
+              "intensity": 0.125
+            }
+          ],
+          "half": [
+            {
+              "angle": 0,
+              "intensity": 0.125
+            },
+            {
+              "angle": 30,
+              "intensity": 0.375
+            },
+            {
+              "angle": 45,
+              "intensity": 0.466506
+            },
+            {
+              "angle": 60,
+              "intensity": 0.5
+            },
+            {
+              "angle": 90,
+              "intensity": 0.375
+            },
+            {
+              "angle": 120,
+              "intensity": 0.125
+            }
+          ]
+        },
+        "answerCurve": [
+          {
+            "angle": 0,
+            "intensity": 0.125
+          },
+          {
+            "angle": 30,
+            "intensity": 0.375
+          },
+          {
+            "angle": 45,
+            "intensity": 0.466506
+          },
+          {
+            "angle": 60,
+            "intensity": 0.5
+          },
+          {
+            "angle": 90,
+            "intensity": 0.375
+          },
+          {
+            "angle": 120,
+            "intensity": 0.125
+          }
+        ],
+        "answerMin": 0.125,
+        "answerMax": 0.5,
+        "distinguishable": true
+      },
+      "evidence": [
+        "screenshots/lab-detective.png"
+      ],
+      "gameId": "detective",
+      "gameName": "偏振侦探",
+      "mode": "detective",
+      "index": 3,
+      "verified": true,
+      "sourceFile": "data/detective.json"
+    }
+  ]
+}
