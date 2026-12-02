@@ -104,6 +104,14 @@ check('补考现场标准答案是相对夹角，不是绝对角度',
     lv.physics.firstAngle === 'runtime-random'));
 check('补考现场最后一题容差最窄',
   examGame.levels[9].config.tolerance === Math.min(...examGame.levels.map((lv) => lv.config.tolerance)));
+check('补考现场后五题带漂移、前五题静态',
+  examGame.levels.slice(0, 5).every((lv) => lv.physics.driftDegPerSec === 0) &&
+  examGame.levels.slice(5).every((lv) => Math.abs(lv.physics.driftDegPerSec) > 0));
+check('数据集里的漂移速率与题目配置一致',
+  examGame.levels.every((lv) => lv.physics.driftDegPerSec === (Number(lv.config.drift) || 0)));
+check('漂移题解法说明写的是「跟着转」',
+  examGame.levels.slice(5).every((lv) => lv.physics.tracking.includes('保持相对夹角') &&
+    lv.solution.driftDegPerSec === lv.physics.driftDegPerSec));
 
 // 谜题成立：空手达不到，正解能达到
 const puzzleLevels = all.filter((l) => l.physics.targetMet !== undefined && l.mode === 'paradox');
