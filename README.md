@@ -107,7 +107,8 @@ PBS           透射水平偏振、反射垂直偏振，一束变两路
 
 - **物理内核**：`src/jones.js`，复数运算 + 2×2 矩阵 + 偏振片/波片/PBS，纯函数不依赖浏览器
 - **旧物理层**：`src/physics.js` + `src/game.js`，标量马吕斯定律与关卡逻辑，基础训练模式沿用
-- **共用渲染**：`src/render.js`，光路、元件、探测器、手柄的绘制，五个模式视觉统一
+- **共用渲染**：`src/render.js`，深色画布、带辉光的光束、玻璃质感元件、探测器、手柄，五个模式视觉统一
+- **界面主题**：`styles.css` 深色霓虹实验室（极光背景、玻璃卡片、HUD 式读数），`src/fx.js` 提供指针高光与切页入场动画，不参与玩法逻辑
 - **五个模式**：`src/home.js` / `src/training.js` / `src/paradox.js` / `src/detective.js` / `src/maze.js` / `src/exam.js`，各自管理自己的关卡与交互
 - **补考现场的判定与计分**：`src/exam-core.js`，与 DOM 无关的纯逻辑——倒计时、命中保持、连击倍率、评级，Node 里直接测
 - **入口**：`src/app.js` 按 hash 切换模式，切走时清理渲染循环
@@ -145,7 +146,8 @@ polarization-game/
 │   ├── jones.js               Jones 向量物理内核
 │   ├── physics.js             旧标量公式（基础训练用）
 │   ├── game.js                旧关卡逻辑（基础训练用）
-│   ├── render.js              共用光路渲染
+│   ├── render.js              共用光路渲染（深色画布 + 辉光光束）
+│   ├── fx.js                  指针高光与切页入场动画
 │   ├── home.js                首页
 │   ├── training.js            基础训练模式
 │   ├── paradox.js             不可能的光模式
