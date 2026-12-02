@@ -1,7 +1,7 @@
 // 模式：不可能的光 —— 反直觉解谜
 // 玩家从元件库选元件，插进空槽，旋转它，让读数满足目标。
 // 所有读数来自 Jones 内核，三个悖论都是真的物理现象。
-import { propagate, intensity } from './jones.js';
+import { propagate, intensity, analyzerSweep } from './jones.js';
 import {
   CW, CH, BEAM_Y, clear, drawBeam, drawElement, drawDetector, drawSource,
   drawHandle, C,
@@ -137,17 +137,21 @@ export async function mountParadox(root) {
   function drawEmptySlot(ctx, x, y) {
     ctx.save();
     ctx.setLineDash([5, 5]);
-    ctx.strokeStyle = '#85b7eb';
+    ctx.strokeStyle = 'rgba(92, 225, 255, .55)';
     ctx.lineWidth = 1.5;
+    ctx.shadowColor = 'rgba(92, 225, 255, .55)';
+    ctx.shadowBlur = 12;
     ctx.beginPath();
     ctx.arc(x, y, RADIUS, 0, Math.PI * 2);
     ctx.stroke();
     ctx.restore();
     ctx.save();
-    ctx.fillStyle = '#85b7eb';
+    ctx.fillStyle = '#5ce1ff';
     ctx.font = '20px sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
+    ctx.shadowColor = 'rgba(92, 225, 255, .9)';
+    ctx.shadowBlur = 16;
     ctx.fillText('+', x, y);
     ctx.restore();
   }
@@ -157,7 +161,10 @@ export async function mountParadox(root) {
     const result = [];
     const chain = [];
     all.forEach((el, i) => {
-      if (i === 0) result.push(1);
+      if (i === 0) {
+        // 第一段：入射自然光， intensity 用 1 表示满亮
+        result.push(1);
+      }
       chain.push({ type: el.type, angle: el.angle });
       result.push(intensity(propagate(chain)));
     });
@@ -175,24 +182,31 @@ export async function mountParadox(root) {
     let cursor = SOURCE_X + 26;
     drawSource(ctx, SOURCE_X, BEAM_Y);
 
+    // 先画出所有空槽（没被元件占用的可插位置）
     const occupied = new Set(all.map((el) => el.slot));
     lv.slots.forEach((s) => { if (!occupied.has(s)) drawEmptySlot(ctx, SLOT_X[s], BEAM_Y); });
 
+    // 先铺光束，再画元件，避免光束把元件的发光圆环切断
     for (let i = 0; i < all.length; i += 1) {
-      const el = all[i];
-      const x = SLOT_X[el.slot];
+      const x = SLOT_X[all[i].slot];
       drawBeam(ctx, cursor, x, segments[i], BEAM_Y);
+      cursor = x;
+    }
+    drawBeam(ctx, cursor, DETECTOR_X, value);
+
+    all.forEach((el) => {
+      const x = SLOT_X[el.slot];
       drawElement(ctx, x, BEAM_Y, el.type, el.angle, {
         locked: !el.analyzer && !(lv.slots.includes(el.slot) && placed[el.slot]),
         active: dragging === el.slot,
         showAngle: true,
+        handle: !!(el.analyzer || placed[el.slot]),
       });
       if (el.analyzer || placed[el.slot]) {
         drawHandle(ctx, x, BEAM_Y, el.angle, HANDLE_R);
       }
-      cursor = x;
-    }
-    drawBeam(ctx, cursor, DETECTOR_X, value);
+    });
+
     drawDetector(ctx, DETECTOR_X, BEAM_Y, value, { showValue: true });
 
     $('#p-name').textContent = `第 ${index + 1} 关 · ${lv.name}`;
@@ -302,6 +316,7 @@ export async function mountParadox(root) {
   canvas.addEventListener('pointerup', onUp);
   canvas.addEventListener('pointercancel', onUp);
 
+  // 记录每个固定元件的初始角度，供重开使用
   levels.forEach((lv) => (lv.fixed || []).forEach((el) => { el.baseAngle = el.angle; }));
   renderPalette();
   renderSlots();

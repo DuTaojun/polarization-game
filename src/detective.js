@@ -91,6 +91,7 @@ export async function mountDetective(root) {
     const value = valueAt(analyzerAngle);
     clear(ctx);
     drawBeam(ctx, SOURCE_X + 26, POL_X, 1);
+    // 黑盒前后亮度不同：算出中间值
     const hidden = level().hidden;
     const mid = intensity(propagate([
       { type: 'polarizer', angle: 0 },
@@ -103,7 +104,7 @@ export async function mountDetective(root) {
     drawSource(ctx, SOURCE_X, BEAM_Y);
     drawElement(ctx, POL_X, BEAM_Y, 'polarizer', 0, { locked: true });
     drawElement(ctx, BOX_X, BEAM_Y, 'unknown', hidden.angle, { label: '黑盒' });
-    drawElement(ctx, ANALYZER_X, BEAM_Y, 'polarizer', analyzerAngle, { showAngle: true, active: dragging });
+    drawElement(ctx, ANALYZER_X, BEAM_Y, 'polarizer', analyzerAngle, { showAngle: true, active: dragging, handle: true });
     drawHandle(ctx, ANALYZER_X, BEAM_Y, analyzerAngle, HANDLE_R);
     drawDetector(ctx, DETECTOR_X, BEAM_Y, value, { showValue: true });
 
@@ -177,9 +178,15 @@ export async function mountDetective(root) {
       $('#d-next').disabled = false;
     } else {
       hint.textContent = `不对。${TYPE_LABEL[lv.answer]}才符合这些读数。再想想，或者继续记录几个角度。`;
-      hint.style.color = '#993c1d';
+      hint.style.color = '#ffb340';
+      // 允许重试
       buttons.forEach((btn) => { btn.disabled = false; btn.classList.remove('wrong'); });
     }
+  }
+
+  function reset() {
+    index = 0;
+    loadLevel();
   }
 
   function loadLevel() {
