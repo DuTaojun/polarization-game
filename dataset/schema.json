@@ -27,9 +27,9 @@
       "levels"
     ],
     "fields": {
-      "id": "string — training | paradox | detective | maze",
+      "id": "string — training | paradox | detective | maze | exam",
       "name": "string — 游戏中英文名",
-      "mode": "enum — target-tuning | paradox | detective | beam-splitting",
+      "mode": "enum — target-tuning | paradox | detective | beam-splitting | reflex",
       "coreQuestion": "string — 这个玩法要回答的核心问题",
       "interaction": "array<string> — 玩家动作序列",
       "physicsFocus": "string — 涉及的物理事实",
@@ -76,14 +76,15 @@
     "target-tuning": "requiredRelativeAngleDeg / exampleFirstAngleDeg / exampleSecondAngleDeg / readingAtExample / sweep[] / formula",
     "paradox": "emptyReading / solvedReading / examplePlacement[] / chainAtSolution[] / targetMet / analyzerSweepBeforeFinal? / formula",
     "detective": "analyzerAnglesDeg[] / hidden / curvesByCandidate / answerCurve / answerMin / answerMax / distinguishable",
-    "beam-splitting": "empty{upper,lower,before} / solved{...} / solutionElement / targetMet / formula"
+    "beam-splitting": "empty{upper,lower,before} / solved{...} / solutionElement / targetMet / formula",
+    "reflex": "requiredRelativeAngleDeg / alternativeRelativeAngleDeg / firstAngle=runtime-random / checkedFirstAngles[] / samples[] / holdMs / limitMs / targetMet / formula"
   },
   "files": {
-    "index.json": "数据集清单：元信息 + 四个游戏的分片路径",
+    "index.json": "数据集清单：元信息 + 五个游戏的分片路径",
     "games/<id>.json": "按游戏分片，每个文件含该游戏全部关卡",
     "dataset.json": "完整合并视图，含全部字段（由脚本生成）",
     "records.jsonl": "扁平记录，每关一行，便于逐条读取",
-    "games.csv": "四个游戏的清单",
+    "games.csv": "五个游戏的清单",
     "levels.csv": "全部关卡的扁平表格",
     "schema.json": "本文件",
     "stats.json": "统计信息",

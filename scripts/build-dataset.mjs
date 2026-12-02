@@ -19,6 +19,7 @@ const levels = read('levels.json');
 const paradox = read('paradox.json');
 const detective = read('detective.json');
 const maze = read('maze.json');
+const exam = read('exam.json');
 
 const PLAY_BASE = 'https://polarization-gate.app.workbuddy.host/?sharecode=PVAUQBL77X';
 
@@ -166,6 +167,38 @@ function mazeComputed(lv) {
   };
 }
 
+// 补考现场：第一片方向每局随机，所以标准答案不写绝对角度，写「与第一片的相对夹角」。
+// 相对夹角 Δ 满足 0.5·cos²Δ = target，与第一片朝哪无关。
+const EXAM_FIRST_ANGLES = [0, 45, 90, 135];
+function examComputed(q) {
+  const ratio = Math.max(0, Math.min(1, q.target / 0.5));
+  const delta = round((Math.acos(Math.sqrt(ratio)) * 180) / Math.PI, 3);
+  const samples = EXAM_FIRST_ANGLES.map((firstAngle) => {
+    const angle = round(firstAngle + delta, 3);
+    const reading = round(intensity(propagate([
+      { type: 'polarizer', angle: firstAngle },
+      { type: 'polarizer', angle },
+    ])), 6);
+    return {
+      firstAngle,
+      angle,
+      reading,
+      inTolerance: Math.abs(reading - q.target) <= q.tolerance + 1e-6,
+    };
+  });
+  return {
+    requiredRelativeAngleDeg: delta,
+    alternativeRelativeAngleDeg: round(180 - delta, 3),
+    firstAngle: 'runtime-random',
+    checkedFirstAngles: EXAM_FIRST_ANGLES,
+    samples,
+    holdMs: q.holdMs,
+    limitMs: q.limitMs,
+    targetMet: samples.every((s) => s.inTolerance),
+    formula: 'I = 0.5 * cos²(Δθ)，Δθ 为检偏器与第一片的相对夹角',
+  };
+}
+
 // ---------- 游戏定义 ----------
 
 const GAMES = [
@@ -261,6 +294,30 @@ const GAMES = [
       evidence: ['screenshots/lab-maze.png', 'screenshots/lab-maze-solved.png', 'demos/demo.webm'],
     }),
   },
+  {
+    id: 'exam', name: '补考现场', mode: 'reflex',
+    coreQuestion: '在每题倒计时归零前，把读数停进目标区间并保持住',
+    interaction: ['拖动检偏器手柄', '读数进绿框后保持住', '方向键微调，Shift 更精细', '按 R 重开'],
+    physicsFocus: '马吕斯定律的手感版：只调亮度，不算角度',
+    sourceFile: 'data/exam.json', module: 'src/exam.js',
+    route: '#exam', playUrl: `${PLAY_BASE}#exam`,
+    raw: exam.questions.map((q, i) => ({ ...q, id: i + 1 })),
+    build: (q) => {
+      const p = examComputed(q);
+      return {
+        id: `exam-${String(q.id).padStart(2, '0')}`,
+        name: `第 ${q.id} 题`,
+        hint: q.hint,
+        config: { ...q },
+        solution: {
+          summary: `把检偏器转到与第一片夹角 ${p.requiredRelativeAngleDeg}°（或 ${p.alternativeRelativeAngleDeg}°）`,
+          relativeAngleDeg: p.requiredRelativeAngleDeg,
+        },
+        physics: p,
+        evidence: ['screenshots/exam-play.png', 'screenshots/exam-result.png'],
+      };
+    },
+  },
 ];
 
 const games = GAMES.map((g) => ({
@@ -297,7 +354,7 @@ const dataset = {
   name: 'polarization-lab-games',
   title: '偏振实验室 · 游戏关卡与物理解数据集',
   version: '1.0.0',
-  description: '四个偏振物理小游戏的完整关卡配置、标准答案与由 Jones 向量内核现算的物理读数。可用于复现游戏、校验谜题是否成立、或作为偏振物理教学样本。',
+  description: '五个偏振物理小游戏的完整关卡配置、标准答案与由 Jones 向量内核现算的物理读数。可用于复现游戏、校验谜题是否成立、或作为偏振物理教学样本。',
   generatedBy: 'scripts/build-dataset.mjs',
   physicsKernel: 'src/jones.js',
   conventions: {
@@ -396,9 +453,9 @@ const schema = {
   Game: {
     required: ['id', 'name', 'mode', 'levelCount', 'levels'],
     fields: {
-      id: 'string — training | paradox | detective | maze',
+      id: 'string — training | paradox | detective | maze | exam',
       name: 'string — 游戏中英文名',
-      mode: 'enum — target-tuning | paradox | detective | beam-splitting',
+      mode: 'enum — target-tuning | paradox | detective | beam-splitting | reflex',
       coreQuestion: 'string — 这个玩法要回答的核心问题',
       interaction: 'array<string> — 玩家动作序列',
       physicsFocus: 'string — 涉及的物理事实',
@@ -430,13 +487,14 @@ const schema = {
     paradox: 'emptyReading / solvedReading / examplePlacement[] / chainAtSolution[] / targetMet / analyzerSweepBeforeFinal? / formula',
     detective: 'analyzerAnglesDeg[] / hidden / curvesByCandidate / answerCurve / answerMin / answerMax / distinguishable',
     'beam-splitting': 'empty{upper,lower,before} / solved{...} / solutionElement / targetMet / formula',
+    reflex: 'requiredRelativeAngleDeg / alternativeRelativeAngleDeg / firstAngle=runtime-random / checkedFirstAngles[] / samples[] / holdMs / limitMs / targetMet / formula',
   },
   files: {
-    'index.json': '数据集清单：元信息 + 四个游戏的分片路径',
+    'index.json': '数据集清单：元信息 + 五个游戏的分片路径',
     'games/<id>.json': '按游戏分片，每个文件含该游戏全部关卡',
     'dataset.json': '完整合并视图，含全部字段（由脚本生成）',
     'records.jsonl': '扁平记录，每关一行，便于逐条读取',
-    'games.csv': '四个游戏的清单',
+    'games.csv': '五个游戏的清单',
     'levels.csv': '全部关卡的扁平表格',
     'schema.json': '本文件',
     'stats.json': '统计信息',
@@ -468,6 +526,6 @@ console.log(`  模式分布 ${JSON.stringify(stats.levelsByMode)}`);
 games.forEach((g) => {
   const lv = g.levels[0];
   const p = lv.physics;
-  const brief = p.readingAtExample ?? p.solvedReading ?? p.solved?.upper ?? p.answerMax;
+  const brief = p.readingAtExample ?? p.solvedReading ?? p.solved?.upper ?? p.answerMax ?? p.samples?.[0]?.reading;
   console.log(`  ${g.name.padEnd(6)} ${g.levelCount} 关  首关参考读数 ${brief}`);
 });
