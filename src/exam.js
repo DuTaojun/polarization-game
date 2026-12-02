@@ -10,7 +10,9 @@ import { recordExam, examBest } from './progress.js';
 import { sfx } from './audio.js';
 import {
   CW, CH, BEAM_Y, clear, drawBeam, drawElement, drawDetector, drawSource, drawHandle,
+  drawTargetLine, drawHoldRing, tintBeam,
 } from './render.js';
+import { spawnBurst, stepBurst, drawBurst } from './particles.js';
 
 const CONFIG_URL = './data/exam.json';
 const SOURCE_X = 70;
@@ -91,6 +93,11 @@ export async function mountExam(root) {
         <div class="bar-fill" id="e-fill"></div>
         <div class="bar-target" id="e-band"></div>
       </div>
+      <label class="angle-slider">
+        <span class="slider-label">检偏角</span>
+        <input type="range" id="e-slider" min="0" max="180" step="0.1" value="90" aria-label="检偏器角度">
+        <output id="e-slider-out" for="e-slider">90.0°</output>
+      </label>
       <p class="status" id="e-status" role="status"></p>
 
       <div class="controls">
@@ -113,6 +120,7 @@ export async function mountExam(root) {
   const flashEl = $('#e-flash');
   const toastEl = $('#e-toast');
   const resultEl = $('#e-result');
+  const slider = $('#e-slider');
 
   let config;
   try {
@@ -134,6 +142,8 @@ export async function mountExam(root) {
   let best = examBest();
   let lastIndex = 0;
   let lastTick = 0;
+  let shake = 0;
+  const particles = [];
 
   $('#e-total').textContent = String(config.questions.length);
   $('#e-best').textContent = `历史最高 ${best}`;
@@ -185,6 +195,8 @@ export async function mountExam(root) {
     resultEl.hidden = true;
     flashEl.className = 'exam-flash';
     toastEl.className = 'exam-toast';
+    particles.length = 0;
+    shake = 0;
     last = performance.now();
     lastIndex = 0;
     renderQuestion();
@@ -206,6 +218,15 @@ export async function mountExam(root) {
 
   $('#e-restart').addEventListener('click', reset);
   $('#e-again').addEventListener('click', reset);
+  slider.addEventListener('input', () => {
+    if (session.status === 'done') return;
+    setAngle(session, Number(slider.value));
+    const now = performance.now();
+    if (now - lastTick > 55) {
+      lastTick = now;
+      sfx.tick(1 + session.angle / 360);
+    }
+  });
   canvas.addEventListener('pointerdown', onDown);
   canvas.addEventListener('pointermove', onMove);
   canvas.addEventListener('pointerup', onUp);
@@ -252,41 +273,6 @@ export async function mountExam(root) {
     toastTimer = window.setTimeout(() => { toastEl.className = 'exam-toast'; }, 720);
   }
 
-  function drawTargetLine(x, target) {
-    const y = BEAM_Y + DET_H / 2 - DET_H * target;
-    ctx.save();
-    ctx.strokeStyle = '#2ee6a8';
-    ctx.shadowColor = 'rgba(46, 230, 168, .9)';
-    ctx.shadowBlur = 12;
-    ctx.setLineDash([5, 4]);
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.moveTo(x - 42, y);
-    ctx.lineTo(x + 42, y);
-    ctx.stroke();
-    ctx.setLineDash([]);
-    ctx.fillStyle = '#7dffd4';
-    ctx.font = '11px ui-monospace, Consolas, monospace';
-    ctx.textAlign = 'left';
-    ctx.textBaseline = 'middle';
-    ctx.fillText('目标', x + 46, y);
-    ctx.restore();
-  }
-
-  // 保持进度环：绕第二片画一圈绿色圆弧，玩家能直接看到"还差多久"
-  function drawHoldRing(x, y, progress) {
-    ctx.save();
-    ctx.beginPath();
-    ctx.arc(x, y, 52, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * clamp(progress, 0, 1));
-    ctx.strokeStyle = '#2ee6a8';
-    ctx.shadowColor = 'rgba(46, 230, 168, .95)';
-    ctx.shadowBlur = 18;
-    ctx.lineWidth = 5;
-    ctx.lineCap = 'round';
-    ctx.stroke();
-    ctx.restore();
-  }
-
   function drawCanvas() {
     const question = currentQuestion(session);
     if (!question) return;
@@ -294,7 +280,11 @@ export async function mountExam(root) {
     const value = readingOf(question, session.angle, elapsed);
     const firstNow = firstAngleAt(question, elapsed);
 
-    clear(ctx);
+    clear(ctx, performance.now() / 1000);
+    ctx.save();
+    if (shake > 0.4) {
+      ctx.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake);
+    }
     // 先画光路再画元件，元件压在光束上，圆环边缘不会被光束切断
     drawBeam(ctx, SOURCE_X + 26, FIRST_X, 1);
     drawBeam(ctx, FIRST_X, SECOND_X, 0.5);
@@ -312,12 +302,18 @@ export async function mountExam(root) {
       handle: true,
     });
     drawHandle(ctx, SECOND_X, BEAM_Y, session.angle, HANDLE_R);
-    drawTargetLine(DETECTOR_X, question.target);
+    drawTargetLine(ctx, DETECTOR_X, question.target, DET_H);
     drawDetector(ctx, DETECTOR_X, BEAM_Y, value, { showValue: true });
 
-    if (session.status === 'playing' && session.moved && inBand(question, session.angle, elapsed)) {
-      drawHoldRing(SECOND_X, BEAM_Y, session.hold / question.holdMs);
+    const locked = session.status === 'playing' && session.moved
+      && inBand(question, session.angle, elapsed);
+    if (locked) {
+      tintBeam(ctx, SECOND_X, DETECTOR_X, '46, 230, 168', 0.3);
+      drawHoldRing(ctx, SECOND_X, BEAM_Y, session.hold / question.holdMs);
     }
+
+    drawBurst(ctx, particles);
+    ctx.restore();
   }
 
   function updateHud() {
@@ -348,6 +344,8 @@ export async function mountExam(root) {
     $('#e-value').textContent = value.toFixed(3);
     $('#e-angle').textContent = `${normalizeAxis(session.angle).toFixed(1)}°`;
     $('#e-target').textContent = `目标 ${question.target.toFixed(3)} ± ${question.tolerance.toFixed(3)}`;
+    slider.value = normalizeAxis(session.angle).toFixed(1);
+    $('#e-slider-out').textContent = `${normalizeAxis(session.angle).toFixed(1)}°`;
 
     const timer = $('#e-timer');
     timer.style.width = `${ratio * 100}%`;
@@ -434,6 +432,7 @@ export async function mountExam(root) {
       flash('hit');
       toast(`+${session.lastGain}`);
       sfx.hit(session.combo);
+      spawnBurst(particles, DETECTOR_X, BEAM_Y, { count: 26, color: '46, 230, 168', speed: 220 });
       const comboEl = $('#e-combo');
       comboEl.classList.remove('bump');
       void comboEl.offsetWidth;
@@ -442,8 +441,12 @@ export async function mountExam(root) {
       flash('miss');
       toast('超时', 'miss');
       sfx.miss();
+      shake = 11;
+      spawnBurst(particles, SECOND_X, BEAM_Y, { count: 16, color: '255, 70, 100', speed: 130 });
     }
 
+    stepBurst(particles, dt);
+    shake *= Math.pow(0.86, dt / 16.67);
     drawCanvas();
     updateHud();
 

@@ -1,4 +1,4 @@
-// 游戏集首页：五个模式卡片 + 每个模式的通关进度。
+// 游戏集首页：一个主推跑局 + 五个模式卡片 + 每个模式的通关进度。
 // 关卡总数从 data/*.json 现读；读不到时退回写死的数量，保证首页不会因为一个 404 就空掉。
 import { readState } from './progress.js';
 
@@ -59,28 +59,73 @@ export async function renderHome(root) {
   const cleared = ['training', 'paradox', 'detective', 'maze']
     .reduce((sum, id) => sum + (state.cleared[id]?.length ?? 0), 0);
   const pad = (n) => String(n).padStart(2, '0');
+  const rogue = state.rogue || { best: 0, grade: null, runs: 0 };
+  const rogueLine = rogue.best > 0
+    ? `最佳 ${rogue.best}${rogue.grade ? ` · ${rogue.grade}` : ''}`
+    : '还没开过局';
 
   root.innerHTML = `
     <div class="hero">
-      <div class="eyebrow">Polarization Lab · 一个引擎，五种玩法</div>
+      <div class="eyebrow">Polarization Lab · 一个引擎，六种玩法</div>
       <h1>把光拧弯，<br>再让它自己说话。</h1>
       <p>
         从一片偏振片出发，走到连物理学家都觉得反直觉的地方。
-        五种玩法共用同一套 Jones 向量内核——你转的每一个角度、看到的每一个读数，
+        六种玩法共用同一套 Jones 向量内核——你转的每一个角度、看到的每一个读数，
         都来自真实的偏振计算，不是写死的动画。
       </p>
       <div class="formula">E' = J · E　　I = |Eₓ|² + |Eᵧ|²</div>
 
       <div class="hero-stats">
-        <div><b>05</b><span>玩法</span></div>
+        <div><b>06</b><span>玩法</span></div>
         <div><b>${pad(cleared)}/${levels}</b><span>关卡通关</span></div>
         <div><b>1</b><span>物理内核</span></div>
         <div><b>0</b><span>运行依赖</span></div>
       </div>
+
+      <div class="hero-visual" aria-hidden="true">
+        <span class="hv-ring r1"></span>
+        <span class="hv-ring r2"></span>
+        <span class="hv-ring r3"></span>
+        <span class="hv-axis"></span>
+        <span class="hv-beam"></span>
+        <span class="hv-chip c1">I = 0.482</span>
+        <span class="hv-chip c2">×5 COMBO</span>
+        <span class="hv-label">LIVE · JONES</span>
+      </div>
     </div>
 
+    <a class="run-banner" href="#rogue">
+      <div class="run-copy">
+        <span class="run-tag"><i></i>NEW · Roguelike 构筑</span>
+        <h2>期末周</h2>
+        <p>
+          八道读数题，一条命。每过一题从三张「续命卡」里挑一张：
+          冰美式加时间、降噪耳机压漂移、缓考申请换一次免死。
+          构筑不同，同一套题会变成完全不同的难度。
+        </p>
+        <div class="run-meta">
+          <span>8 波</span>
+          <span>12 张卡</span>
+          <span>每日同种子</span>
+          <span class="run-best">${rogueLine}</span>
+        </div>
+        <span class="run-cta">开始这一局 <b>→</b></span>
+      </div>
+      <div class="run-visual" aria-hidden="true">
+        <div class="rv-cards">
+          <span class="rv-card a"><b>☕</b><i>冰美式</i></span>
+          <span class="rv-card b"><b>🎧</b><i>降噪耳机</i></span>
+          <span class="rv-card c"><b>📄</b><i>缓考申请</i></span>
+        </div>
+        <div class="rv-track">
+          ${Array.from({ length: 8 }, (_, i) => `<i class="${i < 3 ? 'on' : ''}"></i>`).join('')}
+        </div>
+        <span class="rv-note">3 / 8 · 精力 72</span>
+      </div>
+    </a>
+
     <div class="page-head">
-      <p>选一个玩法。想直接上手就进「补考现场」，它不要求你先懂物理。进度只存在你自己的浏览器里。</p>
+      <p>也可以从单个玩法进。想直接上手就进「补考现场」，它不要求你先懂物理。进度只存在你自己的浏览器里。</p>
     </div>
 
     <div class="mode-grid">
@@ -132,11 +177,12 @@ export async function renderHome(root) {
     </div>
 
     <div class="card" style="margin-top:24px">
-      <h3 style="font-size:15px;margin:0 0 10px;font-weight:600">为什么五种玩法能放在一起</h3>
+      <h3 style="font-size:15px;margin:0 0 10px;font-weight:600">为什么这些玩法能放在一起</h3>
       <p style="margin:0;font-size:13px;color:var(--muted);line-height:1.75">
         基础训练用的是标量公式 I = 0.5·cos²(Δθ)，它是 Jones 向量在"线偏振过偏振片"这一种情况下的简化。
         解谜、侦探、迷宫需要波片、圆偏振、分束——标量公式不够用了，所以换成 Jones 向量。
-        补考现场把手感单独拎出来：题目照样由 Jones 内核现算，但玩家只需要看读数，不必理解公式。
+        补考现场把手感单独拎出来；期末周在同样的手感上再叠一层构筑：
+        卡牌只改容差、时间、保持与漂移，题目本身仍然由同一个内核算出。
       </p>
     </div>
   `;

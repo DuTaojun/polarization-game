@@ -15,6 +15,6 @@
 
 页面错误：无
 
-视频：demos/demo.webm，28.56 秒，VP9，1080x1000，25fps，3.73 MB
+视频：demos/demo.webm，4.5 MB，VP9
 录制脚本：scripts/record-demo.mjs
 复盘幻灯片：demo/story.html

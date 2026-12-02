@@ -5,6 +5,7 @@ import { mountParadox } from './paradox.js';
 import { mountDetective } from './detective.js';
 import { mountMaze } from './maze.js';
 import { mountExam } from './exam.js';
+import { mountRogue } from './rogue.js';
 import { installFx } from './fx.js';
 import { installAudio } from './audio.js';
 
@@ -15,6 +16,7 @@ const ROUTES = {
   detective: mountDetective,
   maze: mountMaze,
   exam: mountExam,
+  rogue: mountRogue,
 };
 
 const view = document.querySelector('#view');

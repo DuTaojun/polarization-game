@@ -137,6 +137,22 @@ export function drawBeamVertical(ctx, x, y1, y2, value) {
   }, value, false);
 }
 
+// 读数进区间时给末段光路叠一层绿色：不用看数字也知道"停对了"
+export function tintBeam(ctx, x1, x2, rgb = '46, 230, 168', alpha = 0.32, y = BEAM_Y) {
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  ctx.strokeStyle = `rgba(${rgb}, ${alpha})`;
+  ctx.shadowColor = `rgba(${rgb}, .9)`;
+  ctx.shadowBlur = 26;
+  ctx.lineWidth = 14;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(x1, y);
+  ctx.lineTo(x2, y);
+  ctx.stroke();
+  ctx.restore();
+}
+
 // 元件通用绘制：type = polarizer | quarter | half | pbs | unknown
 export function drawElement(ctx, x, y, type, angle = 0, opts = {}) {
   const r = opts.radius || 40;
@@ -414,7 +430,8 @@ export function drawSource(ctx, x, y, label = '自然光') {
 }
 
 // 清屏：铺深色实验室底 + 网格 + 地平线辉光
-export function clear(ctx) {
+// t 给了就加一层随时间流动的扫描光带和悬浮光尘；不给则保持完全静态（老调用不用改）。
+export function clear(ctx, t = 0) {
   ctx.clearRect(0, 0, CW, CH);
 
   const g = ctx.createLinearGradient(0, 0, 0, CH);
@@ -441,6 +458,18 @@ export function clear(ctx) {
     ctx.stroke();
   }
 
+  // 缓慢横移的扫描光带：让画布"活着"，但不抢光束的注意力
+  if (t > 0) {
+    const span = CW + 320;
+    const sx = ((t * 46) % span) - 160;
+    const sweep = ctx.createLinearGradient(sx - 110, 0, sx + 110, 0);
+    sweep.addColorStop(0, 'rgba(92, 225, 255, 0)');
+    sweep.addColorStop(0.5, 'rgba(92, 225, 255, .055)');
+    sweep.addColorStop(1, 'rgba(92, 225, 255, 0)');
+    ctx.fillStyle = sweep;
+    ctx.fillRect(sx - 110, 0, 220, CH);
+  }
+
   // 光束所在的水平带，像实验台的一条灯带
   const band = ctx.createLinearGradient(0, BEAM_Y - 70, 0, BEAM_Y + 70);
   band.addColorStop(0, 'rgba(92, 225, 255, 0)');
@@ -448,6 +477,20 @@ export function clear(ctx) {
   band.addColorStop(1, 'rgba(92, 225, 255, 0)');
   ctx.fillStyle = band;
   ctx.fillRect(0, BEAM_Y - 70, CW, 140);
+
+  // 悬浮光尘：位置由固定序列算出，不占随机数，重绘也不会闪
+  if (t > 0) {
+    for (let i = 0; i < MOTES.length; i += 1) {
+      const m = MOTES[i];
+      const x = (m.x + t * m.sp * 9) % CW;
+      const y = m.y + Math.sin(t * 0.6 + i) * 7;
+      const a = 0.1 + 0.16 * (0.5 + 0.5 * Math.sin(t * 0.9 + i * 1.7));
+      ctx.beginPath();
+      ctx.fillStyle = `rgba(160, 220, 255, ${a})`;
+      ctx.arc(x, y, m.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
 
   // 四角取景框，给画布一点仪器取景器的感觉
   ctx.strokeStyle = 'rgba(92, 225, 255, .16)';
@@ -474,6 +517,65 @@ export function clear(ctx) {
   vig.addColorStop(1, 'rgba(0, 0, 0, .45)');
   ctx.fillStyle = vig;
   ctx.fillRect(0, 0, CW, CH);
+  ctx.restore();
+}
+
+const MOTES = Array.from({ length: 26 }, (_, i) => ({
+  x: (i * 137.5) % CW,
+  y: 34 + ((i * 91) % (CH - 68)),
+  sp: 0.2 + ((i * 37) % 100) / 220,
+  r: 0.7 + ((i * 53) % 10) / 9,
+}));
+
+// 目标读数线：探测器旁边一条绿色虚线，告诉玩家"停在这"
+export function drawTargetLine(ctx, x, target, height = 84) {
+  const y = BEAM_Y + height / 2 - height * target;
+  ctx.save();
+  // 先铺一条暗色底线：目标线常常落在光束上，没有底衬会被辉光吃掉
+  ctx.setLineDash([]);
+  ctx.strokeStyle = 'rgba(4, 8, 14, .72)';
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.moveTo(x - 44, y);
+  ctx.lineTo(x + 44, y);
+  ctx.stroke();
+
+  ctx.strokeStyle = '#2ee6a8';
+  ctx.shadowColor = 'rgba(46, 230, 168, .9)';
+  ctx.shadowBlur = 12;
+  ctx.setLineDash([5, 4]);
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(x - 42, y);
+  ctx.lineTo(x + 42, y);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // 左端一个小三角指向目标线：读数条和题面已经写了「目标」，这里不再重复文字，
+  // 避免标签贴着探测器或压在光束上。
+  ctx.beginPath();
+  ctx.moveTo(x - 56, y - 5);
+  ctx.lineTo(x - 44, y);
+  ctx.lineTo(x - 56, y + 5);
+  ctx.closePath();
+  ctx.fillStyle = '#7dffd4';
+  ctx.shadowColor = 'rgba(46, 230, 168, .9)';
+  ctx.shadowBlur = 10;
+  ctx.fill();
+  ctx.restore();
+}
+
+// 保持进度环：绕元件画一圈，玩家能直接看到"还差多久"
+export function drawHoldRing(ctx, x, y, progress, radius = 52, color = '#2ee6a8') {
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(x, y, radius, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.max(0, Math.min(1, progress)));
+  ctx.strokeStyle = color;
+  ctx.shadowColor = color;
+  ctx.shadowBlur = 18;
+  ctx.lineWidth = 5;
+  ctx.lineCap = 'round';
+  ctx.stroke();
   ctx.restore();
 }
 

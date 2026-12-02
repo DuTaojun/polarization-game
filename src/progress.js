@@ -5,13 +5,14 @@ const KEY = 'polarization.progress.v1';
 const LEGACY_EXAM_BEST = 'polarization.exam.best';
 const GRADE_ORDER = ['D', 'C', 'B', 'A', 'S'];
 
-export const MODE_IDS = ['training', 'paradox', 'detective', 'maze', 'exam'];
+export const MODE_IDS = ['training', 'paradox', 'detective', 'maze', 'exam', 'rogue'];
 
 function emptyState() {
   return {
     v: 1,
     cleared: { training: [], paradox: [], detective: [], maze: [] },
     exam: { best: 0, grade: null, plays: 0 },
+    rogue: { best: 0, grade: null, runs: 0, bestHits: 0, daily: {} },
   };
 }
 
@@ -39,6 +40,23 @@ export function readState() {
       state.exam.grade = GRADE_ORDER.includes(raw.exam.grade) ? raw.exam.grade : null;
       const plays = Number(raw.exam.plays);
       state.exam.plays = Number.isFinite(plays) && plays > 0 ? Math.round(plays) : 0;
+    }
+    if (raw.rogue && typeof raw.rogue === 'object') {
+      const best = Number(raw.rogue.best);
+      state.rogue.best = Number.isFinite(best) && best > 0 ? Math.round(best) : 0;
+      state.rogue.grade = GRADE_ORDER.includes(raw.rogue.grade) ? raw.rogue.grade : null;
+      const runs = Number(raw.rogue.runs);
+      state.rogue.runs = Number.isFinite(runs) && runs > 0 ? Math.round(runs) : 0;
+      const hits = Number(raw.rogue.bestHits);
+      state.rogue.bestHits = Number.isFinite(hits) && hits > 0 ? Math.round(hits) : 0;
+      if (raw.rogue.daily && typeof raw.rogue.daily === 'object') {
+        for (const [date, score] of Object.entries(raw.rogue.daily)) {
+          const n = Number(score);
+          if (/^\d{4}-\d{2}-\d{2}$/.test(date) && Number.isFinite(n) && n > 0) {
+            state.rogue.daily[date] = Math.round(n);
+          }
+        }
+      }
     }
   }
 
@@ -95,6 +113,38 @@ export function recordExam(score, gradeKey) {
 
 export function examBest() {
   return readState().exam.best;
+}
+
+// 「期末周」：记录最高分、最好评级、总局数，以及每天的挑战成绩。
+export function recordRogueRun(score, gradeKey, {
+  daily = false, dateKey = null, hits = 0,
+} = {}) {
+  const state = readState();
+  const next = Math.max(0, Math.round(Number(score) || 0));
+  state.rogue.runs += 1;
+  if (next > state.rogue.best) state.rogue.best = next;
+  if (Number(hits) > state.rogue.bestHits) state.rogue.bestHits = Math.round(Number(hits) || 0);
+
+  const rank = GRADE_ORDER.indexOf(gradeKey);
+  if (rank >= 0 && (state.rogue.grade === null || rank > GRADE_ORDER.indexOf(state.rogue.grade))) {
+    state.rogue.grade = gradeKey;
+  }
+
+  if (daily && dateKey) {
+    state.rogue.daily[dateKey] = Math.max(state.rogue.daily[dateKey] || 0, next);
+    // 只留最近 30 天，避免存档无限增长
+    const keys = Object.keys(state.rogue.daily).sort();
+    while (keys.length > 30) {
+      delete state.rogue.daily[keys.shift()];
+    }
+  }
+
+  writeState(state);
+  return state.rogue;
+}
+
+export function rogueRecord() {
+  return readState().rogue;
 }
 
 export function totalCleared() {

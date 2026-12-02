@@ -1,12 +1,14 @@
 // Jones 向量物理内核。
 // 用复数二维向量表示完全偏振光，用 2x2 复数矩阵表示光学元件。
-// 旧版只用了马吕斯定律（线偏振过偏振片的特例），这里推广到波片、圆偏振、分束。
+// 旧版只用了马吕斯定律（线偏振过偏振片的特例），这里推广到波片、圆偏振。
 //
 // 约定：
 //   - 复数用 { re, im }
 //   - 向量 [Ex, Ey]，矩阵 [[a,b],[c,d]]，元素是复数
 //   - 角度单位是「度」，透振轴/快轴 0° 表示沿 x 方向
 //   - 强度 = |Ex|² + |Ey|²，入射自然光 I0 = 1
+
+const TAU = Math.PI * 2;
 
 export const c = (re = 0, im = 0) => ({ re, im });
 export const cScale = (z, k) => c(z.re * k, z.im * k);
@@ -119,7 +121,7 @@ export function isCircular(vector, tol = 1e-6) {
   return Math.abs(mx - my) < tol && gapOk && mx > tol;
 }
 
-// 检偏器扫描：在 0~180° 内转检偏器，返回读数的最小/最大值和对比度
+// 线性度：在角度 theta 的检偏器后的强度，最大值与最小值之比
 // 完全线偏振 → 可到 0；圆偏振 → 恒定；椭圆 → 介于两者之间
 export function analyzerSweep(vector, samples = 72) {
   let min = Infinity;

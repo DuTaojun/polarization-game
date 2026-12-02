@@ -25,11 +25,6 @@ async function boot() {
 
   const state = createGame(levels);
   bindPointer(canvas, state);
-
-  let last = performance.now();
-  let shownFor = -1;
-  let advanceAt = 0;
-
   const restart = () => {
     resetLevel(state);
     advanceAt = 0;
@@ -39,6 +34,10 @@ async function boot() {
   window.addEventListener('keydown', (event) => {
     if (event.key.toLowerCase() === 'r') restart();
   });
+
+  let last = performance.now();
+  let shownFor = -1;
+  let advanceAt = 0;
 
   function updateDom() {
     const level = currentLevel(state);

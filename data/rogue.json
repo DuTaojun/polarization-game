@@ -1,0 +1,182 @@
+{
+  "id": "rogue",
+  "name": "期末周",
+  "mode": "roguelike",
+  "tagline": "一局八题，用八张卡把自己撑到放假。",
+  "physicsFocus": "仍是马吕斯定律，但每题都戴着「构筑」的滤镜：容差、时间、漂移、保命，全靠卡改",
+  "coreQuestion": "八道读数题连打，每过一题从三张「续命卡」里选一张，把它叠进这一局；精力掉到 0 就提前放假失败",
+  "startHp": 100,
+  "maxWaves": 8,
+  "baseScore": 120,
+  "speedBonus": 140,
+  "maxMultiplier": 5,
+  "dailyTarget": 6200,
+  "note": "所有波次的题目参数在开局时用种子一次生成，卡牌只影响之后波次的容差/时间/保持/漂移，因此同一种子下每个人拿到的题面完全一致，构筑顺序不同才会产生差异。漂移方向逐题交替。",
+  "tiers": [
+    {
+      "label": "热身",
+      "from": 0,
+      "to": 2,
+      "tolerance": 0.075,
+      "holdMs": 380,
+      "limitMs": 11000,
+      "drift": 0,
+      "damage": 12,
+      "targets": [0.25, 0.36, 0.14, 0.3],
+      "scenes": [
+        { "name": "早八点名", "line": "闹钟响了三遍，你还是坐到了第一排。" },
+        { "name": "实验报告", "line": "数据是编的，图是描的，只有读数是真的。" },
+        { "name": "食堂排队", "line": "前面还有十七个人，光已经先到探测器了。" },
+        { "name": "寝室熄灯", "line": "23:00 断灯，台灯还亮着。" }
+      ]
+    },
+    {
+      "label": "加压",
+      "from": 3,
+      "to": 5,
+      "tolerance": 0.05,
+      "holdMs": 480,
+      "limitMs": 9000,
+      "drift": 1.3,
+      "damage": 18,
+      "targets": [0.42, 0.08, 0.19, 0.33],
+      "scenes": [
+        { "name": "期中成绩", "line": "平时分救不了你，只能靠手感。" },
+        { "name": "小组作业", "line": "四个人一组，三个人在群里发表情包。" },
+        { "name": "图书馆抢座", "line": "七点排队，八点没座。" },
+        { "name": "社团例会", "line": "议题：下次例会时间。" }
+      ]
+    },
+    {
+      "label": "通宵",
+      "from": 6,
+      "to": 6,
+      "tolerance": 0.036,
+      "holdMs": 560,
+      "limitMs": 7800,
+      "drift": 2.1,
+      "damage": 24,
+      "targets": [0.03, 0.46, 0.12],
+      "scenes": [
+        { "name": "凌晨三点", "line": "宿舍楼只剩你和这台偏振仪。" },
+        { "name": "断网", "line": "知网打不开，反而清净。" },
+        { "name": "外卖凉了", "line": "骑手说放楼下了，你还没下楼。" }
+      ]
+    },
+    {
+      "label": "答辩",
+      "from": 7,
+      "to": 7,
+      "tolerance": 0.03,
+      "holdMs": 650,
+      "limitMs": 7200,
+      "drift": 2.8,
+      "damage": 30,
+      "targets": [0.22],
+      "scenes": [
+        { "name": "答辩现场", "line": "五位老师，一台投影，一盏追光。" }
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "id": "coffee",
+      "name": "冰美式",
+      "icon": "☕",
+      "rarity": "common",
+      "text": "每题时间 +18%，立刻回复 8 点精力。",
+      "effect": { "timeMul": 1.18, "heal": 8 }
+    },
+    {
+      "id": "marker",
+      "name": "荧光笔",
+      "icon": "🖍",
+      "rarity": "common",
+      "text": "目标区间宽度 +22%，绿框更好停。",
+      "effect": { "tolMul": 1.22 }
+    },
+    {
+      "id": "headphone",
+      "name": "降噪耳机",
+      "icon": "🎧",
+      "rarity": "common",
+      "text": "第一片漂移速度 −45%，世界安静下来。",
+      "effect": { "driftMul": 0.55 }
+    },
+    {
+      "id": "notes",
+      "name": "室友的笔记",
+      "icon": "📒",
+      "rarity": "common",
+      "text": "开局角度自动落在答案附近 ±10°，并显示第一片方向。",
+      "effect": { "startAim": 10, "showFirst": true }
+    },
+    {
+      "id": "lamp",
+      "name": "台灯",
+      "icon": "💡",
+      "rarity": "common",
+      "text": "保持时间 −28%，不用屏息那么久。",
+      "effect": { "holdMul": 0.72 }
+    },
+    {
+      "id": "curve",
+      "name": "平时分",
+      "icon": "📈",
+      "rarity": "rare",
+      "text": "每次命中回复 7 点精力。",
+      "effect": { "healOnHit": 7 }
+    },
+    {
+      "id": "predict",
+      "name": "押题卷",
+      "icon": "📝",
+      "rarity": "rare",
+      "text": "每题开始 2 秒内，直接告诉你该往上还是往下。",
+      "effect": { "hintMs": 2000 }
+    },
+    {
+      "id": "espresso",
+      "name": "双倍浓缩",
+      "icon": "⚡",
+      "rarity": "rare",
+      "text": "得分 +45%，但每题时间 −12%。",
+      "effect": { "scoreMul": 1.45, "timeMul": 0.88 }
+    },
+    {
+      "id": "steady",
+      "name": "手稳",
+      "icon": "🎯",
+      "rarity": "rare",
+      "text": "容差 −20%，得分 +70%。高风险高回报。",
+      "effect": { "tolMul": 0.8, "scoreMul": 1.7 }
+    },
+    {
+      "id": "defer",
+      "name": "缓考申请",
+      "icon": "📄",
+      "rarity": "epic",
+      "unique": true,
+      "text": "获得 1 次免死：下一次失手不扣精力。",
+      "effect": { "shield": 1 }
+    },
+    {
+      "id": "partner",
+      "name": "学霸同桌",
+      "icon": "🧑‍🎓",
+      "rarity": "epic",
+      "unique": true,
+      "text": "失手时连击只掉一半，不会清零。",
+      "effect": { "keepCombo": true }
+    },
+    {
+      "id": "freeze",
+      "name": "时间暂停",
+      "icon": "⏸",
+      "rarity": "epic",
+      "unique": true,
+      "text": "读数进入绿框时，倒计时最多停 0.7 秒。",
+      "effect": { "pauseOnBand": true }
+    }
+  ]
+}

@@ -1,12 +1,12 @@
 {
   "name": "polarization-lab",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "type": "module",
-  "description": "偏振实验室：一个 Jones 向量内核上的五种玩法",
+  "description": "偏振实验室：一个 Jones 向量内核上的六种玩法",
   "scripts": {
-    "test": "node tests/physics.test.mjs && node tests/game.test.mjs && node tests/jones.test.mjs && node tests/exam.test.mjs && node tests/dataset.test.mjs",
-    "test:browser": "node tests/lab-check.mjs && node tests/lab-playthrough.mjs && node tests/exam-check.mjs && node tests/ui-check.mjs",
+    "test": "node tests/physics.test.mjs && node tests/game.test.mjs && node tests/jones.test.mjs && node tests/exam.test.mjs && node tests/rogue.test.mjs && node tests/dataset.test.mjs",
+    "test:browser": "node tests/lab-check.mjs && node tests/lab-playthrough.mjs && node tests/exam-check.mjs && node tests/rogue-check.mjs && node tests/ui-check.mjs",
     "test:dataset": "node tests/dataset.test.mjs",
     "dataset": "node scripts/build-dataset.mjs",
     "demo": "node scripts/record-demo.mjs"
