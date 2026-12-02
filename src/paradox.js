@@ -2,6 +2,8 @@
 // 玩家从元件库选元件，插进空槽，旋转它，让读数满足目标。
 // 所有读数来自 Jones 内核，三个悖论都是真的物理现象。
 import { propagate, intensity, analyzerSweep } from './jones.js';
+import { markCleared } from './progress.js';
+import { sfx } from './audio.js';
 import {
   CW, CH, BEAM_Y, clear, drawBeam, drawElement, drawDetector, drawSource,
   drawHandle, C,
@@ -36,7 +38,7 @@ export async function mountParadox(root) {
         <p id="p-story"></p>
         <div class="goal" id="p-goal"></div>
       </div>
-      <canvas id="p-canvas" width="${CW}" height="${CH}" aria-label="解谜光路"></canvas>
+      <div class="canvas-scroll"><canvas id="p-canvas" width="${CW}" height="${CH}" aria-label="解谜光路"></canvas></div>
       <div class="readout">
         <span class="label">当前读数</span>
         <strong id="p-value">—</strong>
@@ -278,6 +280,8 @@ export async function mountParadox(root) {
       status.classList.add('pass');
       $('#p-check').disabled = true;
       $('#p-next').disabled = false;
+      markCleared('paradox', index);
+      sfx.clear();
     } else {
       status.textContent = `还没成功：当前 ${value.toFixed(3)}，需要 ${lv.compare === 'gte' ? '≥' : '≤'} ${lv.target}。${lv.hint}`;
       status.classList.remove('pass');

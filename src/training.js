@@ -2,6 +2,8 @@
 // 保留原玩法（拖偏振片、落进目标区间、保持过关），证明马吕斯定律是 Jones 内核的特例。
 import { loadLevels } from './game.js';
 import { propagate, intensity } from './jones.js';
+import { markCleared } from './progress.js';
+import { sfx } from './audio.js';
 import {
   CW, CH, BEAM_Y, clear, drawBeam, drawElement, drawDetector, drawSource,
   drawHandle, handlePosition, C,
@@ -30,7 +32,7 @@ export async function mountTraining(root) {
         <p id="lv-hint"></p>
         <div class="goal" id="lv-goal"></div>
       </div>
-      <canvas id="t-canvas" width="${CW}" height="${CH}" aria-label="偏振片光路"></canvas>
+      <div class="canvas-scroll"><canvas id="t-canvas" width="${CW}" height="${CH}" aria-label="偏振片光路"></canvas></div>
       <div class="readout">
         <span class="label">当前亮度</span>
         <strong id="t-value">—</strong>
@@ -179,6 +181,8 @@ export async function mountTraining(root) {
         if (hold >= lv.holdMs) {
           completed = true;
           advanceAt = now + 1300;
+          markCleared('training', index);
+          sfx.clear();
         }
       } else {
         hold = 0;
