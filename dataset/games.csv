@@ -3,4 +3,4 @@ training,基础训练,target-tuning,转动偏振片，让亮度落进目标区�
 paradox,不可能的光,paradox,两片正交偏振片已把光消掉，不许动它们，让光回来,3,三片悖论、圆偏振消不掉、Jones 向量逐步旋转,data/paradox.json,src/paradox.js,https://polarization-gate.app.workbuddy.host/?sharecode=PVAUQBL77X#paradox
 detective,偏振侦探,detective,只靠检偏器读数曲线，猜出黑盒里藏的是哪种元件,3,偏振片损耗光强、λ/4 波片产生圆偏振、λ/2 波片旋转偏振方向,data/detective.json,src/detective.js,https://polarization-gate.app.workbuddy.host/?sharecode=PVAUQBL77X#detective
 maze,光路迷宫,beam-splitting,用 PBS 把一束光劈成两路，让两个探测器同时达标,2,PBS 分束、半波片旋转偏振方向、两路独立检偏,data/maze.json,src/maze.js,https://polarization-gate.app.workbuddy.host/?sharecode=PVAUQBL77X#maze
-exam,补考现场,reflex,在每题倒计时归零前，把读数停进目标区间并保持住,10,马吕斯定律的手感版：只调亮度，不算角度,data/exam.json,src/exam.js,https://polarization-gate.app.workbuddy.host/?sharecode=PVAUQBL77X#exam
+exam,补考现场,reflex,在每题倒计时归零前，把读数停进目标区间并保持住；后五题第一片会漂移，必须跟着追,10,马吕斯定律的手感版：只调亮度，不算角度,data/exam.json,src/exam.js,https://polarization-gate.app.workbuddy.host/?sharecode=PVAUQBL77X#exam
