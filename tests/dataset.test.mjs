@@ -14,7 +14,7 @@ const dataset = readJson('dataset.json');
 const stats = readJson('stats.json');
 const schema = readJson('schema.json');
 const manifest = readJson('index.json');
-const shards = ['training', 'paradox', 'detective', 'maze']
+const shards = ['training', 'paradox', 'detective', 'maze', 'exam']
   .map((id) => JSON.parse(fs.readFileSync(path.join(DS, 'games', `${id}.json`), 'utf8')));
 const records = fs.readFileSync(path.join(DS, 'records.jsonl'), 'utf8')
   .trim().split('\n').map((l) => JSON.parse(l));
@@ -29,16 +29,16 @@ const check = (label, ok, detail = '') => {
 const all = dataset.games.flatMap((g) => g.levels);
 const byId = (id) => all.find((l) => l.id === id);
 
-check('四个游戏都在数据集里', dataset.games.length === 4,
+check('五个游戏都在数据集里', dataset.games.length === 5,
   dataset.games.map((g) => g.id).join(', '));
-check('11 个关卡齐全', all.length === 11);
+check('21 个关卡齐全', all.length === 21);
 check('records.jsonl 行数与关卡数一致', records.length === all.length,
   `${records.length} / ${all.length}`);
-check('games.csv 行数 = 1 表头 + 4 游戏', gamesCsv.length === 5);
-check('levels.csv 行数 = 1 表头 + 11 关卡', levelsCsv.length === 12);
-check('stats 与数据集一致', stats.gameCount === 4 && stats.levelCount === 11 && stats.verifiedCount === 11);
+check('games.csv 行数 = 1 表头 + 5 游戏', gamesCsv.length === 6);
+check('levels.csv 行数 = 1 表头 + 21 关卡', levelsCsv.length === 22);
+check('stats 与数据集一致', stats.gameCount === 5 && stats.levelCount === 21 && stats.verifiedCount === 21);
 check('schema 文件齐全', Object.keys(schema.files).length === 10);
-check('index.json 指向四个分片', manifest.gameCount === 4 &&
+check('index.json 指向五个分片', manifest.gameCount === 5 &&
   manifest.games.every((g, i) => g.levelFile === `games/${dataset.games[i].id}.json`));
 check('分片与合并视图逐关一致', shards.every((g, i) =>
   JSON.stringify(g.levels) === JSON.stringify(dataset.games[i].levels)));
@@ -85,6 +85,25 @@ check('迷宫第二关空手：上 0 / 下 0.5',
   r(intensity(apply(polarizer(0), apply(pbs.transmit, v0)))) === r(m2.physics.empty.lower));
 check('迷宫第二关正解两路均衡且达标',
   m2.physics.solved.upper >= 0.2 && m2.physics.solved.lower >= 0.2 && m2.physics.targetMet === true);
+
+// 补考现场：第一片方向每局随机，标准答案记录的是「与第一片的相对夹角」。
+const examGame = dataset.games.find((g) => g.id === 'exam');
+check('补考现场十道题都标为可解',
+  examGame.levels.length === 10 && examGame.levels.every((lv) => lv.physics.targetMet === true));
+check('补考现场首题在四个第一片方向下复算都命中',
+  byId('exam-01').physics.samples.every((s) => {
+    const reading = r(intensity(propagate([
+      { type: 'polarizer', angle: s.firstAngle },
+      { type: 'polarizer', angle: s.angle },
+    ])));
+    return reading === r(s.reading) &&
+      Math.abs(reading - byId('exam-01').config.target) <= byId('exam-01').config.tolerance + 1e-6;
+  }));
+check('补考现场标准答案是相对夹角，不是绝对角度',
+  examGame.levels.every((lv) => lv.solution.relativeAngleDeg === lv.physics.requiredRelativeAngleDeg &&
+    lv.physics.firstAngle === 'runtime-random'));
+check('补考现场最后一题容差最窄',
+  examGame.levels[9].config.tolerance === Math.min(...examGame.levels.map((lv) => lv.config.tolerance)));
 
 // 谜题成立：空手达不到，正解能达到
 const puzzleLevels = all.filter((l) => l.physics.targetMet !== undefined && l.mode === 'paradox');
