@@ -73,7 +73,7 @@
 <div class="wrap">
   <div class="kicker">POLARIZATION LAB · DATASET</div>
   <h1>偏振实验室 · 游戏数据集</h1>
-  <p class="lead">四个偏振物理小游戏的完整关卡配置、标准答案与由 Jones 向量内核现算的读数。每条记录都可复算，可用于复现游戏、校验谜题或作为教学样本。</p>
+  <p class="lead">五个偏振物理小游戏的完整关卡配置、标准答案与由 Jones 向量内核现算的读数。每条记录都可复算，可用于复现游戏、校验谜题或作为教学样本。</p>
 
   <div class="stats" id="stats"></div>
 
@@ -84,6 +84,7 @@
     <button class="filter" data-mode="paradox">不可能的光</button>
     <button class="filter" data-mode="detective">偏振侦探</button>
     <button class="filter" data-mode="beam-splitting">光路迷宫</button>
+    <button class="filter" data-mode="reflex">补考现场</button>
   </div>
 
   <div id="list"></div>
@@ -93,7 +94,7 @@
     <ul>
       <li><code>dataset.json</code> 主数据集（嵌套，含全部字段）</li>
       <li><code>records.jsonl</code> 扁平记录，每关一行</li>
-      <li><code>games.csv</code> 四个游戏清单</li>
+      <li><code>games.csv</code> 五个游戏清单</li>
       <li><code>levels.csv</code> 11 关扁平表格</li>
       <li><code>schema.json</code> 字段定义与枚举</li>
       <li><code>stats.json</code> 统计信息</li>
@@ -123,6 +124,7 @@ function physicsBrief(lv) {
   if (lv.mode === 'target-tuning') return `目标 ${lv.config.target} · 需夹角 ${p.requiredRelativeAngleDeg}°`;
   if (lv.mode === 'paradox') return `空手 ${p.emptyReading} → 正解 ${p.solvedReading}`;
   if (lv.mode === 'detective') return `峰值 ${p.answerMax} · 三条曲线可区分`;
+  if (lv.mode === 'reflex') return `目标 ${lv.config.target} · 相对夹角 ${p.requiredRelativeAngleDeg}°`;
   return `空手 ${p.empty.upper}/${p.empty.lower} → 正解 ${p.solved.upper}/${p.solved.lower}`;
 }
 
@@ -198,7 +200,7 @@ document.querySelectorAll('button.filter').forEach(b => b.addEventListener('clic
 }));
 document.getElementById('q').addEventListener('input', (e) => { query = e.target.value; render(); });
 
-// 从 index.json + 四个游戏分片加载，避免一次性拉取完整合并文件。
+// 从 index.json + 五个游戏分片加载，避免一次性拉取完整合并文件。
 // dataset.json 是等价的完整视图，由 npm run dataset 生成，可离线使用。
 fetch('index.json')
   .then(r => { if (!r.ok) throw new Error('index.json HTTP ' + r.status); return r.json(); })
