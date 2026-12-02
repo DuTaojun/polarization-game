@@ -249,19 +249,21 @@ export async function mountExam(root) {
   function drawTargetLine(x, target) {
     const y = BEAM_Y + DET_H / 2 - DET_H * target;
     ctx.save();
-    ctx.strokeStyle = '#0f6e56';
+    ctx.strokeStyle = '#2ee6a8';
+    ctx.shadowColor = 'rgba(46, 230, 168, .9)';
+    ctx.shadowBlur = 12;
     ctx.setLineDash([5, 4]);
     ctx.lineWidth = 1.5;
     ctx.beginPath();
-    ctx.moveTo(x - 36, y);
-    ctx.lineTo(x + 36, y);
+    ctx.moveTo(x - 42, y);
+    ctx.lineTo(x + 42, y);
     ctx.stroke();
     ctx.setLineDash([]);
-    ctx.fillStyle = '#0f6e56';
-    ctx.font = '11px -apple-system, "Microsoft YaHei", sans-serif';
+    ctx.fillStyle = '#7dffd4';
+    ctx.font = '11px ui-monospace, Consolas, monospace';
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
-    ctx.fillText('目标', x + 40, y);
+    ctx.fillText('目标', x + 46, y);
     ctx.restore();
   }
 
@@ -270,7 +272,9 @@ export async function mountExam(root) {
     ctx.save();
     ctx.beginPath();
     ctx.arc(x, y, 52, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * clamp(progress, 0, 1));
-    ctx.strokeStyle = '#0f6e56';
+    ctx.strokeStyle = '#2ee6a8';
+    ctx.shadowColor = 'rgba(46, 230, 168, .95)';
+    ctx.shadowBlur = 18;
     ctx.lineWidth = 5;
     ctx.lineCap = 'round';
     ctx.stroke();
@@ -283,19 +287,22 @@ export async function mountExam(root) {
     const value = readingOf(question, session.angle);
 
     clear(ctx);
+    // 先画光路再画元件，元件压在光束上，圆环边缘不会被光束切断
     drawBeam(ctx, SOURCE_X + 26, FIRST_X, 1);
+    drawBeam(ctx, FIRST_X, SECOND_X, 0.5);
+    drawBeam(ctx, SECOND_X, DETECTOR_X, value);
+
     drawSource(ctx, SOURCE_X, BEAM_Y);
     drawElement(ctx, FIRST_X, BEAM_Y, 'polarizer', question.firstAngle, {
       locked: true,
       showAngle: true,
     });
-    drawBeam(ctx, FIRST_X, SECOND_X, 0.5);
     drawElement(ctx, SECOND_X, BEAM_Y, 'polarizer', session.angle, {
       showAngle: true,
       active: dragging,
+      handle: true,
     });
     drawHandle(ctx, SECOND_X, BEAM_Y, session.angle, HANDLE_R);
-    drawBeam(ctx, SECOND_X, DETECTOR_X, value);
     drawTargetLine(DETECTOR_X, question.target);
     drawDetector(ctx, DETECTOR_X, BEAM_Y, value, { showValue: true });
 

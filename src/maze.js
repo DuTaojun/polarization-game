@@ -119,23 +119,33 @@ export async function mountMaze(root) {
 
     clear(ctx);
     drawSource(ctx, SOURCE_X, PBS_Y);
+
+    // 先铺完整光路，再画元件，避免光束切断元件的发光圆环
     drawBeam(ctx, SOURCE_X + 26, PREP_X, 1);
+    drawBeam(ctx, PREP_X, PBS_X, before);
+    drawBeamVertical(ctx, PBS_X, UPPER_Y, PBS_Y - 42, before * 0.5);
+    drawBeam(ctx, PBS_X, UPPER_DET_X, upper, UPPER_Y);
+    drawBeam(ctx, PBS_X + 42, LOWER_DET_X, lower, LOWER_Y);
 
     // 第二关入射段可放元件，空着时画虚线圈提示
     if (lv.id !== 1 && !prep) {
       ctx.save();
       ctx.setLineDash([5, 5]);
-      ctx.strokeStyle = '#85b7eb';
+      ctx.strokeStyle = 'rgba(92, 225, 255, .55)';
       ctx.lineWidth = 1.5;
+      ctx.shadowColor = 'rgba(92, 225, 255, .55)';
+      ctx.shadowBlur = 12;
       ctx.beginPath();
       ctx.arc(PREP_X, PBS_Y, 34, 0, Math.PI * 2);
       ctx.stroke();
       ctx.restore();
       ctx.save();
-      ctx.fillStyle = '#85b7eb';
+      ctx.fillStyle = '#5ce1ff';
       ctx.font = '20px sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
+      ctx.shadowColor = 'rgba(92, 225, 255, .9)';
+      ctx.shadowBlur = 16;
       ctx.fillText('+', PREP_X, PBS_Y);
       ctx.restore();
     }
@@ -143,17 +153,13 @@ export async function mountMaze(root) {
     drawElement(ctx, PREP_X, PBS_Y, prep ? prep.type : 'polarizer', prep ? prep.angle : lv.firstAngle, {
       locked: !prep,
       showAngle: true,
+      handle: !!prep,
       active: dragging,
       label: prep ? undefined : '起偏',
     });
     if (prep) drawHandle(ctx, PREP_X, PBS_Y, prep.angle, HANDLE_R);
 
-    drawBeam(ctx, PREP_X, PBS_X, before);
     drawElement(ctx, PBS_X, PBS_Y, 'pbs');
-
-    drawBeamVertical(ctx, PBS_X, UPPER_Y, PBS_Y - 42, before * 0.5);
-    drawBeam(ctx, PBS_X, UPPER_DET_X, upper, UPPER_Y);
-    drawBeam(ctx, PBS_X + 42, LOWER_DET_X, lower, LOWER_Y);
 
     if (lv.upperAnalyzer !== null && lv.upperAnalyzer !== undefined) {
       drawElement(ctx, UPPER_DET_X - 110, UPPER_Y, 'polarizer', lv.upperAnalyzer, {
@@ -166,8 +172,9 @@ export async function mountMaze(root) {
       });
     }
 
-    drawDetector(ctx, UPPER_DET_X, UPPER_Y, upper, { showValue: true, label: '上路' });
-    drawDetector(ctx, LOWER_DET_X, LOWER_Y, lower, { showValue: true, label: '下路' });
+    // 两个探测器在竖直方向挨得近，标签放到右侧，避免和另一路的读数撞在一起
+    drawDetector(ctx, UPPER_DET_X, UPPER_Y, upper, { showValue: true, label: '上路', labelRight: true });
+    drawDetector(ctx, LOWER_DET_X, LOWER_Y, lower, { showValue: true, label: '下路', labelRight: true });
 
     $('#m-name').textContent = `第 ${index + 1} 关 · ${lv.name}`;
     $('#m-story').textContent = lv.story;
