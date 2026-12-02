@@ -1,0 +1,93 @@
+{
+  "datasetJson": {
+    "type": "object",
+    "required": [
+      "name",
+      "version",
+      "games"
+    ],
+    "fields": {
+      "name": "string — 数据集标识",
+      "version": "string — 语义化版本",
+      "description": "string",
+      "generatedBy": "string — 生成脚本路径",
+      "physicsKernel": "string — 物理内核源码路径",
+      "conventions": "object — 强度、角度、元件约定",
+      "playground": "string — 在线试玩地址",
+      "repository": "string — 代码仓库",
+      "games": "array<Game>"
+    }
+  },
+  "Game": {
+    "required": [
+      "id",
+      "name",
+      "mode",
+      "levelCount",
+      "levels"
+    ],
+    "fields": {
+      "id": "string — training | paradox | detective | maze",
+      "name": "string — 游戏中英文名",
+      "mode": "enum — target-tuning | paradox | detective | beam-splitting",
+      "coreQuestion": "string — 这个玩法要回答的核心问题",
+      "interaction": "array<string> — 玩家动作序列",
+      "physicsFocus": "string — 涉及的物理事实",
+      "levelCount": "number — 关卡数",
+      "sourceFile": "string — 原始关卡 JSON",
+      "module": "string — 实现模块",
+      "route": "string — 站内 hash 路由",
+      "playUrl": "string — 在线直达地址",
+      "levels": "array<Level>"
+    }
+  },
+  "Level": {
+    "required": [
+      "id",
+      "gameId",
+      "mode",
+      "index",
+      "name",
+      "config",
+      "solution",
+      "physics",
+      "verified"
+    ],
+    "fields": {
+      "id": "string — 全局唯一，如 paradox-01",
+      "gameId": "string",
+      "gameName": "string",
+      "mode": "string",
+      "index": "number — 原关卡序号",
+      "name": "string",
+      "story": "string? — 情境描述",
+      "goal": "string? — 目标文案",
+      "task": "string? — 侦探模式任务",
+      "hint": "string — 游戏内提示",
+      "config": "object — 原始关卡 JSON 全量字段，未做删改",
+      "solution": "object — 标准答案与文字解法",
+      "physics": "object — 由 src/jones.js 现算的读数与验算结果",
+      "verified": "boolean — 是否通过物理验算",
+      "sourceFile": "string",
+      "evidence": "array<string> — 证据文件路径"
+    }
+  },
+  "physicsByMode": {
+    "target-tuning": "requiredRelativeAngleDeg / exampleFirstAngleDeg / exampleSecondAngleDeg / readingAtExample / sweep[] / formula",
+    "paradox": "emptyReading / solvedReading / examplePlacement[] / chainAtSolution[] / targetMet / analyzerSweepBeforeFinal? / formula",
+    "detective": "analyzerAnglesDeg[] / hidden / curvesByCandidate / answerCurve / answerMin / answerMax / distinguishable",
+    "beam-splitting": "empty{upper,lower,before} / solved{...} / solutionElement / targetMet / formula"
+  },
+  "files": {
+    "index.json": "数据集清单：元信息 + 四个游戏的分片路径",
+    "games/<id>.json": "按游戏分片，每个文件含该游戏全部关卡",
+    "dataset.json": "完整合并视图，含全部字段（由脚本生成）",
+    "records.jsonl": "扁平记录，每关一行，便于逐条读取",
+    "games.csv": "四个游戏的清单",
+    "levels.csv": "全部关卡的扁平表格",
+    "schema.json": "本文件",
+    "stats.json": "统计信息",
+    "index.html": "浏览器可视化浏览页",
+    "README.md": "数据集说明"
+  }
+}
