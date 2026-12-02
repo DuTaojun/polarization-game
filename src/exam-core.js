@@ -5,17 +5,27 @@ import { propagate, intensity } from './jones.js';
 export const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 export const normalizeAxis = (deg) => ((deg % 180) + 180) % 180;
 
+// 漂移题：第一片按固定角速度自己转，读数会随时间跑。
+// 非漂移题的 drift 为 0，这里退化成常量，老逻辑完全不变。
+export function firstAngleAt(question, elapsedMs = 0) {
+  const drift = Number(question.drift) || 0;
+  if (!drift) return normalizeAxis(question.firstAngle);
+  return normalizeAxis(question.firstAngle + (drift * elapsedMs) / 1000);
+}
+
+export const isDrifting = (question) => Math.abs(Number(question?.drift) || 0) > 1e-9;
+
 // 读数：第一片方向由题目给定（每局随机），第二片是玩家转的检偏器。
 // 两片夹角 Δ 时 I = 0.5·cos²Δ，与马吕斯定律逐值一致。
-export function readingOf(question, angleDeg) {
+export function readingOf(question, angleDeg, elapsedMs = 0) {
   return intensity(propagate([
-    { type: 'polarizer', angle: question.firstAngle },
+    { type: 'polarizer', angle: firstAngleAt(question, elapsedMs) },
     { type: 'polarizer', angle: angleDeg },
   ]));
 }
 
-export function inBand(question, angleDeg) {
-  return Math.abs(readingOf(question, angleDeg) - question.target) <= question.tolerance;
+export function inBand(question, angleDeg, elapsedMs = 0) {
+  return Math.abs(readingOf(question, angleDeg, elapsedMs) - question.target) <= question.tolerance;
 }
 
 // 连击倍率：第 1 次 ×1，第 2~3 次 ×2，第 4~5 次 ×3，第 6~7 次 ×4，第 8 次起 ×5。
@@ -43,6 +53,8 @@ export function createSession(config, { random = Math.random } = {}) {
     holdMs: q.holdMs,
     limitMs: q.limitMs,
     hint: q.hint || '',
+    // 角速度，度/秒。正数往一个方向转，负数往另一个方向，0 表示这道题是静态的。
+    drift: Number(q.drift) || 0,
     // 每局重新掷一次第一片方向：玩家没法背角度，只能看读数试。
     firstAngle: Math.round(random() * 1800) / 10,
   }));
@@ -52,6 +64,8 @@ export function createSession(config, { random = Math.random } = {}) {
     index: 0,
     angle: 90,
     hold: 0,
+    // 本题已经过了多少毫秒，漂移题用它算第一片当前位置。
+    questionMs: 0,
     // 本题里玩家是否动过手柄。切题时角度会保留，如果不要求「动过」，
     // 上一题的角度可能恰好落在下一题的目标区间，玩家一题没碰就自动过关。
     moved: false,
@@ -88,7 +102,8 @@ function record(session, question, ok) {
     target: question.target,
     tolerance: question.tolerance,
     firstAngle: question.firstAngle,
-    reading: readingOf(question, session.angle),
+    drift: question.drift,
+    reading: readingOf(question, session.angle, session.questionMs),
     ok,
   });
 }
@@ -116,6 +131,7 @@ function advance(session, config, ok) {
 
   session.index += 1;
   session.hold = 0;
+  session.questionMs = 0;
   session.moved = false;
   const next = currentQuestion(session);
   if (next) {
@@ -134,8 +150,9 @@ export function tick(session, dtMs, config) {
   }
 
   session.timeLeftMs = Math.max(0, session.timeLeftMs - dtMs);
+  session.questionMs += dtMs;
 
-  if (session.moved && inBand(question, session.angle)) {
+  if (session.moved && inBand(question, session.angle, session.questionMs)) {
     session.hold += dtMs;
     if (session.hold >= question.holdMs) {
       advance(session, config, true);
