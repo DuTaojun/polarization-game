@@ -2,21 +2,28 @@
 export function renderHome(root) {
   root.innerHTML = `
     <div class="hero">
-      <div class="eyebrow">偏振 · 一个引擎三种玩法</div>
+      <div class="eyebrow">偏振 · 一个引擎，五种玩法</div>
       <h1>偏振实验室</h1>
       <p>
         从一片偏振片出发，走到连物理学家都觉得反直觉的地方。
-        四种玩法共用同一套 Jones 向量内核——你转的每一个角度、看到的每一个读数，
+        五种玩法共用同一套 Jones 向量内核——你转的每一个角度、看到的每一个读数，
         都来自真实的偏振计算，不是写死的动画。
       </p>
       <div class="formula">E' = J · E　　I = |Eₓ|² + |Eᵧ|²</div>
     </div>
 
     <div class="page-head">
-      <p>选一个玩法。建议按顺序，但直接跳进任何一个都能玩。</p>
+      <p>选一个玩法。想直接上手就进「补考现场」，它不要求你先懂物理。</p>
     </div>
 
     <div class="mode-grid">
+      <a class="mode-card" href="#exam">
+        <div class="tag red">街机 · 手感</div>
+        <h2>补考现场</h2>
+        <p>物理期末补考，每题限时。把读数停进绿框并保持住，连对加倍。不用算公式，物理忘光了也能玩。</p>
+        <div class="go red">十题 →</div>
+      </a>
+
       <a class="mode-card" href="#training">
         <div class="tag blue">起点 · 标量公式</div>
         <h2>基础训练</h2>
@@ -47,11 +54,11 @@ export function renderHome(root) {
     </div>
 
     <div class="card" style="margin-top:24px">
-      <h3 style="font-size:15px;margin:0 0 10px;font-weight:600">为什么四种玩法能放在一起</h3>
+      <h3 style="font-size:15px;margin:0 0 10px;font-weight:600">为什么五种玩法能放在一起</h3>
       <p style="margin:0;font-size:13px;color:var(--muted);line-height:1.75">
         基础训练用的是标量公式 I = 0.5·cos²(Δθ)，它是 Jones 向量在"线偏振过偏振片"这一种情况下的简化。
-        后三种玩法需要波片、圆偏振、分束——标量公式不够用了，所以换成 Jones 向量。
-        换内核之后，旧公式作为特例被完整保留，四种玩法共享同一套物理计算。
+        解谜、侦探、迷宫需要波片、圆偏振、分束——标量公式不够用了，所以换成 Jones 向量。
+        补考现场把手感单独拎出来：题目照样由 Jones 内核现算，但玩家只需要看读数，不必理解公式。
       </p>
     </div>
   `;
