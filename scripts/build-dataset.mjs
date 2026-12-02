@@ -186,10 +186,17 @@ function examComputed(q) {
       inTolerance: Math.abs(reading - q.target) <= q.tolerance + 1e-6,
     };
   });
+  const drift = Number(q.drift) || 0;
   return {
     requiredRelativeAngleDeg: delta,
     alternativeRelativeAngleDeg: round(180 - delta, 3),
     firstAngle: 'runtime-random',
+    driftDegPerSec: drift,
+    // 相对夹角保持不变时读数恒定，所以漂移题的标准答案仍是一个相对夹角，
+    // 只是玩家必须在整段时间里持续补偿第一片的转动。
+    tracking: drift
+      ? `第一片以 ${drift}°/s 转动，保持相对夹角 ${delta}° 即可稳住读数`
+      : '静态题，第一片不动',
     checkedFirstAngles: EXAM_FIRST_ANGLES,
     samples,
     holdMs: q.holdMs,
@@ -296,7 +303,7 @@ const GAMES = [
   },
   {
     id: 'exam', name: '补考现场', mode: 'reflex',
-    coreQuestion: '在每题倒计时归零前，把读数停进目标区间并保持住',
+    coreQuestion: '在每题倒计时归零前，把读数停进目标区间并保持住；后五题第一片会漂移，必须跟着追',
     interaction: ['拖动检偏器手柄', '读数进绿框后保持住', '方向键微调，Shift 更精细', '按 R 重开'],
     physicsFocus: '马吕斯定律的手感版：只调亮度，不算角度',
     sourceFile: 'data/exam.json', module: 'src/exam.js',
@@ -310,11 +317,14 @@ const GAMES = [
         hint: q.hint,
         config: { ...q },
         solution: {
-          summary: `把检偏器转到与第一片夹角 ${p.requiredRelativeAngleDeg}°（或 ${p.alternativeRelativeAngleDeg}°）`,
+          summary: p.driftDegPerSec
+            ? `把检偏器保持在「第一片方向 + ${p.requiredRelativeAngleDeg}°」，全程跟着第一片转`
+            : `把检偏器转到与第一片夹角 ${p.requiredRelativeAngleDeg}°（或 ${p.alternativeRelativeAngleDeg}°）`,
           relativeAngleDeg: p.requiredRelativeAngleDeg,
+          driftDegPerSec: p.driftDegPerSec,
         },
         physics: p,
-        evidence: ['screenshots/exam-play.png', 'screenshots/exam-result.png'],
+        evidence: ['screenshots/exam-play.png', 'screenshots/exam-drift.png', 'screenshots/exam-result.png'],
       };
     },
   },
@@ -487,7 +497,7 @@ const schema = {
     paradox: 'emptyReading / solvedReading / examplePlacement[] / chainAtSolution[] / targetMet / analyzerSweepBeforeFinal? / formula',
     detective: 'analyzerAnglesDeg[] / hidden / curvesByCandidate / answerCurve / answerMin / answerMax / distinguishable',
     'beam-splitting': 'empty{upper,lower,before} / solved{...} / solutionElement / targetMet / formula',
-    reflex: 'requiredRelativeAngleDeg / alternativeRelativeAngleDeg / firstAngle=runtime-random / checkedFirstAngles[] / samples[] / holdMs / limitMs / targetMet / formula',
+    reflex: 'requiredRelativeAngleDeg / alternativeRelativeAngleDeg / firstAngle=runtime-random / driftDegPerSec / tracking / checkedFirstAngles[] / samples[] / holdMs / limitMs / targetMet / formula',
   },
   files: {
     'index.json': '数据集清单：元信息 + 五个游戏的分片路径',
