@@ -1,0 +1,184 @@
+// 音效：全部用 WebAudio 现场合成，不引入任何音频文件。
+// 目标不是"配乐"，而是仪器的手感——转手柄的刻度声、命中的短促上扬、超时的闷掉。
+// 任何异常都静默跳过：没有声音不影响玩法。
+
+const KEY = 'polarization.audio.muted';
+
+let ctx = null;
+let master = null;
+let muted = readMuted();
+const listeners = new Set();
+
+function readMuted() {
+  try {
+    return localStorage.getItem(KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+function persist() {
+  try {
+    localStorage.setItem(KEY, muted ? '1' : '0');
+  } catch {
+    // 隐私模式下写不进去，静音只在本局有效
+  }
+}
+
+function context() {
+  if (muted || typeof window === 'undefined') return null;
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return null;
+
+  if (!ctx) {
+    ctx = new AC();
+    master = ctx.createGain();
+    master.gain.value = 0.13;
+    // 削一点高频，听感更接近仪器而不是蜂鸣器
+    const shelf = ctx.createBiquadFilter();
+    shelf.type = 'highshelf';
+    shelf.frequency.value = 4200;
+    shelf.gain.value = -7;
+    master.connect(shelf);
+    shelf.connect(ctx.destination);
+  }
+  // 浏览器要求先有用户手势，resume 可能被拒绝，忽略即可
+  if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+  return ctx;
+}
+
+// 一个带包络的短音。to 给了就做频率滑音。
+function tone({ freq, to = null, dur = 0.09, type = 'sine', gain = 0.6, delay = 0 }) {
+  const ac = context();
+  if (!ac) return;
+  try {
+    const t0 = ac.currentTime + delay;
+    const osc = ac.createOscillator();
+    const env = ac.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, t0);
+    if (to) osc.frequency.exponentialRampToValueAtTime(Math.max(30, to), t0 + dur);
+
+    const attack = Math.min(0.012, dur / 3);
+    env.gain.setValueAtTime(0.0001, t0);
+    env.gain.exponentialRampToValueAtTime(gain, t0 + attack);
+    env.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+
+    osc.connect(env).connect(master);
+    osc.start(t0);
+    osc.stop(t0 + dur + 0.03);
+  } catch {
+    // 音频节点创建失败就算了
+  }
+}
+
+export const sfx = {
+  // 转手柄的刻度声。caller 负责限频，否则每秒几十次会糊成噪音。
+  tick(pitch = 1) {
+    tone({ freq: 1500 * pitch, to: 1100 * pitch, dur: 0.028, type: 'square', gain: 0.18 });
+  },
+  // 命中：连击越高，第二个音越高，形成"越打越顺"的听觉反馈
+  hit(combo = 1) {
+    const step = Math.min(combo, 8);
+    tone({ freq: 620 + step * 26, to: 900 + step * 34, dur: 0.1, type: 'triangle', gain: 0.55 });
+    tone({ freq: 1180 + step * 40, dur: 0.07, type: 'sine', gain: 0.22, delay: 0.055 });
+  },
+  // 超时：向下滑的低音，闷掉，不刺耳
+  miss() {
+    tone({ freq: 240, to: 92, dur: 0.22, type: 'sawtooth', gain: 0.3 });
+  },
+  // 过关：三连音上行
+  clear() {
+    [523.25, 659.25, 783.99].forEach((freq, i) => {
+      tone({ freq, dur: 0.14, type: 'triangle', gain: 0.42, delay: i * 0.085 });
+    });
+  },
+  // 结算：按评级给不同长度的小旋律
+  grade(key = 'B') {
+    const lines = {
+      S: [523.25, 659.25, 783.99, 1046.5],
+      A: [523.25, 659.25, 783.99],
+      B: [493.88, 587.33, 739.99],
+      C: [440, 523.25],
+      D: [349.23, 293.66],
+    };
+    (lines[key] || lines.B).forEach((freq, i) => {
+      tone({ freq, dur: 0.2, type: 'sine', gain: 0.4, delay: i * 0.11 });
+    });
+  },
+  // 界面点击：很轻，只在必要时用
+  click() {
+    tone({ freq: 880, to: 660, dur: 0.045, type: 'sine', gain: 0.22 });
+  },
+};
+
+export function isMuted() {
+  return muted;
+}
+
+function emit() {
+  listeners.forEach((fn) => {
+    try {
+      fn(muted);
+    } catch {
+      // 订阅者自己的问题，不影响别人
+    }
+  });
+}
+
+export function setMuted(next) {
+  muted = Boolean(next);
+  persist();
+  if (!muted) {
+    context();
+    sfx.click();
+  }
+  emit();
+}
+
+export function toggleMuted() {
+  setMuted(!muted);
+  return muted;
+}
+
+export function onMuteChange(fn) {
+  listeners.add(fn);
+  return () => listeners.delete(fn);
+}
+
+function paint(button) {
+  if (!button) return;
+  button.classList.toggle('is-muted', muted);
+  button.setAttribute('aria-pressed', muted ? 'true' : 'false');
+  button.title = muted ? '音效已关闭（M 打开）' : '音效已开启（M 关闭）';
+  const text = button.querySelector('.sound-text');
+  if (text) text.textContent = muted ? '静音' : '音效';
+}
+
+// 在 app 启动时调用一次：接上静音按钮、M 快捷键，以及"首次交互后解锁音频"。
+export function installAudio() {
+  const button = document.getElementById('sound-toggle');
+  paint(button);
+  onMuteChange(() => paint(button));
+
+  button?.addEventListener('click', () => {
+    toggleMuted();
+  });
+
+  // 浏览器策略：必须在用户手势里才能启动 AudioContext。
+  // 用一次性监听解锁，之后所有音效随时可用。
+  const unlock = () => {
+    if (!muted) context();
+    window.removeEventListener('pointerdown', unlock, true);
+    window.removeEventListener('keydown', unlock, true);
+  };
+  window.addEventListener('pointerdown', unlock, true);
+  window.addEventListener('keydown', unlock, true);
+
+  window.addEventListener('keydown', (event) => {
+    if (event.key !== 'm' && event.key !== 'M') return;
+    const target = event.target;
+    if (target && /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName)) return;
+    toggleMuted();
+  });
+}

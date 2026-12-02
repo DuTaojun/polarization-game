@@ -6,6 +6,7 @@ import { mountDetective } from './detective.js';
 import { mountMaze } from './maze.js';
 import { mountExam } from './exam.js';
 import { installFx } from './fx.js';
+import { installAudio } from './audio.js';
 
 const ROUTES = {
   home: renderHome,
@@ -50,4 +51,5 @@ async function route() {
 
 window.addEventListener('hashchange', route);
 installFx();
+installAudio();
 route();
