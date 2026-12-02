@@ -107,7 +107,34 @@ Jones 内核额外验收：
 
 ---
 
-## 环节五：定稿与发布
+## 环节五：把游戏整理成数据集
+
+**目的**：让四个游戏可被检索、复现和校验，而不只是能点开玩。
+
+**操作**：
+
+1. `scripts/build-dataset.mjs` 读 `data/` 四份关卡 JSON，用 `src/jones.js` 现算每关读数，不要用文档里的旧数字。
+2. 每条记录保留 `config`（原始字段不动）、`solution`（标准答案）、`physics`（现算读数）、`verified`、`evidence`。
+3. 输出四种格式：`dataset.json`、`records.jsonl`、`games.csv` / `levels.csv`，外加 `schema.json` 和 `stats.json`。
+4. `dataset/index.html` 做可视化浏览页：搜索、模式筛选、点开关卡详情。
+5. 写 `tests/dataset.test.mjs`，**独立调用 Jones 内核复算**，不信任生成脚本。
+
+**容易漏掉的一步**：解谜第二关的末端检偏器带 `analyzer: true`，是玩家可以拖动的。只按 `answer.angleRange` 插波片会算出读数 0.5，判定失败。生成脚本要扫描 0~179° 找消光角，把"检偏器转到 90°"也写进解法。
+
+**验收清单**：
+
+- [ ] 四个游戏、11 个关卡都在数据集里，id 不重复
+- [ ] `verified` 由物理验算结果决定，11 关全为 true
+- [ ] `records.jsonl` 行数与关卡数一致，CSV 行数正确
+- [ ] 独立复算的读数与数据集里的读数一致
+- [ ] 每个解谜关卡都满足"空手达不到、正解能达到"
+- [ ] 浏览页能搜索、筛选、展开详情，控制台零错误
+
+**完成标志**：`npm test` 里数据集校验 23 项全过，`npm run dataset` 可重复生成，`dataset/README.md` 写清字段与物理约定。
+
+---
+
+## 环节六：定稿与发布
 
 **目的**：让评审点开链接就能玩，并且看得到过程记录。
 
@@ -119,6 +146,7 @@ Jones 内核额外验收：
 - [x] 源码、三份 Markdown、关卡数据、测试与截图都放进 GitHub 仓库
 - [x] 发布公开试玩链接并确认能打开：https://polarization-gate.app.workbuddy.host/?sharecode=PVAUQBL77X
 - [x] 自动生成演示：迷宫两关真实通关 + 五个 bug 复盘，输出 `demos/demo.webm`
+- [x] 生成游戏数据集 `dataset/`，含四个游戏、11 关卡与现算读数
 
 **关于发布链接**：代码项目要交 GitHub 仓库链接，只交 ZIP 不行。本机连不上 `github.com:443`，上传走 GitHub 连接器的 API，不要依赖 `git push`。GitHub 连接器没有开启 Pages 的工具，所以试玩链接用在线发布生成——打开后四个模式都能直接进入。
 
@@ -145,8 +173,9 @@ Jones 内核额外验收：
 - [x] `README.md` 和 `PROCESS.md` 没有占位符
 - [x] 源码和三份 Markdown 都在仓库里
 - [x] 三份文档按流程、目的、实现内容组织，没有阶段编号
-- [x] `npm test` 全过
+- [x] `npm test` 全过（含数据集 23 项校验）
 - [x] `npm run test:browser` 全过
 - [x] `npm run demo` 生成演示视频，抽帧检查画面清晰
+- [x] `npm run dataset` 生成数据集，浏览页交互实测通过
 
 提交链接：作品链接填在线试玩地址，代码仓库填 https://github.com/DuTaojun/polarization-game。演示视频 `demos/demo.webm` 在本地，提交时一并附上。

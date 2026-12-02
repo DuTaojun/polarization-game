@@ -1,0 +1,122 @@
+{
+  "id": "maze",
+  "name": "光路迷宫",
+  "mode": "beam-splitting",
+  "coreQuestion": "用 PBS 把一束光劈成两路，让两个探测器同时达标",
+  "interaction": [
+    "选元件",
+    "放进入射段",
+    "拖手柄旋转",
+    "点验证"
+  ],
+  "physicsFocus": "PBS 分束、半波片旋转偏振方向、两路独立检偏",
+  "levelCount": 2,
+  "sourceFile": "data/maze.json",
+  "module": "src/maze.js",
+  "route": "#maze",
+  "playUrl": "https://polarization-gate.app.workbuddy.host/?sharecode=PVAUQBL77X#maze",
+  "levels": [
+    {
+      "id": "maze-01",
+      "name": "一束变两路",
+      "story": " polarization beam splitter（PBS，偏振分束器）把一束光劈成两路：透射的是水平偏振，反射的是垂直偏振。现在入射光是 45°，两路都该有光。点亮两个探测器让读数都 ≥ 0.15。",
+      "goal": "两个探测器读数都 ≥ 0.15",
+      "hint": "45° 入射时两路自然都有光。什么都不放，看看读数——如果都达标就直接验证。",
+      "config": {
+        "id": 1,
+        "name": "一束变两路",
+        "story": " polarization beam splitter（PBS，偏振分束器）把一束光劈成两路：透射的是水平偏振，反射的是垂直偏振。现在入射光是 45°，两路都该有光。点亮两个探测器让读数都 ≥ 0.15。",
+        "goal": "两个探测器读数都 ≥ 0.15",
+        "firstAngle": 45,
+        "upperAnalyzer": null,
+        "lowerAnalyzer": null,
+        "target": 0.15,
+        "hint": "45° 入射时两路自然都有光。什么都不放，看看读数——如果都达标就直接验证。"
+      },
+      "solution": {
+        "summary": "什么都不放，直接验证",
+        "element": null
+      },
+      "physics": {
+        "empty": {
+          "upper": 0.25,
+          "lower": 0.25,
+          "before": 0.5
+        },
+        "solved": {
+          "upper": 0.25,
+          "lower": 0.25,
+          "before": 0.5
+        },
+        "solutionElement": null,
+        "targetMet": true,
+        "formula": "PBS 透射水平偏振、反射垂直偏振；I = |Ex|² + |Ey|²"
+      },
+      "evidence": [
+        "screenshots/lab-maze.png",
+        "screenshots/lab-maze-solved.png",
+        "demos/demo.webm"
+      ],
+      "gameId": "maze",
+      "gameName": "光路迷宫",
+      "mode": "beam-splitting",
+      "index": 1,
+      "verified": true,
+      "sourceFile": "data/maze.json"
+    },
+    {
+      "id": "maze-02",
+      "name": "被封死的回路",
+      "story": "这次入射光是 0°（水平偏振），PBS 会把它全部送到透射路，反射路一片黑。两个探测器前各有一个检偏器：上路是垂直的，下路是水平的。目标还是两个读数都 ≥ 0.20。",
+      "goal": "两个探测器读数都 ≥ 0.20",
+      "hint": "先用半波片把入射的 0° 转成 45°，让 PBS 两路都有光。上路的垂直检偏器会挡住透射的水平光——需要在上路再转一次。",
+      "config": {
+        "id": 2,
+        "name": "被封死的回路",
+        "story": "这次入射光是 0°（水平偏振），PBS 会把它全部送到透射路，反射路一片黑。两个探测器前各有一个检偏器：上路是垂直的，下路是水平的。目标还是两个读数都 ≥ 0.20。",
+        "goal": "两个探测器读数都 ≥ 0.20",
+        "firstAngle": 0,
+        "upperAnalyzer": 90,
+        "lowerAnalyzer": 0,
+        "target": 0.2,
+        "hint": "先用半波片把入射的 0° 转成 45°，让 PBS 两路都有光。上路的垂直检偏器会挡住透射的水平光——需要在上路再转一次。"
+      },
+      "solution": {
+        "summary": "在入射段放一片 λ/2 波片并转到 22.5°",
+        "element": {
+          "type": "half",
+          "angle": 22.5
+        }
+      },
+      "physics": {
+        "empty": {
+          "upper": 0,
+          "lower": 0.5,
+          "before": 0.5
+        },
+        "solved": {
+          "upper": 0.25,
+          "lower": 0.25,
+          "before": 0.5
+        },
+        "solutionElement": {
+          "type": "half",
+          "angle": 22.5
+        },
+        "targetMet": true,
+        "formula": "PBS 透射水平偏振、反射垂直偏振；I = |Ex|² + |Ey|²"
+      },
+      "evidence": [
+        "screenshots/lab-maze.png",
+        "screenshots/lab-maze-solved.png",
+        "demos/demo.webm"
+      ],
+      "gameId": "maze",
+      "gameName": "光路迷宫",
+      "mode": "beam-splitting",
+      "index": 2,
+      "verified": true,
+      "sourceFile": "data/maze.json"
+    }
+  ]
+}
