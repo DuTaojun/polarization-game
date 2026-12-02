@@ -1,0 +1,24 @@
+{
+  "id": "exam",
+  "name": "补考现场",
+  "mode": "reflex",
+  "tagline": "物理期末补考，你只记得一件事：转偏振片，读数会变。",
+  "physicsFocus": "马吕斯定律的手感版：只调亮度，不算角度",
+  "coreQuestion": "在每题倒计时归零前，把读数停进绿框并保持住",
+  "baseScore": 100,
+  "speedBonus": 100,
+  "maxMultiplier": 5,
+  "note": "第一片偏振片的方向每题随机，所以不能靠背角度，只能看读数试。题目按容差收窄、保持时间变长递进。",
+  "questions": [
+    { "target": 0.25,  "tolerance": 0.06,  "holdMs": 350, "limitMs": 10000, "hint": "最容易的一题：随便转，读数总会经过 0.25。" },
+    { "target": 0.375, "tolerance": 0.055, "holdMs": 350, "limitMs": 9500,  "hint": "往上走，让读数更亮一点。" },
+    { "target": 0.125, "tolerance": 0.05,  "holdMs": 400, "limitMs": 9000,  "hint": "往下走，让它暗下来。" },
+    { "target": 0.44,  "tolerance": 0.045, "holdMs": 450, "limitMs": 8500,  "hint": "接近最亮了，慢慢来。" },
+    { "target": 0.05,  "tolerance": 0.04,  "holdMs": 500, "limitMs": 8500,  "hint": "快到消光了，手要稳。" },
+    { "target": 0.19,  "tolerance": 0.04,  "holdMs": 550, "limitMs": 8000,  "hint": "中间偏暗，别一下转过头。" },
+    { "target": 0.31,  "tolerance": 0.035, "holdMs": 600, "limitMs": 7500,  "hint": "中间偏亮，稳住。" },
+    { "target": 0.02,  "tolerance": 0.025, "holdMs": 700, "limitMs": 7000,  "hint": "深消光，只差一点点。" },
+    { "target": 0.48,  "tolerance": 0.025, "holdMs": 800, "limitMs": 6500,  "hint": "几乎全亮，差一点都进不去。" },
+    { "target": 0.22,  "tolerance": 0.02,  "holdMs": 900, "limitMs": 6000,  "hint": "最后一题，容差最窄。" }
+  ]
+}

@@ -4,6 +4,7 @@ import { mountTraining } from './training.js';
 import { mountParadox } from './paradox.js';
 import { mountDetective } from './detective.js';
 import { mountMaze } from './maze.js';
+import { mountExam } from './exam.js';
 
 const ROUTES = {
   home: renderHome,
@@ -11,6 +12,7 @@ const ROUTES = {
   paradox: mountParadox,
   detective: mountDetective,
   maze: mountMaze,
+  exam: mountExam,
 };
 
 const view = document.querySelector('#view');
