@@ -9,6 +9,8 @@ import {
   CW, CH, clear, drawBeam, drawBeamVertical, drawElement, drawDetector, drawSource,
   drawHandle, C,
 } from './render.js';
+import { markCleared } from './progress.js';
+import { sfx } from './audio.js';
 
 const SOURCE_X = 55;
 const PREP_X = 205;
@@ -44,7 +46,7 @@ export async function mountMaze(root) {
         <p id="m-story"></p>
         <div class="goal" id="m-goal"></div>
       </div>
-      <canvas id="m-canvas" width="${CW}" height="${CH}" aria-label="分束光路"></canvas>
+      <div class="canvas-scroll"><canvas id="m-canvas" width="${CW}" height="${CH}" aria-label="分束光路"></canvas></div>
       <div class="readout">
         <span class="label">上路读数</span><strong id="m-upper">—</strong>
         <span class="label" style="margin-left:24px">下路读数</span><strong id="m-lower">—</strong>
@@ -263,6 +265,8 @@ export async function mountMaze(root) {
       status.classList.add('pass');
       $('#m-check').disabled = true;
       $('#m-next').disabled = false;
+      markCleared('maze', index);
+      sfx.clear();
     } else {
       status.textContent = `还不行：上 ${upper.toFixed(3)} / 下 ${lower.toFixed(3)}，需要都 ≥ ${lv.target}。${lv.hint}`;
       status.classList.remove('pass');

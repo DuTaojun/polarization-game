@@ -2,6 +2,8 @@
 // 黑盒元件藏在光路里，玩家转检偏器、记录读数、看数值模式，判断它是什么。
 // 三种元件的读数曲线：偏振片=cos²有零有峰，λ/4=恒定，λ/2=cos²但峰值偏移。
 import { propagate, intensity } from './jones.js';
+import { markCleared } from './progress.js';
+import { sfx } from './audio.js';
 import {
   CW, CH, BEAM_Y, clear, drawBeam, drawElement, drawDetector, drawSource,
   drawHandle, C,
@@ -37,7 +39,7 @@ export async function mountDetective(root) {
         <p id="d-story"></p>
         <div class="goal" id="d-task"></div>
       </div>
-      <canvas id="d-canvas" width="${CW}" height="${CH}" aria-label="黑盒光路"></canvas>
+      <div class="canvas-scroll"><canvas id="d-canvas" width="${CW}" height="${CH}" aria-label="黑盒光路"></canvas></div>
       <div class="readout">
         <span class="label">当前读数</span>
         <strong id="d-value">—</strong>
@@ -176,6 +178,8 @@ export async function mountDetective(root) {
       hint.textContent = `判断正确：黑盒是${TYPE_LABEL[lv.answer]}。${choice.why}`;
       hint.style.color = 'var(--teal)';
       $('#d-next').disabled = false;
+      markCleared('detective', index);
+      sfx.hit(6);
     } else {
       hint.textContent = `不对。${TYPE_LABEL[lv.answer]}才符合这些读数。再想想，或者继续记录几个角度。`;
       hint.style.color = '#ffb340';
