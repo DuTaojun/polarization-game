@@ -85,7 +85,8 @@ export function mountPhysicsNotes(root) {
       <p>下面这块画布里的读数是内核现算的，不是写死的。你可以拖着转检偏器——<b>读数一直是 0.500</b>。</p>
 
       <div class="phys-demo">
-        <div class="phys-demo-canvas"><canvas id="ph-canvas" width="680" height="240" aria-label="圆偏振通过检偏器的读数演示"></canvas></div>
+        <div class="phys-demo-canvas"><canvas id="ph-canvas" width="680" height="320" aria-label="圆偏振通过检偏器的动画演示：光沿传播方向流动，检偏器旋转，下方逐点画出读数轨迹"></canvas></div>
+        <p class="phys-demo-swipe">← 左右滑动看完整光路 →</p>
         <div class="phys-demo-bar">
           <label class="phys-slider">
             <span>检偏器角度</span>
@@ -96,6 +97,7 @@ export function mountPhysicsNotes(root) {
           <label class="phys-check"><input id="ph-auto" type="checkbox" checked> 自动旋转</label>
         </div>
       </div>
+      <p class="phys-demo-hint">上面这圈会自动转一整轮，把每个角度的读数一个点一个点画在下面——<b>它画出来的是一条直线</b>。橙色的虚线是「如果这束光换成线偏振会怎样」：同样转一圈，读数会在 1 和 0 之间翻两个来回。</p>
 
       <p class="phys-note">这不是游戏设定，是数学结论：<b>任何线偏振测量对圆偏振都是「瞎」的</b>。想区分左右旋，只能让器件自己分得清左右——也就是引入手性。这就是三篇论文都从手性材料出发的原因。</p>
     </section>
@@ -223,146 +225,335 @@ export function mountPhysicsNotes(root) {
   let raf = 0;
   let dragging = false;
   let last = performance.now();
+  let lastAngle = 0;
+  let trace = [];
 
   // 真读数：交给 Jones 内核。检偏器转多少度，圆偏振都该是 0.5。
   const reading = () => intensity(apply(polarizer(angle), LIGHT_L));
 
-  function drawCircle(cx, cy, radius, dir, label, tint) {
+  const TINT_L = 'rgba(92, 225, 255, .95)';
+  const TINT_R = 'rgba(255, 140, 190, .95)';
+  const TINT_OK = 'rgba(46, 230, 168, .95)';
+
+  // 一束圆偏振光：螺旋轨迹 + 沿传播方向流动的电场矢量。
+  // 亮点从后往前跑，读起来才是「光在这条轴上走」，而不是一张会转的静态图。
+  function drawSpiral(cx, cy, dir, label, tint, now) {
+    const r = 38;
+    const span = 30;
+    const at = (s) => {
+      const t = s * Math.PI * 4;
+      return [
+        cx + Math.cos(dir * t) * r * 0.82,
+        cy - Math.sin(dir * t) * r * 0.82 + (s - 0.5) * span,
+      ];
+    };
+
     ctx.save();
-    ctx.strokeStyle = 'rgba(124, 168, 255, .28)';
+
+    // 传播轴
+    ctx.strokeStyle = 'rgba(124, 168, 255, .2)';
     ctx.lineWidth = 1;
     ctx.beginPath();
-    ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+    ctx.moveTo(cx, cy - span / 2 - 8);
+    ctx.lineTo(cx, cy + span / 2 + 8);
     ctx.stroke();
 
-    // 螺旋：用椭圆投影暗示「沿传播方向转」
+    // 螺旋轨迹
     ctx.strokeStyle = tint;
-    ctx.lineWidth = 1.6;
-    ctx.shadowColor = tint;
-    ctx.shadowBlur = 10;
+    ctx.globalAlpha = 0.34;
+    ctx.lineWidth = 1.4;
     ctx.beginPath();
-    for (let i = 0; i <= 60; i += 1) {
-      const t = (i / 60) * Math.PI * 4;
-      const x = cx + Math.cos(dir * t) * radius * 0.62;
-      const y = cy - Math.sin(dir * t) * radius * 0.62 + (i / 60 - 0.5) * 12;
+    for (let i = 0; i <= 96; i += 1) {
+      const [x, y] = at(i / 96);
       if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
     }
     ctx.stroke();
+    ctx.globalAlpha = 1;
 
-    // 当前的 E 矢量箭头
-    const t = (performance.now() / 700) * dir;
-    const ex = cx + Math.cos(t) * radius * 0.62;
-    const ey = cy - Math.sin(t) * radius * 0.62;
-    ctx.shadowBlur = 16;
-    ctx.strokeStyle = tint;
-    ctx.lineWidth = 2.4;
-    ctx.beginPath();
-    ctx.moveTo(cx, cy);
-    ctx.lineTo(ex, ey);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.arc(ex, ey, 3.4, 0, Math.PI * 2);
-    ctx.fillStyle = tint;
-    ctx.fill();
+    // 三个往前跑的电场矢量
+    const flow = (now / 2400) % 1;
+    for (let k = 0; k < 3; k += 1) {
+      const s = (flow + k / 3) % 1;
+      const [ex, ey] = at(s);
+      ctx.globalAlpha = 0.25 + 0.75 * Math.sin(Math.PI * s);
+      ctx.shadowColor = tint;
+      ctx.shadowBlur = 10;
+      ctx.strokeStyle = tint;
+      ctx.lineWidth = 1.9;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy + (s - 0.5) * span);
+      ctx.lineTo(ex, ey);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(ex, ey, 2.6, 0, Math.PI * 2);
+      ctx.fillStyle = tint;
+      ctx.fill();
+    }
 
+    ctx.globalAlpha = 1;
     ctx.shadowBlur = 0;
     ctx.fillStyle = '#9fb2d6';
     ctx.font = '11px ui-monospace, Consolas, monospace';
     ctx.textAlign = 'center';
-    ctx.fillText(label, cx, cy + radius + 22);
+    ctx.fillText(label, cx, cy + 62);
     ctx.restore();
   }
 
-  function draw() {
+  // 检偏器：刻度盘 + 可转的透光轴
+  function drawAnalyzer(ox, oy) {
+    const R = 46;
+    ctx.save();
+    ctx.strokeStyle = 'rgba(124, 168, 255, .22)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.arc(ox, oy, R, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // 刻度：每 15° 一格，90° 的整数倍加长
+    ctx.strokeStyle = 'rgba(124, 168, 255, .3)';
+    for (let d = 0; d < 360; d += 15) {
+      const rad = (-d * Math.PI) / 180;
+      const long = d % 90 === 0;
+      const r1 = R - (long ? 8 : 4);
+      ctx.beginPath();
+      ctx.moveTo(ox + Math.cos(rad) * r1, oy + Math.sin(rad) * r1);
+      ctx.lineTo(ox + Math.cos(rad) * R, oy + Math.sin(rad) * R);
+      ctx.stroke();
+    }
+
+    // 透光轴随角度转
+    ctx.translate(ox, oy);
+    ctx.rotate((-angle * Math.PI) / 180);
+    const grad = ctx.createLinearGradient(-54, 0, 54, 0);
+    grad.addColorStop(0, 'rgba(92, 225, 255, .08)');
+    grad.addColorStop(0.5, 'rgba(92, 225, 255, .95)');
+    grad.addColorStop(1, 'rgba(92, 225, 255, .08)');
+    ctx.strokeStyle = grad;
+    ctx.lineWidth = 4;
+    ctx.shadowColor = 'rgba(92, 225, 255, .85)';
+    ctx.shadowBlur = 16;
+    ctx.beginPath();
+    ctx.moveTo(-54, 0);
+    ctx.lineTo(54, 0);
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.save();
+    ctx.fillStyle = '#7f8dad';
+    ctx.font = '10.5px ui-monospace, Consolas, monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('检偏器', ox, oy + 62);
+    ctx.restore();
+  }
+
+  // 透过检偏器的那束光：亮度恒等于读数，恒 0.5 就是恒半亮
+  function drawBeam(ox, oy, v, now) {
+    const x0 = ox + 52;
+    const x1 = 656;
+    const mid = (x0 + x1) / 2;
+    const hgt = 12 + v * 30;
+
+    ctx.save();
+    // 用多层递减的横带叠出羽化边缘，避免看起来像一根硬边方块
+    for (let i = 0; i < 9; i += 1) {
+      const t = i / 8;
+      const hh = hgt * (1 - t * 0.92);
+      const g = ctx.createLinearGradient(x0, 0, x1, 0);
+      g.addColorStop(0, 'rgba(92, 225, 255, 0)');
+      g.addColorStop(0.1, `rgba(92, 225, 255, ${(0.09 + v * 0.34) * (1 - t * 0.8)})`);
+      g.addColorStop(0.55, `rgba(140, 238, 255, ${(0.05 + v * 0.16) * (1 - t * 0.8)})`);
+      g.addColorStop(1, 'rgba(92, 225, 255, 0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(x0, oy - hh / 2, x1 - x0, hh);
+    }
+
+    // 光斑沿光路前进，跟左边螺旋同一个节奏
+    for (let k = 0; k < 2; k += 1) {
+      const s = ((now / 2600) + k / 2) % 1;
+      const x = x0 + s * (x1 - x0);
+      const rg = ctx.createRadialGradient(x, oy, 0, x, oy, hgt * 0.95);
+      rg.addColorStop(0, `rgba(205, 247, 255, ${0.42 * Math.sin(Math.PI * s)})`);
+      rg.addColorStop(1, 'rgba(205, 247, 255, 0)');
+      ctx.fillStyle = rg;
+      ctx.fillRect(x - hgt, oy - hgt, hgt * 2, hgt * 2);
+    }
+    ctx.restore();
+
+    ctx.save();
+    ctx.fillStyle = '#7f8dad';
+    ctx.font = '10.5px ui-monospace, Consolas, monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText(`透过 ${(v * 100).toFixed(1)}%`, mid, oy + 62);
+    ctx.restore();
+  }
+
+  // 下半屏：把「转过的角度 → 读数」逐点画出来。圆偏振是一条直线，
+  // 线偏振是 cos²θ 的两个鼓包——两条放一起，0.5 这条平线才有说服力。
+  function drawChart(v, now) {
+    const gx0 = 56;
+    const gx1 = 646;
+    const gyTop = 186;
+    const gyBot = 292;
+    const PX = (d) => gx0 + (d / 180) * (gx1 - gx0);
+    const PY = (val) => gyBot - val * (gyBot - gyTop);
+
+    ctx.save();
+    ctx.font = '10px ui-monospace, Consolas, monospace';
+
+    // 网格
+    ctx.strokeStyle = 'rgba(124, 168, 255, .1)';
+    ctx.lineWidth = 1;
+    for (let d = 0; d <= 180; d += 30) {
+      ctx.beginPath();
+      ctx.moveTo(PX(d), gyTop);
+      ctx.lineTo(PX(d), gyBot);
+      ctx.stroke();
+    }
+    for (let val = 0; val <= 1; val += 0.25) {
+      ctx.beginPath();
+      ctx.moveTo(gx0, PY(val));
+      ctx.lineTo(gx1, PY(val));
+      ctx.stroke();
+    }
+
+    // 坐标轴
+    ctx.strokeStyle = 'rgba(124, 168, 255, .3)';
+    ctx.beginPath();
+    ctx.moveTo(gx0, gyTop - 4);
+    ctx.lineTo(gx0, gyBot);
+    ctx.lineTo(gx1 + 4, gyBot);
+    ctx.stroke();
+
+    ctx.fillStyle = '#6f7c9b';
+    ctx.textAlign = 'center';
+    [0, 60, 120, 180].forEach((d) => ctx.fillText(`${d}°`, PX(d), gyBot + 14));
+    ctx.textAlign = 'right';
+    ctx.fillText('0', gx0 - 7, gyBot + 3);
+    ctx.fillText('0.5', gx0 - 7, PY(0.5) + 3);
+    ctx.fillText('1', gx0 - 7, gyTop + 3);
+
+    // 对照：如果是 0° 线偏振，读数会这样翻两个来回
+    ctx.setLineDash([5, 5]);
+    ctx.strokeStyle = 'rgba(255, 196, 92, .5)';
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    for (let d = 0; d <= 180; d += 1) {
+      const y = PY(Math.cos((d * Math.PI) / 180) ** 2);
+      if (d === 0) ctx.moveTo(PX(d), y); else ctx.lineTo(PX(d), y);
+    }
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // 理论值 0.5
+    ctx.setLineDash([2, 5]);
+    ctx.strokeStyle = 'rgba(92, 225, 255, .45)';
+    ctx.beginPath();
+    ctx.moveTo(gx0, PY(0.5));
+    ctx.lineTo(gx1, PY(0.5));
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // 实测轨迹：一圈扫完清空重画
+    if (trace.length > 1) {
+      ctx.strokeStyle = TINT_OK;
+      ctx.lineWidth = 2;
+      ctx.lineJoin = 'round';
+      ctx.shadowColor = 'rgba(46, 230, 168, .8)';
+      ctx.shadowBlur = 10;
+      ctx.beginPath();
+      trace.forEach((p, i) => {
+        const x = PX(p.d);
+        const y = PY(p.v);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+    }
+
+    // 当前扫描头
+    const px = PX(angle);
+    const py = PY(v);
+    ctx.strokeStyle = 'rgba(46, 230, 168, .26)';
+    ctx.setLineDash([3, 4]);
+    ctx.beginPath();
+    ctx.moveTo(px, gyTop);
+    ctx.lineTo(px, gyBot);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.beginPath();
+    ctx.arc(px, py, 4.5, 0, Math.PI * 2);
+    ctx.fillStyle = TINT_OK;
+    ctx.shadowColor = TINT_OK;
+    ctx.shadowBlur = 14;
+    ctx.fill();
+    ctx.shadowBlur = 0;
+
+    // 标题 + 图例
+    ctx.textAlign = 'left';
+    ctx.font = '10.5px ui-monospace, Consolas, monospace';
+    ctx.fillStyle = '#8b97b8';
+    ctx.fillText('转一圈，读数被逐点画出来', gx0, gyTop - 12);
+
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#9fb2d6';
+    ctx.fillText('圆偏振实测', gx1, gyTop - 12);
+    ctx.strokeStyle = TINT_OK;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(gx1 - 76, gyTop - 16);
+    ctx.lineTo(gx1 - 62, gyTop - 16);
+    ctx.stroke();
+
+    ctx.fillStyle = '#c8a862';
+    ctx.fillText('线偏振 cos²θ', gx1 - 150, gyTop - 12);
+    ctx.setLineDash([4, 4]);
+    ctx.strokeStyle = 'rgba(255, 196, 92, .55)';
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    ctx.moveTo(gx1 - 248, gyTop - 16);
+    ctx.lineTo(gx1 - 234, gyTop - 16);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.restore();
+  }
+
+  function draw(v, now) {
     const w = canvas.width;
     const h = canvas.height;
     ctx.clearRect(0, 0, w, h);
 
-    drawCircle(96, 92, 46, 1, '左旋 L', 'rgba(92, 225, 255, .9)');
-    drawCircle(238, 92, 46, -1, '右旋 R', 'rgba(255, 140, 190, .9)');
+    // 上半屏：两束光 → 检偏器 → 透过光
+    drawSpiral(86, 76, 1, '左旋 L', TINT_L, now);
+    drawSpiral(206, 76, -1, '右旋 R', TINT_R, now);
 
-    ctx.save();
-    ctx.fillStyle = '#8b97b8';
-    ctx.font = '11px ui-monospace, Consolas, monospace';
-    ctx.textAlign = 'left';
-    ctx.fillText('两种旋向：模长一样，只差 90° 相位', 40, 214);
-    ctx.restore();
-
-    // 把两束光"送进"检偏器：视觉上说明右边那一步是在这些光上做的
     ctx.save();
     ctx.strokeStyle = 'rgba(124, 168, 255, .4)';
     ctx.lineWidth = 1.2;
     ctx.setLineDash([4, 5]);
     ctx.beginPath();
-    ctx.moveTo(310, 92);
-    ctx.lineTo(396, 92);
+    ctx.moveTo(256, 76);
+    ctx.lineTo(326, 76);
     ctx.stroke();
     ctx.setLineDash([]);
     ctx.beginPath();
-    ctx.moveTo(404, 92);
-    ctx.lineTo(394, 87);
-    ctx.lineTo(394, 97);
+    ctx.moveTo(334, 76);
+    ctx.lineTo(324, 71);
+    ctx.lineTo(324, 81);
     ctx.closePath();
     ctx.fillStyle = 'rgba(124, 168, 255, .75)';
     ctx.fill();
     ctx.fillStyle = '#6f7c9b';
     ctx.font = '10px ui-monospace, Consolas, monospace';
     ctx.textAlign = 'center';
-    ctx.fillText('过检偏器', 356, 82);
+    ctx.fillText('过检偏器', 295, 62);
     ctx.restore();
 
-    // 检偏器
-    const ox = 478;
-    const oy = 92;
-    ctx.save();
-    ctx.translate(ox, oy);
-    ctx.rotate((-angle * Math.PI) / 180);
-    const grad = ctx.createLinearGradient(-70, 0, 70, 0);
-    grad.addColorStop(0, 'rgba(92, 225, 255, .1)');
-    grad.addColorStop(0.5, 'rgba(92, 225, 255, .95)');
-    grad.addColorStop(1, 'rgba(92, 225, 255, .1)');
-    ctx.strokeStyle = grad;
-    ctx.lineWidth = 4;
-    ctx.shadowColor = 'rgba(92, 225, 255, .8)';
-    ctx.shadowBlur = 16;
-    ctx.beginPath();
-    ctx.moveTo(-70, 0);
-    ctx.lineTo(70, 0);
-    ctx.stroke();
-    ctx.restore();
+    drawAnalyzer(394, 76);
+    drawBeam(394, 76, v, now);
 
-    ctx.save();
-    ctx.beginPath();
-    ctx.arc(ox, oy, 58, 0, Math.PI * 2);
-    ctx.strokeStyle = 'rgba(124, 168, 255, .22)';
-    ctx.lineWidth = 1;
-    ctx.stroke();
-    ctx.fillStyle = '#7f8dad';
-    ctx.font = '10.5px ui-monospace, Consolas, monospace';
-    ctx.textAlign = 'center';
-    ctx.fillText('检偏器', ox, oy + 82);
-    ctx.restore();
-
-    // 读数条：永远 50%
-    const value = reading();
-    const barX = 40;
-    const barY = 232;
-    const barW = 600;
-    ctx.save();
-    ctx.fillStyle = 'rgba(124, 168, 255, .12)';
-    ctx.fillRect(barX, barY - 4, barW, 8);
-    ctx.fillStyle = 'rgba(46, 230, 168, .9)';
-    ctx.shadowColor = 'rgba(46, 230, 168, .7)';
-    ctx.shadowBlur = 12;
-    ctx.fillRect(barX, barY - 4, barW * value, 8);
-    ctx.restore();
-
-    ctx.save();
-    ctx.fillStyle = '#e7edff';
-    ctx.font = '600 15px ui-monospace, Consolas, monospace';
-    ctx.textAlign = 'right';
-    ctx.fillText(`I / I₀ = ${value.toFixed(3)}`, 640, 196);
-    ctx.restore();
+    // 下半屏：扫掠曲线
+    drawChart(v, now);
   }
 
   function frame(now) {
@@ -372,9 +563,23 @@ export function mountPhysicsNotes(root) {
       angle = (angle + dt * 0.018) % 180;
       angleInput.value = angle.toFixed(1);
     }
+
+    // 绕回 0°（或拖动跳变）时清空轨迹，相当于示波器重新扫一遍
+    const moved = Math.abs(angle - lastAngle) > 0.05;
+    const wrapped = angle < lastAngle - 1;
+    const jumped = Math.abs(angle - lastAngle) > 5;
+    if (wrapped || jumped) trace.length = 0;
+    lastAngle = angle;
+
+    const value = reading();
+    if (moved) {
+      trace.push({ d: angle, v: value });
+      if (trace.length > 1200) trace.shift();
+    }
+
     angleLabel.textContent = `${Number(angleInput.value).toFixed(1)}°`;
-    readLabel.textContent = reading().toFixed(3);
-    draw();
+    readLabel.textContent = value.toFixed(3);
+    draw(value, now);
     raf = requestAnimationFrame(frame);
   }
 
@@ -392,6 +597,17 @@ export function mountPhysicsNotes(root) {
     auto = autoBox.checked;
   });
 
+  // 测试入口：确认动画在跑、轨迹在画
+  window.__physics = {
+    get angle() { return angle; },
+    get points() { return trace.length; },
+    get reading() { return reading(); },
+    get moving() { return auto; },
+  };
+
   raf = requestAnimationFrame(frame);
-  return () => cancelAnimationFrame(raf);
+  return () => {
+    cancelAnimationFrame(raf);
+    if (window.__physics && window.__physics.moving !== undefined) delete window.__physics;
+  };
 }

@@ -37,6 +37,15 @@ try {
   check('只有 S3 标为论文用', (await page.locator('.phys-stoke.is-paper').count()) === 1);
   check('对照表五行', (await page.locator('.phys-table tbody tr').count()) === 5);
 
+  // 动画：自动旋转时角度在走，读数轨迹逐点累积
+  const a0 = await page.evaluate(() => window.__physics.angle);
+  await sleep(1200);
+  const a1 = await page.evaluate(() => window.__physics.angle);
+  const pts = await page.evaluate(() => window.__physics.points);
+  const delta = (((a1 - a0) % 180) + 180) % 180;
+  check('演示在自动旋转', delta > 2 && delta < 178, `${a0.toFixed(1)}° → ${a1.toFixed(1)}°`);
+  check('读数轨迹在逐点绘制', pts > 20, `${pts} 点`);
+
   // 关掉自动旋转，逐角度验证读数恒为 0.5
   await page.uncheck('#ph-auto');
   await sleep(120);
