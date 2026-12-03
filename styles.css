@@ -1514,10 +1514,26 @@ body[data-route="camera"] .view { max-width: 1200px; }
 }
 
 @media (max-width: 640px) {
-  .topbar { padding: 10px 14px; gap: 10px; position: static; }
-  .nav { gap: 2px; }
-  .nav a { padding: 6px 9px; font-size: 12px; }
-  .sound-btn { margin-left: auto; padding: 6px; }
+  /* 九个入口在窄屏会折成三行、把音效按钮挤到单独一行，
+     这里改成两行网格：品牌 + 音效在上一行，导航在下一行横向滑动。 */
+  .topbar {
+    display: grid; grid-template-columns: 1fr auto;
+    grid-template-areas: "brand sound" "nav nav";
+    align-items: center; gap: 8px 10px;
+    padding: 10px 14px; position: static;
+  }
+  .brand { grid-area: brand; }
+  .nav {
+    grid-area: nav; gap: 2px;
+    flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden;
+    scrollbar-width: none; -webkit-overflow-scrolling: touch;
+    padding-bottom: 3px;
+    mask-image: linear-gradient(90deg, #000 94%, transparent);
+    -webkit-mask-image: linear-gradient(90deg, #000 94%, transparent);
+  }
+  .nav::-webkit-scrollbar { display: none; }
+  .nav a { flex: 0 0 auto; padding: 6px 9px; font-size: 12px; }
+  .sound-btn { grid-area: sound; margin-left: 0; padding: 6px; }
   .sound-btn .sound-text { display: none; }
   .canvas-scroll { margin: 0 -2px; }
   .canvas-scroll > canvas { width: 560px; touch-action: pan-x; }
@@ -1544,4 +1560,254 @@ body[data-route="camera"] .view { max-width: 1200px; }
 @media (prefers-reduced-motion: reduce) {
   .bg-blob, .bg-scan, .brand-mark { animation: none; }
   * { transition-duration: .01ms !important; }
+}
+
+/* ============================================================
+   版块：物理原理（#physics）
+   ============================================================ */
+.phys-lead {
+  display: grid; gap: 18px;
+  padding: 24px 26px;
+  background:
+    radial-gradient(80% 120% at 8% -10%, rgba(92, 225, 255, .14), transparent 58%),
+    linear-gradient(160deg, rgba(20, 29, 50, .9), rgba(9, 13, 24, .94));
+}
+.phys-kicker {
+  margin: 0 0 8px; font-size: 10.5px; letter-spacing: .2em; text-transform: uppercase;
+  color: #7fd8ff; text-shadow: 0 0 14px rgba(92, 225, 255, .5);
+}
+.phys-lead-text { margin: 0; font-size: 14px; line-height: 1.9; color: #b6c3dd; max-width: 74ch; }
+.phys-lead-text b { color: #e9f6ff; font-weight: 600; }
+.phys-chain {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  padding-top: 16px; border-top: 1px solid rgba(124, 168, 255, .12);
+}
+.phys-chain-item {
+  display: flex; flex-direction: column; gap: 3px;
+  padding: 9px 14px; border-radius: 10px;
+  background: rgba(8, 16, 30, .7); border: 1px solid rgba(92, 225, 255, .18);
+}
+.phys-chain-item b { font-size: 13px; color: #9fe6ff; letter-spacing: .04em; }
+.phys-chain-item span { font-size: 11px; color: #7f8dad; }
+.phys-chain-arrow { color: rgba(92, 225, 255, .55); font-size: 14px; }
+
+.phys-sec { margin-top: 30px; }
+.phys-sec h2 {
+  display: flex; align-items: baseline; gap: 10px;
+  font-size: 17px; font-weight: 650; margin: 0 0 12px; letter-spacing: -.01em; color: #eef5ff;
+}
+.phys-no {
+  font-family: var(--mono); font-size: 11px; font-weight: 500;
+  color: rgba(92, 225, 255, .8);
+  padding: 2px 7px; border-radius: 6px;
+  border: 1px solid rgba(92, 225, 255, .22);
+  background: rgba(92, 225, 255, .06);
+}
+.phys-sec p { margin: 0 0 12px; font-size: 13.6px; line-height: 1.95; color: #a9b6d4; max-width: 78ch; }
+.phys-sec p b { color: #e3efff; font-weight: 600; }
+.phys-sec code {
+  font-family: var(--mono); font-size: 12.4px;
+  padding: 1px 6px; border-radius: 5px;
+  background: rgba(92, 225, 255, .08); color: #a9e8ff;
+}
+.phys-note {
+  padding-left: 12px; border-left: 2px solid rgba(92, 225, 255, .3);
+  font-size: 12.8px !important; color: #8f9cbb !important;
+}
+.phys-formula-line {
+  margin: 4px 0 14px; padding: 13px 16px;
+  font-family: var(--mono); font-size: 13px; letter-spacing: .03em; color: #b9e9ff;
+  border-radius: 10px; border: 1px solid rgba(92, 225, 255, .2);
+  background: rgba(8, 16, 30, .78);
+  box-shadow: inset 0 0 26px rgba(92, 225, 255, .08);
+  overflow-x: auto;
+}
+
+/* Stokes 四个分量 */
+.phys-stokes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 4px 0 14px; }
+.phys-stoke {
+  display: flex; flex-direction: column; gap: 4px;
+  padding: 12px 14px; border-radius: 12px;
+  border: 1px solid rgba(124, 168, 255, .16);
+  background: rgba(12, 19, 34, .72);
+}
+.phys-stoke b { font-family: var(--mono); font-size: 16px; color: #dfeaff; }
+.phys-stoke span { font-size: 11.5px; color: #8b97b8; line-height: 1.5; }
+.phys-stoke i {
+  font-style: normal; font-size: 10px; letter-spacing: .12em; text-transform: uppercase;
+  color: #6f7c9b; margin-top: 2px;
+}
+.phys-stoke.is-paper {
+  border-color: rgba(255, 179, 64, .38);
+  background: linear-gradient(160deg, rgba(52, 36, 14, .6), rgba(12, 19, 34, .8));
+  box-shadow: 0 0 30px -18px rgba(255, 179, 64, .9);
+}
+.phys-stoke.is-paper b { color: #ffd08a; }
+.phys-stoke.is-paper i { color: #d2a15c; }
+
+/* 演示画布 */
+.phys-demo {
+  max-width: 720px; margin: 6px auto 16px; border-radius: 14px; overflow: hidden;
+  border: 1px solid rgba(124, 168, 255, .16);
+  background: rgba(6, 10, 20, .8);
+}
+.phys-demo-canvas { overflow-x: auto; }
+.phys-demo-canvas canvas { display: block; width: 680px; height: 240px; margin: 0 auto; }
+@media (max-width: 760px) {
+  .phys-demo { max-width: 100%; }
+  .phys-demo-canvas canvas { margin: 0; }
+}
+.phys-demo-bar {
+  display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+  padding: 11px 16px; border-top: 1px solid rgba(124, 168, 255, .12);
+  background: rgba(9, 14, 26, .9);
+}
+.phys-slider { display: flex; align-items: center; gap: 9px; font-size: 11.5px; color: #8b97b8; }
+.phys-slider input { width: 150px; accent-color: #5ce1ff; }
+.phys-slider b { font-family: var(--mono); font-size: 12px; color: #bfe9ff; min-width: 46px; }
+.phys-demo-read { font-family: var(--mono); font-size: 12px; color: #8b97b8; }
+.phys-demo-read b { color: #2ee6a8; font-size: 14px; text-shadow: 0 0 14px rgba(46, 230, 168, .55); }
+.phys-check { display: flex; align-items: center; gap: 6px; font-size: 11.5px; color: #8b97b8; }
+.phys-check input { accent-color: #5ce1ff; }
+
+/* 两栏对照 */
+.phys-duo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 10px 0 4px; }
+.phys-duo-card {
+  padding: 16px 18px; border-radius: 12px;
+  border: 1px solid rgba(124, 168, 255, .16);
+  background: linear-gradient(165deg, rgba(20, 29, 50, .7), rgba(9, 13, 24, .82));
+}
+.phys-duo-card b { display: block; margin-bottom: 7px; font-size: 12.5px; letter-spacing: .08em; color: #9fe6ff; }
+.phys-duo-card span { font-size: 12.8px; line-height: 1.85; color: #9aa7c6; }
+
+/* 时间常数 */
+.phys-timeline { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 6px 0 14px; }
+.phys-tl-item {
+  position: relative; padding: 12px 14px 12px 16px; border-radius: 10px;
+  background: rgba(12, 19, 34, .72); border: 1px solid rgba(124, 168, 255, .14);
+  border-left: 2px solid rgba(177, 140, 255, .55);
+}
+.phys-tl-item b { display: block; font-family: var(--mono); font-size: 12.5px; color: #cdb9ff; margin-bottom: 5px; }
+.phys-tl-item span { font-size: 11.8px; line-height: 1.6; color: #8b97b8; }
+
+/* 流程 */
+.phys-flow { display: flex; align-items: stretch; gap: 8px; flex-wrap: wrap; margin: 6px 0 14px; }
+.phys-flow-step {
+  flex: 1 1 120px; display: flex; flex-direction: column; gap: 4px; align-items: center;
+  padding: 12px 10px; border-radius: 10px; text-align: center;
+  border: 1px solid rgba(124, 168, 255, .14); background: rgba(12, 19, 34, .72);
+}
+.phys-flow-step b { font-family: var(--mono); font-size: 15px; color: #dfeaff; }
+.phys-flow-step span { font-size: 11px; color: #7f8dad; line-height: 1.5; }
+.phys-flow-step.is-phys {
+  border-color: rgba(46, 230, 168, .4);
+  box-shadow: 0 0 30px -20px rgba(46, 230, 168, .9);
+}
+.phys-flow-step.is-phys b { color: #7dffd4; }
+.phys-flow-arrow { align-self: center; color: rgba(124, 168, 255, .5); font-size: 13px; }
+
+/* 退化条形图 */
+.phys-bars { display: grid; gap: 9px; margin: 6px 0 14px; }
+.phys-bar { display: grid; grid-template-columns: 200px minmax(0, 1fr); align-items: center; gap: 12px; }
+.phys-bar > span { font-size: 12px; color: #8f9cbb; }
+.phys-bar > i {
+  position: relative; display: flex; align-items: center;
+  height: 26px; border-radius: 6px;
+  background: rgba(124, 168, 255, .08);
+  overflow: hidden;
+}
+.phys-bar > i::before {
+  content: ''; position: absolute; inset: 0 auto 0 0; width: var(--w);
+  background: linear-gradient(90deg, rgba(255, 92, 122, .55), rgba(255, 92, 122, .92));
+  box-shadow: 0 0 22px -6px rgba(255, 92, 122, .8);
+}
+.phys-bar > i b {
+  position: relative; margin-left: 9px;
+  font-family: var(--mono); font-size: 11.5px; color: #ffd6df;
+}
+
+/* 对照表 */
+.phys-table-wrap { overflow-x: auto; border-radius: 12px; border: 1px solid rgba(124, 168, 255, .14); }
+.phys-table { width: 100%; border-collapse: collapse; font-size: 12.6px; min-width: 620px; }
+.phys-table th {
+  text-align: left; padding: 11px 14px; font-size: 11px; letter-spacing: .1em;
+  text-transform: uppercase; color: #7f8dad;
+  background: rgba(12, 19, 34, .9); border-bottom: 1px solid rgba(124, 168, 255, .14);
+}
+.phys-table td { padding: 11px 14px; color: #9aa7c6; border-bottom: 1px solid rgba(124, 168, 255, .07); line-height: 1.6; }
+.phys-table tr:last-child td { border-bottom: none; }
+.phys-table td:first-child { font-family: var(--mono); font-size: 11.8px; color: #b9e9ff; }
+.phys-table td:nth-child(2) { color: #cdd8ef; }
+
+/* 论文卡 */
+.phys-papers { display: grid; grid-template-columns: repeat(auto-fit, minmax(268px, 1fr)); gap: 12px; }
+.phys-paper {
+  display: flex; flex-direction: column; gap: 8px;
+  padding: 18px 18px 16px; border-radius: 14px;
+  border: 1px solid rgba(124, 168, 255, .16);
+  background: linear-gradient(165deg, rgba(20, 29, 50, .82), rgba(8, 12, 22, .92));
+  box-shadow: 0 24px 50px -42px #000;
+}
+.phys-paper-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.phys-paper-no { font-family: var(--mono); font-size: 11px; color: #7fd8ff; letter-spacing: .08em; }
+.phys-paper-tag { font-size: 10px; letter-spacing: .1em; color: #7f8dad; padding: 2px 7px; border-radius: 999px; border: 1px solid rgba(124, 168, 255, .18); }
+.phys-paper h3 { margin: 2px 0 0; font-size: 14.5px; font-weight: 650; color: #eef5ff; letter-spacing: -.01em; }
+.phys-paper-venue { margin: 0; font-size: 11px; color: #6f7c9b; font-family: var(--mono); }
+.phys-paper-core { margin: 2px 0 0; font-size: 12.6px; line-height: 1.8; color: #97a4c2; }
+.phys-paper-formula {
+  margin-top: auto; padding: 8px 10px; border-radius: 8px;
+  font-family: var(--mono); font-size: 11.5px; color: #b9e9ff;
+  background: rgba(8, 16, 30, .8); border: 1px solid rgba(92, 225, 255, .16);
+  overflow-x: auto;
+}
+.phys-paper-result { margin: 0; font-size: 11.5px; line-height: 1.7; color: #7dffd4; }
+
+/* 边界与参考 */
+.phys-limits { margin: 6px 0 14px; padding-left: 20px; }
+.phys-limits li { font-size: 12.8px; line-height: 1.9; color: #8f9cbb; margin-bottom: 7px; }
+.phys-ref { font-size: 11.5px !important; color: #6f7c9b !important; font-family: var(--mono); line-height: 1.8 !important; }
+
+@media (max-width: 860px) {
+  .phys-stokes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .phys-timeline { grid-template-columns: 1fr; }
+  .phys-duo { grid-template-columns: 1fr; }
+  .phys-bar { grid-template-columns: 1fr; gap: 5px; }
+}
+@media (max-width: 560px) {
+  .phys-chain { gap: 6px; }
+  .phys-chain-arrow { display: none; }
+  .phys-demo-canvas canvas { width: 620px; }
+  .phys-flow-step { flex: 1 1 96px; }
+}
+
+/* 首页：物理原理入口 */
+.phys-entry {
+  display: flex; align-items: center; justify-content: space-between; gap: 18px;
+  margin-top: 16px; padding: 20px 22px;
+  border-radius: 14px; text-decoration: none;
+  border: 1px solid rgba(177, 140, 255, .24);
+  background:
+    radial-gradient(70% 130% at 6% 0%, rgba(177, 140, 255, .16), transparent 62%),
+    linear-gradient(160deg, rgba(24, 21, 48, .88), rgba(9, 12, 22, .94));
+  transition: border-color .18s, transform .18s, box-shadow .18s;
+}
+.phys-entry:hover {
+  border-color: rgba(177, 140, 255, .5);
+  transform: translateY(-1px);
+  box-shadow: 0 26px 60px -46px rgba(177, 140, 255, .9);
+}
+.phys-entry-copy { min-width: 0; }
+.phys-entry-tag {
+  font-size: 10px; letter-spacing: .2em; text-transform: uppercase;
+  color: #c3a6ff; text-shadow: 0 0 14px rgba(177, 140, 255, .55);
+}
+.phys-entry-copy h3 { margin: 7px 0 6px; font-size: 15px; font-weight: 650; color: #f1efff; letter-spacing: -.01em; }
+.phys-entry-copy p { margin: 0; font-size: 12.6px; line-height: 1.75; color: #9a95bd; max-width: 66ch; }
+.phys-entry-go {
+  flex: 0 0 auto; font-size: 12.5px; font-weight: 600; color: #cbb4ff;
+  padding: 8px 14px; border-radius: 999px;
+  border: 1px solid rgba(177, 140, 255, .3); background: rgba(177, 140, 255, .08);
+}
+@media (max-width: 560px) {
+  .phys-entry { flex-direction: column; align-items: flex-start; gap: 12px; }
 }

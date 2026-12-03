@@ -208,5 +208,14 @@ export async function renderHome(root) {
         反光按 cos²(Δθ) 衰减，画面上是真的在消失。
       </p>
     </div>
+
+    <a class="phys-entry" href="#physics">
+      <div class="phys-entry-copy">
+        <span class="phys-entry-tag">Physics Notes</span>
+        <h3>这些公式背后的物理，来自三篇论文</h3>
+        <p>圆偏振为什么测不出左右手性、陷阱怎么变成记忆、电导阵列怎么做乘法——把游戏里的每条公式接回复现过的器件与论文。</p>
+      </div>
+      <span class="phys-entry-go">读一读 →</span>
+    </a>
   `;
 }

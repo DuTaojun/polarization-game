@@ -7,6 +7,7 @@ import { mountMaze } from './maze.js';
 import { mountExam } from './exam.js';
 import { mountRogue } from './rogue.js';
 import { mountCamera } from './camera.js';
+import { mountPhysicsNotes } from './physics-page.js';
 import { installFx } from './fx.js';
 import { installAudio } from './audio.js';
 
@@ -19,6 +20,7 @@ const ROUTES = {
   exam: mountExam,
   rogue: mountRogue,
   camera: mountCamera,
+  physics: mountPhysicsNotes,
 };
 
 const view = document.querySelector('#view');
@@ -36,6 +38,12 @@ async function route() {
   document.querySelectorAll('.nav a').forEach((a) => {
     a.classList.toggle('active', a.dataset.route === key);
   });
+  // 窄屏导航是横向滑动的，直接深链到靠后的版块时把当前项滚进视野
+  const nav = document.querySelector('.nav');
+  const activeNav = nav?.querySelector('a.active');
+  if (nav && activeNav && nav.scrollWidth > nav.clientWidth) {
+    nav.scrollLeft = activeNav.offsetLeft - (nav.clientWidth - activeNav.offsetWidth) / 2;
+  }
   // 让个别模式（比如取景器）可以有自己的版心宽度
   document.body.dataset.route = key;
 
