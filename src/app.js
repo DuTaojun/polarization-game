@@ -3,6 +3,8 @@ import { renderHome } from './home.js';
 import { renderLab } from './lab.js';
 import { mountOrbit } from './orbit.js';
 import { mountEcho } from './echo.js';
+import { mountStack } from './stack.js';
+import { mountRain } from './rain.js';
 import { mountTraining } from './training.js';
 import { mountParadox } from './paradox.js';
 import { mountDetective } from './detective.js';
@@ -20,6 +22,8 @@ const ROUTES = {
   lab: renderLab,
   orbit: mountOrbit,
   echo: mountEcho,
+  stack: mountStack,
+  rain: mountRain,
   training: mountTraining,
   paradox: mountParadox,
   detective: mountDetective,

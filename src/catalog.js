@@ -74,12 +74,14 @@ export const ROGUE_MODE = {
   desc: '八道读数题，一条命。每过一题从三张「续命卡」里挑一张：冰美式加时间、降噪耳机压漂移、缓考申请换一次免死。构筑不同，同一套题会变成完全不同的难度。',
 };
 
-// 三个房间：大厅只展示这三个入口，具体玩法在房间内部再分
+// 三张实验卡 + 两张游乐卡。分区只为让大厅有个"口味"上的分界：
+// 上面是算出来的，下面是玩出来的。
 export const ZONES = [
   {
     id: 'lab',
     index: '01',
     accent: 'cyan',
+    group: 'lab',
     name: '偏振实验室',
     en: 'POLARIZATION LAB',
     line: '七种玩法，一套 Jones 向量内核',
@@ -91,6 +93,7 @@ export const ZONES = [
     id: 'orbit',
     index: '02',
     accent: 'amber',
+    group: 'lab',
     name: '引力场',
     en: 'GRAVITY WELL',
     line: '三个关卡，一颗恒星，一根随时会弯的线',
@@ -102,12 +105,37 @@ export const ZONES = [
     id: 'echo',
     index: '03',
     accent: 'teal',
+    group: 'lab',
     name: '回声',
     en: 'ECHO CHAMBER',
     line: '看不见的房间，只能用声音摸出来',
     desc: '全黑的房间，你什么都看不见。按下发声，一圈波扫过去，墙才会亮一下——然后你又忘了。靠记忆和听觉找钥匙、找门。',
     tags: ['3 关', '声呐机制', '越安静越好'],
     href: '#echo',
+  },
+  {
+    id: 'stack',
+    index: '04',
+    accent: 'violet',
+    group: 'arcade',
+    name: '叠塔',
+    en: 'STACK',
+    line: '一根手指，一座越叠越细的塔',
+    desc: '方块在顶上左右滑，点一下就落。对齐得越准，塔就越细；前面每一次偷懒，都会在后面变成一截更窄的塔。没有终点，只有你叠到第几层。',
+    tags: ['一局一分钟', '单键操作', '能一直刷分'],
+    href: '#stack',
+  },
+  {
+    id: 'rain',
+    index: '05',
+    accent: 'red',
+    group: 'arcade',
+    name: '骤雨',
+    en: 'DOWNPOUR',
+    line: '天上下刀，贴着刀锋擦过去才加分',
+    desc: '三条命，越躲越快。离刀锋越近分越多，所以真正的玩法不是躲得远，是敢贴着走。一局通常不到两分钟。',
+    tags: ['街机', '3 条命', '擦身加分'],
+    href: '#rain',
   },
 ];
 

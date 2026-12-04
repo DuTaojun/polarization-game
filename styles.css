@@ -2103,3 +2103,78 @@ kbd {
   .play-actions button kbd { display: none; }
   .play-stage canvas { min-height: 200px; }
 }
+
+/* ============================================================
+   大厅分区：实验区 / 游乐区
+   ============================================================ */
+.zone-sec { margin-bottom: 24px; }
+.zone-sec-head { margin: 0 2px 14px; }
+.zone-sec-tag {
+  display: inline-block; font-family: var(--mono);
+  font-size: 10.5px; letter-spacing: .2em; text-transform: uppercase;
+  color: var(--cyan); opacity: .82;
+  padding: 3px 0; border-bottom: 1px solid rgba(92, 225, 255, .28);
+}
+.zone-sec-tag.arcade {
+  color: var(--violet); border-bottom-color: rgba(177, 140, 255, .32);
+}
+.zone-sec-head h2 {
+  margin: 10px 0 5px; font-size: 17px; font-weight: 660;
+  color: #eaf3ff; letter-spacing: -.01em;
+}
+.zone-sec-head p { margin: 0; font-size: 12.6px; color: var(--muted); line-height: 1.72; max-width: 74ch; }
+
+.zone-card.violet { --accent: var(--violet); --accent-dim: rgba(177, 140, 255, .16); }
+.zone-card.red { --accent: var(--red); --accent-dim: rgba(255, 92, 122, .15); }
+
+/* 游乐区只有两张卡：宽屏上排两列，图挪到右侧填满那块宽度，
+   不然文字只占左半，右边一整片空 */
+.zone-sec.arcade .zone-art { height: 104px; }
+.zone-sec.arcade .zone-desc { max-width: 46ch; }
+.zone-sec.arcade .zone-card h2 { font-size: 22px; }
+@media (min-width: 780px) {
+  .zone-sec.arcade .zone-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .zone-sec.arcade .zone-card { padding-right: 186px; min-height: 200px; }
+  .zone-sec.arcade .zone-art {
+    position: absolute; right: 16px; top: 50%;
+    width: 168px; height: 132px; margin: 0;
+    transform: translateY(-50%);
+  }
+  .zone-sec.arcade .zone-card:hover .zone-art {
+    transform: translateY(-50%) scale(1.03);
+  }
+  .zone-sec.arcade .zone-desc { max-width: none; }
+}
+
+/* ---------- 两款娱乐游戏的图例与画布比例 ---------- */
+.stack-legend, .rain-legend {
+  display: flex; flex-wrap: wrap; gap: 14px;
+  font-size: 11.8px; color: #8e9cba;
+}
+.stack-legend span, .rain-legend span { display: inline-flex; align-items: center; }
+.stack-legend .dot, .rain-legend .dot {
+  width: 7px; height: 7px; border-radius: 50%; margin-right: 6px; display: inline-block;
+}
+.dot.perfect { background: var(--violet); box-shadow: 0 0 9px rgba(177, 140, 255, .9); }
+.dot.narrow { background: rgba(177, 140, 255, .34); }
+.dot.graze { background: var(--teal); box-shadow: 0 0 9px rgba(46, 230, 168, .85); }
+.dot.orb { background: var(--amber); box-shadow: 0 0 9px rgba(255, 179, 64, .85); }
+.dot.blade { background: var(--red); box-shadow: 0 0 9px rgba(255, 92, 122, .85); }
+
+.stack-stage {
+  max-width: 620px; margin: 0 auto;
+}
+.stack-stage canvas {
+  aspect-ratio: 560 / 500;
+  max-width: 100%;
+}
+.rain-stage { max-width: 900px; margin: 0 auto; }
+.rain-stage canvas { aspect-ratio: 1000 / 620; }
+
+@media (max-width: 720px) {
+  .stack-stage canvas { max-width: none; }
+  .zone-sec { margin-bottom: 20px; }
+  .zone-sec-head h2 { font-size: 15.5px; }
+  .zone-sec.arcade .zone-card h2 { font-size: 20px; }
+  .zone-sec.arcade .zone-art { height: 88px; }
+}

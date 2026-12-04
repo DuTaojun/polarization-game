@@ -1,4 +1,5 @@
-// 大厅：三个房间的入口。偏振实验室只是其中一个，另外两个是独立的物理玩具。
+// 大厅：五个房间的入口，分成「实验区」和「游乐区」两排。
+// 上面三张是算出来的，下面两张是玩出来的——分区只是为了让口味有个分界。
 import { readState } from './progress.js';
 import { ZONES } from './catalog.js';
 
@@ -28,27 +29,50 @@ const ZONE_ART = {
       <rect x="112" y="24" width="9" height="52" fill="rgba(46,230,168,.22)" stroke="rgba(46,230,168,.6)" stroke-width="1"/>
       <rect x="126" y="38" width="9" height="38" fill="rgba(46,230,168,.12)" stroke="rgba(46,230,168,.3)" stroke-width="1"/>
     </svg>`,
+  stack: `
+    <svg viewBox="0 0 160 100" aria-hidden="true">
+      <g stroke-linejoin="round">
+        <path d="M46 82L80 65L114 82L80 99Z" fill="rgba(177,140,255,.30)"/>
+        <path d="M46 82L80 99V85L46 68Z" fill="rgba(177,140,255,.12)"/>
+        <path d="M49 70L80 54L111 70L80 86Z" fill="rgba(150,120,255,.44)"/>
+        <path d="M49 70L80 86V73L49 57Z" fill="rgba(150,120,255,.17)"/>
+        <path d="M55 58L82 43L109 58L82 73Z" fill="rgba(122,100,255,.56)"/>
+        <path d="M55 58L82 73V61L55 46Z" fill="rgba(122,100,255,.22)"/>
+      </g>
+      <path d="M74 29L96 18L118 29L96 40Z" fill="rgba(196,168,255,.62)"/>
+      <path d="M74 29L96 40V52L74 41Z" fill="rgba(140,112,255,.26)"/>
+      <path d="M118 29L96 40V52L118 41Z" fill="rgba(140,112,255,.16)"/>
+      <path d="M96 40V50" stroke="rgba(200,180,255,.5)" stroke-width="1" stroke-dasharray="2 4"/>
+    </svg>`,
+  rain: `
+    <svg viewBox="0 0 160 100" aria-hidden="true">
+      <g stroke-linecap="round">
+        <path d="M38 8V34" stroke="rgba(92,225,255,.55)" stroke-width="5"/>
+        <path d="M72 2V22" stroke="rgba(92,225,255,.32)" stroke-width="4"/>
+        <path d="M104 14V44" stroke="rgba(255,107,138,.6)" stroke-width="6"/>
+        <path d="M132 4V26" stroke="rgba(92,225,255,.4)" stroke-width="4"/>
+        <path d="M56 44V62" stroke="rgba(255,107,138,.4)" stroke-width="4"/>
+      </g>
+      <path d="M0 82H160" stroke="rgba(92,225,255,.22)" stroke-width="1"/>
+      <path d="M80 66L91 86H69Z" fill="#dff6ff"/>
+      <circle cx="80" cy="82" r="17" fill="rgba(92,225,255,.16)"/>
+      <circle cx="112" cy="60" r="3" fill="#ffd98a"/>
+      <circle cx="112" cy="60" r="7" fill="rgba(255,179,64,.16)"/>
+    </svg>`,
 };
 
 function readMini(key) {
   try {
     const raw = JSON.parse(localStorage.getItem(key) || 'null');
+    if (Number.isFinite(raw?.best)) return Math.max(0, Math.floor(raw.best));
     return Array.isArray(raw?.cleared) ? raw.cleared.length : 0;
   } catch {
     return 0;
   }
 }
 
-export function renderHome(root) {
-  const state = readState();
-  const labCleared = ['training', 'paradox', 'detective', 'maze']
-    .reduce((sum, id) => sum + (state.cleared[id]?.length ?? 0), 0);
-  const orbitCleared = readMini('playlab.orbit.v1');
-  const echoCleared = readMini('playlab.echo.v1');
-  const total = labCleared + orbitCleared + echoCleared;
-  const pad = (n) => String(n).padStart(2, '0');
-
-  const cards = ZONES.map((z) => `
+function cardOf(z) {
+  return `
       <a class="zone-card ${z.accent}" href="${z.href}">
         <div class="zone-top">
           <span class="zone-index">${z.index}</span>
@@ -60,23 +84,38 @@ export function renderHome(root) {
         <p class="zone-desc">${z.desc}</p>
         <div class="zone-tags">${z.tags.map((tag) => `<span>${tag}</span>`).join('')}</div>
         <div class="zone-go">进去 <b>→</b></div>
-      </a>`).join('');
+      </a>`;
+}
+
+export function renderHome(root) {
+  const state = readState();
+  const labCleared = ['training', 'paradox', 'detective', 'maze']
+    .reduce((sum, id) => sum + (state.cleared[id]?.length ?? 0), 0);
+  const orbitCleared = readMini('playlab.orbit.v1');
+  const echoCleared = readMini('playlab.echo.v1');
+  const stackBest = readMini('playlab.stack.v1');
+  const rainBest = readMini('playlab.rain.v1');
+  const total = labCleared + orbitCleared + echoCleared + stackBest;
+
+  const labRooms = ZONES.filter((z) => z.group === 'lab');
+  const arcadeRooms = ZONES.filter((z) => z.group === 'arcade');
+  const pad = (n) => String(n).padStart(2, '0');
 
   root.innerHTML = `
     <div class="hero lab-hero">
-      <div class="eyebrow">Field Lab · 三个房间，九种玩法</div>
-      <h1>三个房间，<br>一个晚上。</h1>
+      <div class="eyebrow">Field Lab · 五个房间，两种口味</div>
+      <h1>算出来的三个，<br>玩出来的两个。</h1>
       <p>
-        一个用真实物理计算撑起来的小游戏集。没有教程、没有体力、没有登录——
-        点进去就能动手，输了只重来这一小步。
-        偏振实验室、引力场、回声，三套完全不同的机制，同一个标准：<b>第一分钟就得让人想再来一次</b>。
+        上半层是实验区：偏振、引力、声呐，每个数字都真的算过。
+        下半层是游乐区：叠塔、躲刀，没有公式，只有手感和再来一次。
+        共同点只有一个——<b>第一分钟就得让人想再来一次</b>。
       </p>
 
       <div class="hero-stats">
-        <div><b>03</b><span>房间</span></div>
-        <div><b>09</b><span>玩法</span></div>
-        <div><b>${pad(total)}</b><span>已通关卡</span></div>
-        <div><b>0</b><span>运行依赖</span></div>
+        <div><b>05</b><span>房间</span></div>
+        <div><b>11</b><span>玩法</span></div>
+        <div><b>${stackBest ? pad(stackBest) : '—'}</b><span>最高叠塔</span></div>
+        <div><b>${rainBest || '—'}</b><span>骤雨最高分</span></div>
       </div>
 
       <div class="hero-visual zones" aria-hidden="true">
@@ -85,21 +124,37 @@ export function renderHome(root) {
         <span class="hv-ring r3"></span>
         <span class="hv-axis"></span>
         <span class="hv-beam"></span>
-        <span class="hv-chip c1">01 偏振</span>
-        <span class="hv-chip c2">02 引力</span>
-        <span class="hv-chip c3">03 回声</span>
-        <span class="hv-label">THREE ROOMS</span>
+        <span class="hv-chip c1">实验 ×3</span>
+        <span class="hv-chip c2">游乐 ×2</span>
+        <span class="hv-chip c3">共 11 种</span>
+        <span class="hv-label">FIVE ROOMS</span>
       </div>
     </div>
 
-    <div class="zone-grid">${cards}</div>
+    <section class="zone-sec">
+      <div class="zone-sec-head">
+        <span class="zone-sec-tag">实验区 · 算出来的</span>
+        <h2>每个读数背后都有一次真的计算</h2>
+        <p>你不必懂公式，但如果你想懂，这里的每一条都能一路推回论文。</p>
+      </div>
+      <div class="zone-grid">${labRooms.map(cardOf).join('')}</div>
+    </section>
+
+    <section class="zone-sec">
+      <div class="zone-sec-head">
+        <span class="zone-sec-tag arcade">游乐区 · 玩出来的</span>
+        <h2>没有公式，只有手感和再来一次</h2>
+        <p>两分钟一局，输了立刻重开。这两间屋子不教你任何东西，只负责让你停不下来。</p>
+      </div>
+      <div class="zone-grid">${arcadeRooms.map(cardOf).join('')}</div>
+    </section>
 
     <div class="card manifesto">
-      <h3>三个房间的共同规矩</h3>
+      <h3>五个房间的共同规矩</h3>
       <div class="manifesto-rows">
         <div><b>不写教程</b><p>第一屏就能动手。规则写在操作里，不写在弹窗里。</p></div>
         <div><b>失败不贵</b><p>撞了、飞了、走错了，只重来当前这一小步，进度永远不清空。</p></div>
-        <div><b>数值是真的</b><p>偏振是 Jones 向量算的，轨道是引力积分出来的。没有一段是写死的动画。</p></div>
+        <div><b>手感优先</b><p>物理是真的，娱乐也是真的。不好玩的部分，再正确也砍掉。</p></div>
       </div>
     </div>
 
