@@ -1,0 +1,17 @@
+<svg viewBox="0 0 800 800" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="exp-g" gradientUnits="userSpaceOnUse" x1="250" y1="602" x2="548" y2="266">
+      <stop offset="0" stop-color="#0fa8dc"/><stop offset=".38" stop-color="#25e8b4"/>
+      <stop offset=".78" stop-color="#7bf3cb"/><stop offset="1" stop-color="#d9fff3"/>
+    </linearGradient>
+    <filter id="exp-b" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="14"/>
+    </filter>
+  </defs>
+  <rect width="800" height="800" rx="150" fill="#03080a"/>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="#2ff0bd" stroke-width="36" stroke-opacity=".26" filter="url(#exp-b)"><path d="M318 260q-25 0-10-17l14-10"/><path d="M308 260h115q70 0 102 30 32 29 8 67-18 28-51 54L250 528"/><path d="M365 321v73m0 55v73"/><path d="M470 427q25 17 25 46v112q0 27-28 27h-91q-42 0-62-22"/></g>
+  <rect x="132" y="167" width="536" height="466" fill="none" stroke="#2ee6b5"
+    stroke-opacity=".24" stroke-width="8"/>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="url(#exp-g)" stroke-width="34"><path d="M318 260q-25 0-10-17l14-10"/><path d="M308 260h115q70 0 102 30 32 29 8 67-18 28-51 54L250 528"/><path d="M365 321v73m0 55v73"/><path d="M470 427q25 17 25 46v112q0 27-28 27h-91q-42 0-62-22"/></g>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="#ffffff" stroke-width="4" stroke-opacity=".10"><path d="M318 260q-25 0-10-17l14-10"/><path d="M308 260h115q70 0 102 30 32 29 8 67-18 28-51 54L250 528"/><path d="M365 321v73m0 55v73"/><path d="M470 427q25 17 25 46v112q0 27-28 27h-91q-42 0-62-22"/></g>
+</svg>

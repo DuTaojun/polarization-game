@@ -9,14 +9,14 @@ const SHOTS = path.join(ROOT, 'screenshots');
 const URL = process.env.GAME_URL || 'http://127.0.0.1:8000/index.html';
 const CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 
-// Canvas 内部坐标，和 src/ui.js 保持一致
-const W = 720, H = 300;
-const FIRST_X = 250, SECOND_X = 460, BEAM_Y = 150, HANDLE_R = 60;
+// Canvas 内部坐标，和 src/training.js / render.js 保持一致
+const W = 900, H = 340;
+const FIRST_X = 260, SECOND_X = 560, BEAM_Y = 170, HANDLE_R = 66;
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function dragToAngle(page, cx, targetDeg) {
-  const box = await page.locator('#stage').boundingBox();
+  const box = await page.locator('#t-canvas').boundingBox();
   const toPage = (ix, iy) => ({
     x: box.x + (ix / W) * box.width,
     y: box.y + (iy / H) * box.height,
@@ -33,20 +33,22 @@ async function dragToAngle(page, cx, targetDeg) {
 
 async function readout(page) {
   return page.evaluate(() => ({
-    intensity: document.querySelector('#intensity').textContent,
-    target: document.querySelector('#target-label').textContent,
-    status: document.querySelector('#status').textContent,
-    progress: document.querySelector('#progress').textContent,
+    intensity: document.querySelector('#t-value').textContent,
+    target: document.querySelector('#t-target').textContent,
+    status: document.querySelector('#t-status').textContent,
+    progress: document.querySelector('#t-progress').textContent,
   }));
 }
 
 const browser = await chromium.launch({ executablePath: CHROME, headless: true });
 const page = await browser.newPage({ viewport: { width: 900, height: 950 }, deviceScaleFactor: 2 });
+await page.addInitScript(() => sessionStorage.setItem('pl.boot.played.v1', '1'));
 
 let failed = 0;
 try {
-  await page.goto(URL, { waitUntil: 'networkidle' });
-  await page.waitForSelector('#intensity');
+  // 站点现在默认落在大厅，这个脚本测的是基础训练三关
+  await page.goto(`${URL}#training`, { waitUntil: 'networkidle' });
+  await page.waitForSelector('#t-value');
   await sleep(300);
 
   const initial = await readout(page);
@@ -90,7 +92,7 @@ try {
     }
   }
 
-  await sleep(1600); // 第三关过关后进入全部完成
+  await sleep(2800); // 第三关过关后还有 1.3 秒的切换时间，留够再接结算
   const final = await readout(page);
   console.log('最终：', JSON.stringify(final));
   await page.screenshot({ path: path.join(SHOTS, 'game-all-done.png') });

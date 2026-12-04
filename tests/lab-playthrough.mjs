@@ -12,6 +12,8 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const browser = await chromium.launch({ executablePath: CHROME, headless: true });
 const page = await browser.newPage({ viewport: { width: 1080, height: 1000 }, deviceScaleFactor: 2 });
+// 跳过整站开机动画：这一轮测的是关卡判定，不是开场
+await page.addInitScript(() => sessionStorage.setItem('pl.boot.played.v1', '1'));
 const errors = [];
 page.on('pageerror', (e) => errors.push(e.message));
 

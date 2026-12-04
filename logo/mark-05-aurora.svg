@@ -1,0 +1,216 @@
+<svg viewBox="0 0 800 800" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="DTJ mark 05">
+  <style>
+  @keyframes exp-spin{to{transform:rotate(360deg)}}
+  @keyframes exp-swp{to{transform:rotate(360deg)}}
+  @keyframes exp-br{0%,100%{opacity:.55}50%{opacity:1}}
+  @keyframes exp-scan{0%{transform:translateY(-70px)}100%{transform:translateY(470px)}}
+  @keyframes exp-flow{to{stroke-dashoffset:-184}}
+  @keyframes exp-fl{to{stroke-dashoffset:-1860}}
+  .exp-spin{transform-origin:400px 400px;animation:exp-spin 34s linear infinite}
+  .exp-swp{transform-origin:400px 400px;animation:exp-swp 18s linear infinite}
+  .exp-br{animation:exp-br 5.6s ease-in-out infinite}
+  .exp-scan{animation:exp-scan 4.4s ease-in-out infinite}
+  .exp-flow{animation:exp-flow 3.2s linear infinite}
+  .exp-flowline{animation:exp-fl 7s linear infinite}
+  @media (prefers-reduced-motion: reduce){
+    .exp-spin,.exp-swp,.exp-br,.exp-scan,.exp-flow,.exp-flowline{animation:none}
+  }</style>
+  <defs>
+    <linearGradient id="exp-g" gradientUnits="userSpaceOnUse" x1="250" y1="602" x2="548" y2="266">
+      <stop offset="0" stop-color="#0b46c8"/>
+      <stop offset=".22" stop-color="#0fa8dc"/>
+      <stop offset=".52" stop-color="#25e8b4"/>
+      <stop offset=".80" stop-color="#7bf3cb"/>
+      <stop offset="1" stop-color="#d9fff3"/>
+    </linearGradient>
+
+    <radialGradient id="exp-bg" cx="50%" cy="34%" r="78%">
+      <stop offset="0" stop-color="#0b211b"/>
+      <stop offset="1" stop-color="#03080a"/>
+    </radialGradient>
+    <radialGradient id="exp-vig" cx="50%" cy="48%" r="74%">
+      <stop offset=".44" stop-color="#000" stop-opacity="0"/>
+      <stop offset="1" stop-color="#000" stop-opacity=".38"/>
+    </radialGradient>
+    <radialGradient id="exp-core" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#eafff8" stop-opacity=".95"/>
+      <stop offset=".45" stop-color="#7bf3cb" stop-opacity=".45"/>
+      <stop offset="1" stop-color="#25e8b4" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="exp-rim" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="800" y2="800">
+      <stop offset="0" stop-color="#7dffe0" stop-opacity=".45"/>
+      <stop offset=".42" stop-color="#7dffe0" stop-opacity=".04"/>
+      <stop offset=".72" stop-color="#0fa8dc" stop-opacity=".18"/>
+      <stop offset="1" stop-color="#25e8b4" stop-opacity=".30"/>
+    </linearGradient>
+    <linearGradient id="exp-scan" gradientUnits="userSpaceOnUse" x1="0" y1="176" x2="0" y2="250">
+      <stop offset="0" stop-color="#eafff8" stop-opacity="0"/>
+      <stop offset=".5" stop-color="#eafff8" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#eafff8" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="exp-key" cx="16%" cy="10%" r="62%">
+      <stop offset="0" stop-color="#7bf3cb" stop-opacity=".12"/>
+      <stop offset="1" stop-color="#7bf3cb" stop-opacity="0"/>
+    </radialGradient>
+
+    <filter id="exp-b46" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="26"/>
+    </filter>
+    <filter id="exp-b14" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="9"/>
+    </filter>
+    <filter id="exp-b3" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="2.4"/>
+    </filter>
+
+    <pattern id="exp-dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="1.4" cy="1.4" r="1.2" fill="#2ee6b5"/></pattern>
+    <pattern id="exp-stripe" width="11" height="11" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="11" height="11" fill="none"/>
+      <rect width="4.4" height="11" fill="#eafff8" fill-opacity=".85"/>
+    </pattern>
+
+    <clipPath id="exp-clip"><rect width="800" height="800" rx="150"/></clipPath>
+
+    <mask id="exp-fade" maskUnits="userSpaceOnUse" x="0" y="0" width="800" height="800">
+      <radialGradient id="exp-fadeg" cx="400" cy="400" r="300" gradientUnits="userSpaceOnUse">
+        <stop offset=".44" stop-color="#000"/>
+        <stop offset=".62" stop-color="#fff"/>
+        <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+      </radialGradient>
+      <rect width="800" height="800" fill="url(#exp-fadeg)"/>
+    </mask>
+
+    <mask id="exp-sm" maskUnits="userSpaceOnUse" x="0" y="0" width="800" height="800">
+      <g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="#fff" stroke-width="25"><path d="M318 260q-25 0-10-17l14-10"/><path d="M308 260h115q70 0 102 30 32 29 8 67-18 28-51 54L250 528"/><path d="M365 321v73m0 55v73"/><path d="M470 427q25 17 25 46v112q0 27-28 27h-91q-42 0-62-22"/></g>
+    </mask>
+  </defs>
+
+  <g clip-path="url(#exp-clip)">
+    <rect width="800" height="800" fill="url(#exp-bg)"/>
+    <rect width="800" height="800" fill="url(#exp-dots)" opacity=".055"/>
+    <rect width="800" height="800" fill="url(#exp-key)"/>
+    <g fill="#7dffe0">
+      <circle cx="196" cy="238" r="2.4" opacity=".5"/>
+      <circle cx="626" cy="512" r="2.8" opacity=".45"/>
+      <circle cx="252" cy="618" r="2" opacity=".4"/>
+      <circle cx="606" cy="206" r="1.8" opacity=".45"/>
+      <circle cx="704" cy="332" r="1.6" opacity=".35"/>
+      <circle cx="150" cy="470" r="1.7" opacity=".3"/>
+      <circle cx="470" cy="152" r="1.6" opacity=".3"/>
+      <circle cx="330" cy="672" r="1.8" opacity=".3"/>
+    </g>
+    <g fill="none" stroke="#2ee6b5" stroke-width="1" stroke-opacity=".07">
+    <circle cx="400" cy="400" r="120"/><circle cx="400" cy="400" r="160"/><circle cx="400" cy="400" r="200"/><circle cx="400" cy="400" r="240"/><circle cx="400" cy="400" r="280"/><circle cx="400" cy="400" r="320"/><path d="M400 290L400 70M428.5 293.7L485.4 81.2M455 304.7L565 114.2M477.8 322.2L633.3 166.7M495.3 345L685.8 235M506.3 371.5L718.8 314.6M510 400L730 400M506.3 428.5L718.8 485.4M495.3 455L685.8 565M477.8 477.8L633.3 633.3M455 495.3L565 685.8M428.5 506.3L485.4 718.8M400 510L400 730M371.5 506.3L314.6 718.8M345 495.3L235 685.8M322.2 477.8L166.7 633.3M304.7 455L114.2 565M293.7 428.5L81.2 485.4M290 400L70 400M293.7 371.5L81.2 314.6M304.7 345L114.2 235M322.2 322.2L166.7 166.7M345 304.7L235 114.2M371.5 293.7L314.6 81.2"/>
+  </g>
+    <g fill="none" stroke="#2ee6b5">
+    <circle cx="400" cy="400" r="150" stroke-width="1" stroke-opacity=".13"/>
+    <circle cx="400" cy="400" r="196" stroke-width="1" stroke-opacity=".09"/>
+    <circle cx="400" cy="400" r="240" stroke-width="1" stroke-opacity=".06"/>
+  </g>
+
+    <g mask="url(#exp-fade)"><g fill="none">
+    <path d="M432.2 196.5L436.9 166.9M463.7 204.1L472.9 175.6M493.5 216.5L507.1 189.7M521.1 233.3L538.7 209.1M566.7 278.9L590.9 261.3M583.5 306.5L610.3 292.9M595.9 336.3L624.4 327.1M603.5 367.8L633.1 363.1M603.5 432.2L633.1 436.9M595.9 463.7L624.4 472.9M583.5 493.5L610.3 507.1M566.7 521.1L590.9 538.7M521.1 566.7L538.7 590.9M493.5 583.5L507.1 610.3M463.7 595.9L472.9 624.4M432.2 603.5L436.9 633.1M367.8 603.5L363.1 633.1M336.3 595.9L327.1 624.4M306.5 583.5L292.9 610.3M278.9 566.7L261.3 590.9M233.3 521.1L209.1 538.7M216.5 493.5L189.7 507.1M204.1 463.7L175.6 472.9M196.5 432.2L166.9 436.9M196.5 367.8L166.9 363.1M204.1 336.3L175.6 327.1M216.5 306.5L189.7 292.9M233.3 278.9L209.1 261.3M278.9 233.3L261.3 209.1M306.5 216.5L292.9 189.7M336.3 204.1L327.1 175.6M367.8 196.5L363.1 166.9" stroke="#2ee6b5" stroke-width="1" stroke-opacity=".14"/>
+    <path d="M400 194L400 132M545.7 254.3L589.5 210.5M606 400L668 400M545.7 545.7L589.5 589.5M400 606L400 668M254.3 545.7L210.5 589.5M194 400L132 400M254.3 254.3L210.5 210.5" stroke="#7dffe0" stroke-width="1.4" stroke-opacity=".24"/>
+  </g></g>
+    <g class="exp-spin" fill="none" stroke="#7dffe0">
+    <circle cx="400" cy="400" r="292" stroke-width="2" stroke-opacity=".32" stroke-dasharray="2 19"/>
+  </g>
+
+    <g fill="none">
+    <path d="M417.5 66.5L417.7 62M434.9 67.8L435.4 63.4M452.2 70.1L453 65.7M469.4 73.3L470.4 68.9M503.2 82.3L504.6 78.1M519.7 88.2L521.3 84M535.9 94.9L537.7 90.8M551.6 102.4L553.7 98.4M581.9 119.9L584.4 116.1M596.3 129.8L599 126.1M610.2 140.4L613 136.9M623.5 151.8L626.5 148.4M648.2 176.5L651.6 173.5M659.6 189.8L663.1 187M670.2 203.7L673.9 201M680.1 218.1L683.9 215.6M697.6 248.4L701.6 246.3M705.1 264.1L709.2 262.3M711.8 280.3L716 278.7M717.7 296.8L721.9 295.4M726.7 330.6L731.1 329.6M729.9 347.8L734.3 347M732.2 365.1L736.6 364.6M733.5 382.5L738 382.3M733.5 417.5L738 417.7M732.2 434.9L736.6 435.4M729.9 452.2L734.3 453M726.7 469.4L731.1 470.4M717.7 503.2L721.9 504.6M711.8 519.7L716 521.3M705.1 535.9L709.2 537.7M697.6 551.6L701.6 553.7M680.1 581.9L683.9 584.4M670.2 596.3L673.9 599M659.6 610.2L663.1 613M648.2 623.5L651.6 626.5M623.5 648.2L626.5 651.6M610.2 659.6L613 663.1M596.3 670.2L599 673.9M581.9 680.1L584.4 683.9M551.6 697.6L553.7 701.6M535.9 705.1L537.7 709.2M519.7 711.8L521.3 716M503.2 717.7L504.6 721.9M469.4 726.7L470.4 731.1M452.2 729.9L453 734.3M434.9 732.2L435.4 736.6M417.5 733.5L417.7 738M382.5 733.5L382.3 738M365.1 732.2L364.6 736.6M347.8 729.9L347 734.3M330.6 726.7L329.6 731.1M296.8 717.7L295.4 721.9M280.3 711.8L278.7 716M264.1 705.1L262.3 709.2M248.4 697.6L246.3 701.6M218.1 680.1L215.6 683.9M203.7 670.2L201 673.9M189.8 659.6L187 663.1M176.5 648.2L173.5 651.6M151.8 623.5L148.4 626.5M140.4 610.2L136.9 613M129.8 596.3L126.1 599M119.9 581.9L116.1 584.4M102.4 551.6L98.4 553.7M94.9 535.9L90.8 537.7M88.2 519.7L84 521.3M82.3 503.2L78.1 504.6M73.3 469.4L68.9 470.4M70.1 452.2L65.7 453M67.8 434.9L63.4 435.4M66.5 417.5L62 417.7M66.5 382.5L62 382.3M67.8 365.1L63.4 364.6M70.1 347.8L65.7 347M73.3 330.6L68.9 329.6M82.3 296.8L78.1 295.4M88.2 280.3L84 278.7M94.9 264.1L90.8 262.3M102.4 248.4L98.4 246.3M119.9 218.1L116.1 215.6M129.8 203.7L126.1 201M140.4 189.8L136.9 187M151.8 176.5L148.4 173.5M176.5 151.8L173.5 148.4M189.8 140.4L187 136.9M203.7 129.8L201 126.1M218.1 119.9L215.6 116.1M248.4 102.4L246.3 98.4M264.1 94.9L262.3 90.8M280.3 88.2L278.7 84M296.8 82.3L295.4 78.1M330.6 73.3L329.6 68.9M347.8 70.1L347 65.7M365.1 67.8L364.6 63.4M382.5 66.5L382.3 62" stroke="#2ee6b5" stroke-width=".9" stroke-opacity=".3"/>
+    <path d="M486.4 77.4L489 67.7M567 110.7L572 102.1M689.3 233L697.9 228M722.6 313.6L732.3 311M722.6 486.4L732.3 489M689.3 567L697.9 572M567 689.3L572 697.9M486.4 722.6L489 732.3M313.6 722.6L311 732.3M233 689.3L228 697.9M110.7 567L102.1 572M77.4 486.4L67.7 489M77.4 313.6L67.7 311M110.7 233L102.1 228M233 110.7L228 102.1M313.6 77.4L311 67.7" stroke="#2ee6b5" stroke-width="1.3" stroke-opacity=".5"/>
+    <path d="M400 66L400 48M636.2 163.8L648.9 151.1M734 400L752 400M636.2 636.2L648.9 648.9M400 734L400 752M163.8 636.2L151.1 648.9M66 400L48 400M163.8 163.8L151.1 151.1" stroke="#7dffe0" stroke-width="2.2" stroke-opacity=".82"/>
+  </g>
+
+    <g class="exp-spin"><g fill="none" stroke="#7dffe0" stroke-width="2" stroke-opacity=".7" clip-path="url(#exp-clip)">
+    <path d="M328.9 92.1A316 316 0 0 1 471.1 92.1"/><path d="M707.9 328.9A316 316 0 0 1 707.9 471.1"/>
+    <path d="M471.1 707.9A316 316 0 0 1 328.9 707.9"/><path d="M92.1 471.1A316 316 0 0 1 92.1 328.9"/>
+  </g></g>
+
+    
+  <rect x="150" y="185" width="500" height="430" fill="none" stroke="#2ee6b5" stroke-opacity=".4" stroke-width="1.4"/>
+  <rect x="166" y="201" width="468" height="398" fill="none" stroke="#2ee6b5" stroke-opacity=".10" stroke-width="1"/>
+  <path d="M150 196V150H196M604 150H650V196M650 604V650H604M196 650H150V604"
+    fill="none" stroke="#7dffe0" stroke-width="3" stroke-opacity=".8" stroke-linecap="square"/>
+  <path d="M166 208V166H208M592 166H634V208M634 592V634H592M208 634H166V592"
+    fill="none" stroke="#2ee6b5" stroke-width="1.6" stroke-opacity=".35"/>
+  <path d="M394 150L400 138L406 150M394 650L400 662L406 650M150 394L138 400L150 406M650 394L662 400L650 406"
+    fill="none" stroke="#7dffe0" stroke-width="1.6" stroke-opacity=".55"/>
+  <rect x="154" y="189" width="492" height="422" fill="none" stroke="#7dffe0"
+    stroke-width="2" stroke-opacity=".85" stroke-dasharray="92 1736"
+    class="exp-flowline" filter="url(#exp-b3)"/>
+    
+  <g font-family="ui-monospace,Consolas,monospace">
+    <text x="150" y="124" font-size="14" letter-spacing="3" fill="#5a9d8b">DTJ / CORE 05</text>
+    <text x="650" y="124" text-anchor="end" font-size="12" letter-spacing="3.2" fill="#5a9d8b">800 × 800</text>
+    <text x="166" y="228" font-size="11" letter-spacing="2" fill="#7dffe0" fill-opacity=".5">4 PATHS · 532nm</text>
+    <text x="634" y="228" text-anchor="end" font-size="11" letter-spacing="2" fill="#7dffe0" fill-opacity=".5">I/I₀ 0.500</text>
+  </g>
+
+
+    <!-- 光晕 -->
+    <g class="exp-br" opacity=".55">
+      <g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="#2ff0bd" stroke-width="46" stroke-opacity=".20" filter="url(#exp-b46)"><path d="M318 260q-25 0-10-17l14-10"/><path d="M308 260h115q70 0 102 30 32 29 8 67-18 28-51 54L250 528"/><path d="M365 321v73m0 55v73"/><path d="M470 427q25 17 25 46v112q0 27-28 27h-91q-42 0-62-22"/></g>
+    </g>
+    <g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="#2ff0bd" stroke-width="27" stroke-opacity=".30" filter="url(#exp-b14)"><path d="M318 260q-25 0-10-17l14-10"/><path d="M308 260h115q70 0 102 30 32 29 8 67-18 28-51 54L250 528"/><path d="M365 321v73m0 55v73"/><path d="M470 427q25 17 25 46v112q0 27-28 27h-91q-42 0-62-22"/></g>
+
+    <!-- 近距亮晕 -->
+    <g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="#7dffe0" stroke-width="30" stroke-opacity=".26" filter="url(#exp-b14)"><path d="M318 260q-25 0-10-17l14-10"/><path d="M308 260h115q70 0 102 30 32 29 8 67-18 28-51 54L250 528"/><path d="M365 321v73m0 55v73"/><path d="M470 427q25 17 25 46v112q0 27-28 27h-91q-42 0-62-22"/></g>
+
+    <!-- 锐边：笔画的霓虹外缘 -->
+    <g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="#7dffe0" stroke-width="20.6" stroke-opacity=".5" filter="url(#exp-b3)"><path d="M318 260q-25 0-10-17l14-10"/><path d="M308 260h115q70 0 102 30 32 29 8 67-18 28-51 54L250 528"/><path d="M365 321v73m0 55v73"/><path d="M470 427q25 17 25 46v112q0 27-28 27h-91q-42 0-62-22"/></g>
+
+    <!-- 暗边：把笔画从光里抠出来 -->
+    <g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="#04100d" stroke-width="21.6" stroke-opacity=".55"><path d="M318 260q-25 0-10-17l14-10"/><path d="M308 260h115q70 0 102 30 32 29 8 67-18 28-51 54L250 528"/><path d="M365 321v73m0 55v73"/><path d="M470 427q25 17 25 46v112q0 27-28 27h-91q-42 0-62-22"/></g>
+
+    <!-- 彩边错位 -->
+    <g opacity=".10" filter="url(#exp-b3)">
+      <g transform="translate(-2,-2)"><g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="#00d6ff" stroke-width="18.4"><path d="M318 260q-25 0-10-17l14-10"/><path d="M308 260h115q70 0 102 30 32 29 8 67-18 28-51 54L250 528"/><path d="M365 321v73m0 55v73"/><path d="M470 427q25 17 25 46v112q0 27-28 27h-91q-42 0-62-22"/></g></g>
+      <g transform="translate(2,2)"><g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="#ff2f9a" stroke-width="18.4"><path d="M318 260q-25 0-10-17l14-10"/><path d="M308 260h115q70 0 102 30 32 29 8 67-18 28-51 54L250 528"/><path d="M365 321v73m0 55v73"/><path d="M470 427q25 17 25 46v112q0 27-28 27h-91q-42 0-62-22"/></g></g>
+    </g>
+
+    <!-- 主体 -->
+    <g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="url(#exp-g)" stroke-width="18"><path d="M318 260q-25 0-10-17l14-10"/><path d="M308 260h115q70 0 102 30 32 29 8 67-18 28-51 54L250 528"/><path d="M365 321v73m0 55v73"/><path d="M470 427q25 17 25 46v112q0 27-28 27h-91q-42 0-62-22"/></g>
+
+    <!-- 45° 光栅 -->
+    <g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="url(#exp-stripe)" stroke-width="18" stroke-opacity=".14"><path d="M318 260q-25 0-10-17l14-10"/><path d="M308 260h115q70 0 102 30 32 29 8 67-18 28-51 54L250 528"/><path d="M365 321v73m0 55v73"/><path d="M470 427q25 17 25 46v112q0 27-28 27h-91q-42 0-62-22"/></g>
+
+    <!-- 内芯灯管 -->
+    <g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="#ffffff" stroke-width="8.5" stroke-opacity=".11" filter="url(#exp-b3)"><path d="M318 260q-25 0-10-17l14-10"/><path d="M308 260h115q70 0 102 30 32 29 8 67-18 28-51 54L250 528"/><path d="M365 321v73m0 55v73"/><path d="M470 427q25 17 25 46v112q0 27-28 27h-91q-42 0-62-22"/></g>
+
+    <!-- 镜面高光 -->
+    <g transform="translate(-1.9,-1.9)" filter="url(#exp-b3)">
+      <g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="#ffffff" stroke-width="4.4" stroke-opacity=".34"><path d="M318 260q-25 0-10-17l14-10"/><path d="M308 260h115q70 0 102 30 32 29 8 67-18 28-51 54L250 528"/><path d="M365 321v73m0 55v73"/><path d="M470 427q25 17 25 46v112q0 27-28 27h-91q-42 0-62-22"/></g>
+    </g>
+    <g transform="translate(2.4,2.4)">
+      <g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="#eafff8" stroke-width="1.7" stroke-opacity=".22"><path d="M318 260q-25 0-10-17l14-10"/><path d="M308 260h115q70 0 102 30 32 29 8 67-18 28-51 54L250 528"/><path d="M365 321v73m0 55v73"/><path d="M470 427q25 17 25 46v112q0 27-28 27h-91q-42 0-62-22"/></g>
+    </g>
+
+    <!-- 端点光斑 -->
+    <g opacity=".8">
+      <circle cx="318" cy="260" r="17" fill="url(#exp-core)"/>
+      <circle cx="314" cy="590" r="19" fill="url(#exp-core)"/>
+      <circle cx="365" cy="449" r="12" fill="url(#exp-core)" opacity=".7"/>
+    </g>
+
+    <!-- 笔画内扫描带 -->
+    <g mask="url(#exp-sm)">
+      <g class="exp-scan">
+        <rect x="180" y="176" width="460" height="250" fill="url(#exp-scan)" opacity=".9"/>
+      </g>
+    </g>
+
+    <!-- 流动粒子 -->
+    <g fill="none" stroke="#eafff8" stroke-width="2.4" stroke-linecap="round"
+       stroke-dasharray="0.01 68" opacity=".45">
+      <path class="exp-flow" d="M308 260h115q70 0 102 30 32 29 8 67-18 28-51 54L250 528"/>
+      <path class="exp-flow" d="M470 427q25 17 25 46v112q0 27-28 27h-91q-42 0-62-22" style="animation-delay:-1.1s"/>
+      <path class="exp-flow" d="M365 321v73m0 55v73" style="animation-delay:-2.2s"/>
+    </g>
+
+    <!-- 边缘内发光 + 暗角 -->
+    <rect x="1.4" y="1.4" width="797.2" height="797.2" rx="149" fill="none"
+      stroke="url(#exp-rim)" stroke-width="2.6"/>
+    <rect width="800" height="800" fill="url(#exp-vig)"/>
+  </g>
+</svg>

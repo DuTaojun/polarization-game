@@ -110,6 +110,26 @@ export const sfx = {
   click() {
     tone({ freq: 880, to: 660, dur: 0.045, type: 'sine', gain: 0.22 });
   },
+  // 节奏游戏的两件套：底鼓给拍点，擦片补八分音符
+  kick() {
+    tone({ freq: 148, to: 44, dur: 0.17, type: 'sine', gain: 0.42 });
+  },
+  hat() {
+    tone({ freq: 5400, to: 3600, dur: 0.028, type: 'square', gain: 0.05 });
+  },
+  // 童趣区：任意音高的单音，音阶琴和翻牌配对用
+  note(freq, { dur = 0.7, gain = 0.5, type = 'triangle', delay = 0 } = {}) {
+    tone({ freq, dur, type, gain, delay });
+  },
+  // 很轻的「啵」：打地鼠、接住水果
+  pop(pitch = 1) {
+    tone({ freq: 520 * pitch, to: 900 * pitch, dur: 0.09, type: 'triangle', gain: 0.5 });
+  },
+  // 配对成功：两音上行
+  pair() {
+    tone({ freq: 659.25, dur: 0.12, type: 'triangle', gain: 0.4 });
+    tone({ freq: 987.77, dur: 0.16, type: 'sine', gain: 0.3, delay: 0.085 });
+  },
   // 相机快门：反光板抬起 + 帘幕落下，两声很短，第二声更低
   shutter() {
     tone({ freq: 2100, to: 720, dur: 0.035, type: 'square', gain: 0.24 });

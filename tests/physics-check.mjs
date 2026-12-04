@@ -20,6 +20,7 @@ const check = (label, ok, detail = '') => {
 
 const browser = await chromium.launch({ executablePath: CHROME, headless: true });
 const page = await browser.newPage({ viewport: { width: 1180, height: 1100 }, deviceScaleFactor: 2 });
+await page.addInitScript(() => sessionStorage.setItem('pl.boot.played.v1', '1'));
 const errors = [];
 page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
 page.on('pageerror', (e) => errors.push(`PAGEERROR: ${e.message}`));
@@ -82,6 +83,7 @@ try {
 
   // 手机端
   const mobile = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
+  await mobile.addInitScript(() => sessionStorage.setItem('pl.boot.played.v1', '1'));
   mobile.on('pageerror', (e) => errors.push(`PAGEERROR(mobile): ${e.message}`));
   await mobile.goto(`${BASE}#physics`, { waitUntil: 'networkidle' });
   await mobile.waitForSelector('#ph-canvas');

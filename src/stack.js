@@ -1,6 +1,7 @@
 // 叠塔：一块一块往上叠。点一下就落，偏一点就少一块，全偏就没了。
 // 纯娱乐向：没有物理解算，也没有关卡，只有一条越收越窄的塔和一个"再来一次"。
 import { sfx } from './audio.js';
+import { openSplash } from './splash.js';
 
 const W = 560;
 const H = 500;
@@ -104,6 +105,7 @@ export function mountStack(root) {
   let shake = 0;
   let floats = [];        // 飘字
   let overT = 0;
+  let paused = true;      // 启动闪屏结束后才开始计时
 
   function levelHue(n) {
     return (168 + n * 4.4) % 360;
@@ -509,6 +511,7 @@ export function mountStack(root) {
   }
 
   function update(dt) {
+    if (paused) return;
     t += dt;
     if (flash > 0) flash = Math.max(0, flash - dt * 4.2);
     if (shake > 0) shake = Math.max(0, shake - dt * 2.4);
@@ -553,6 +556,7 @@ export function mountStack(root) {
   }
 
   function tap() {
+    if (paused) return;
     if (state === 'over') {
       if (overT > 0.5) reset();
       return;
@@ -568,7 +572,6 @@ export function mountStack(root) {
       reset();
     }
   }
-
   canvas.addEventListener('pointerdown', (e) => {
     e.preventDefault();
     tap();
@@ -580,6 +583,18 @@ export function mountStack(root) {
   ro.observe(canvas);
   fit();
   reset();
+  draw(0);
+
+  const splash = openSplash(root.querySelector('#stack-stage'), {
+    index: 'ROOM 04',
+    name: '叠塔',
+    en: 'STACK',
+    tip: '点一下落下 · <b>对准了就完美</b>',
+    accent: 'violet',
+    hold: 1500,
+  });
+  splash.done.then(() => { paused = false; last = 0; });
+
   raf = requestAnimationFrame(frame);
 
   return () => {

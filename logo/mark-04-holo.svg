@@ -1,0 +1,116 @@
+<svg viewBox="0 0 800 800" xmlns="http://www.w3.org/2000/svg" width="800" height="800">
+      <defs>
+        <linearGradient id="m3C-g" gradientUnits="userSpaceOnUse" x1="248" y1="540" x2="546" y2="282">
+          <stop offset="0" stop-color="#2a6bff">
+</stop>
+<stop offset=".3" stop-color="#13a7dc">
+</stop>
+          <stop offset=".64" stop-color="#2ff2c0">
+</stop>
+<stop offset="1" stop-color="#b7ffcf">
+</stop>
+        </linearGradient>
+        <linearGradient id="m3C-hb" gradientUnits="userSpaceOnUse" x1="150" y1="0" x2="650" y2="0">
+          <stop offset="0" stop-color="#7dffe0" stop-opacity="0">
+</stop>
+          <stop offset=".22" stop-color="#7dffe0" stop-opacity=".55">
+</stop>
+          <stop offset=".78" stop-color="#7dffe0" stop-opacity=".55">
+</stop>
+          <stop offset="1" stop-color="#7dffe0" stop-opacity="0">
+</stop>
+        </linearGradient>
+        <radialGradient id="m3C-bg" cx="50%" cy="40%" r="68%">
+          <stop offset="0" stop-color="#091a20">
+</stop>
+<stop offset="1" stop-color="#04090b">
+</stop>
+        </radialGradient>
+        <radialGradient id="m3C-v" cx="50%" cy="48%" r="72%">
+          <stop offset=".45" stop-color="#000" stop-opacity="0">
+</stop>
+          <stop offset="1" stop-color="#000" stop-opacity=".5">
+</stop>
+        </radialGradient>
+        <filter id="m3C-bl" x="-30%" y="-30%" width="160%" height="160%">
+          <feGaussianBlur stdDeviation="16">
+</feGaussianBlur>
+        </filter>
+        <pattern id="m3C-sc" width="4" height="4" patternUnits="userSpaceOnUse">
+          <rect width="4" height="1.4" fill="#000">
+</rect>
+        </pattern>
+        <mask id="m3C-bm">
+<g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="#fff" stroke-width="22">
+<path d="M318 260q-25 0-10-17l14-10">
+</path>
+<path d="M308 260h115q70 0 102 30 32 29 8 67-18 28-51 54L250 528">
+</path>
+<path d="M365 321v73m0 55v73">
+</path>
+<path d="M470 427q25 17 25 46v112q0 27-28 27h-91q-42 0-62-22">
+</path>
+</g>
+</mask>
+      </defs>
+      <rect width="800" height="800" rx="150" fill="url(#m3C-bg)">
+</rect>
+      <rect x="150" y="185" width="500" height="430" fill="none" stroke="#1db887" stroke-opacity=".18" stroke-width="1.2">
+</rect>
+      <g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="#27e6b5" stroke-width="26" stroke-opacity=".26" filter="url(#m3C-bl)">
+<path d="M318 260q-25 0-10-17l14-10">
+</path>
+<path d="M308 260h115q70 0 102 30 32 29 8 67-18 28-51 54L250 528">
+</path>
+<path d="M365 321v73m0 55v73">
+</path>
+<path d="M470 427q25 17 25 46v112q0 27-28 27h-91q-42 0-62-22">
+</path>
+</g>
+      <g style="mix-blend-mode:screen" opacity=".45">
+        <g transform="translate(-6,-6)">
+<g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="#00c8ff" stroke-width="16">
+<path d="M318 260q-25 0-10-17l14-10">
+</path>
+<path d="M308 260h115q70 0 102 30 32 29 8 67-18 28-51 54L250 528">
+</path>
+<path d="M365 321v73m0 55v73">
+</path>
+<path d="M470 427q25 17 25 46v112q0 27-28 27h-91q-42 0-62-22">
+</path>
+</g>
+</g>
+        <g transform="translate(6,6)">
+<g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="#ff2f9a" stroke-width="16">
+<path d="M318 260q-25 0-10-17l14-10">
+</path>
+<path d="M308 260h115q70 0 102 30 32 29 8 67-18 28-51 54L250 528">
+</path>
+<path d="M365 321v73m0 55v73">
+</path>
+<path d="M470 427q25 17 25 46v112q0 27-28 27h-91q-42 0-62-22">
+</path>
+</g>
+</g>
+      </g>
+      <g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="url(#m3C-g)" stroke-width="13">
+<path d="M318 260q-25 0-10-17l14-10">
+</path>
+<path d="M308 260h115q70 0 102 30 32 29 8 67-18 28-51 54L250 528">
+</path>
+<path d="M365 321v73m0 55v73">
+</path>
+<path d="M470 427q25 17 25 46v112q0 27-28 27h-91q-42 0-62-22">
+</path>
+</g>
+      <g mask="url(#m3C-bm)">
+        <rect x="140" y="318" width="520" height="9" fill="url(#m3C-hb)" opacity=".75">
+</rect>
+      </g>
+      <rect x="140" y="322" width="520" height="1" fill="#a9ffe8" opacity=".14">
+</rect>
+      <rect width="800" height="800" rx="150" fill="url(#m3C-sc)" opacity=".34">
+</rect>
+      <rect width="800" height="800" rx="150" fill="url(#m3C-v)">
+</rect>
+    </svg>

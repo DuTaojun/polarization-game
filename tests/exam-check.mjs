@@ -28,17 +28,18 @@ const check = (label, ok, detail = '') => {
 
 const browser = await chromium.launch({ executablePath: CHROME, headless: true });
 const page = await browser.newPage({ viewport: { width: 1080, height: 1100 }, deviceScaleFactor: 2 });
+await page.addInitScript(() => sessionStorage.setItem('pl.boot.played.v1', '1'));
 const errors = [];
 page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
 page.on('pageerror', (e) => errors.push(`PAGEERROR: ${e.message}`));
 
 try {
-  // 首页：第五张卡片与导航入口
-  await page.goto(`${BASE}#home`, { waitUntil: 'networkidle' });
+  // 实验室门厅：六张卡片与入口
+  await page.goto(`${BASE}#lab`, { waitUntil: 'networkidle' });
   await sleep(300);
-  check('首页有六张模式卡片（期末周走横幅）', (await page.locator('.mode-card').count()) === 6);
-  check('首页出现补考现场入口', (await page.locator('.mode-card[href="#exam"]').count()) === 1);
-  check('导航有补考现场', (await page.locator('.nav a[data-route="exam"]').count()) === 1);
+  check('实验室门厅有六张模式卡片（期末周走横幅）', (await page.locator('.mode-card').count()) === 6);
+  check('门厅出现补考现场入口', (await page.locator('.mode-card[href="#exam"]').count()) === 1);
+  check('导航里有偏振实验室入口', (await page.locator('.nav a[data-route="lab"]').count()) === 1);
 
   // 进入模式
   await page.goto(`${BASE}#exam`, { waitUntil: 'networkidle' });

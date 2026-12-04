@@ -1,0 +1,499 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DTJ — Mark 04 / 复杂度</title>
+<style>
+  :root {
+    --ink: #e9f6f1;
+    --dim: #6f8f86;
+    --line: rgba(45, 220, 178, .14);
+    --mint: #27e6b5;
+    --bg: #050807;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    padding: 64px 28px 90px;
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; }
+  header { margin-bottom: 54px; }
+  .kicker {
+    font: 11px/1 ui-monospace, Consolas, monospace; letter-spacing: .34em;
+    color: #3f7b6c; text-transform: uppercase; margin-bottom: 16px;
+  }
+  h1 { font-size: 30px; font-weight: 600; letter-spacing: -.01em; margin: 0 0 14px; }
+  h1 em { font-style: normal; color: var(--mint); }
+  header p { margin: 0; max-width: 640px; font-size: 13.5px; line-height: 1.95; color: var(--dim); }
+  header p b { color: #b6d4ca; font-weight: 500; }
+
+  .bar {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 1px;
+    background: var(--line); border: 1px solid var(--line);
+    border-radius: 16px; overflow: hidden; margin-bottom: 18px;
+  }
+  .bar > div { background: #070d0b; padding: 22px 24px 18px; }
+  .bar figure { margin: 0; display: flex; gap: 20px; align-items: center; }
+  .bar .holder, .bar img { width: 108px; height: 108px; flex: none; display: block; }
+  .bar figcaption { font-size: 12px; line-height: 1.8; color: var(--dim); }
+  .bar figcaption b { display: block; color: #cfe8e0; font-weight: 500; font-size: 12.5px; margin-bottom: 6px; }
+  .tag {
+    display: inline-block; font: 10px/1 ui-monospace, monospace; letter-spacing: .16em;
+    color: #4b8f7d; border: 1px solid rgba(45, 220, 178, .22); border-radius: 4px;
+    padding: 5px 7px; margin-bottom: 10px;
+  }
+
+  .cards { display: grid; gap: 18px; }
+  .card {
+    border: 1px solid var(--line); border-radius: 22px; overflow: hidden;
+    background: radial-gradient(120% 90% at 30% 10%, #0a1613 0%, #060b0a 60%);
+    display: grid; grid-template-columns: 540px 1fr;
+  }
+  .card .stage { padding: 12px 14px; display: grid; place-items: center; }
+  .card .stage svg { width: 100%; height: auto; display: block; }
+  .card .meta { padding: 40px 40px 40px 4px; display: flex; flex-direction: column; justify-content: center; }
+  .card h2 { font-size: 19px; font-weight: 600; margin: 0 0 6px; letter-spacing: .01em; }
+  .card .sub { font: 10.5px/1 ui-monospace, monospace; letter-spacing: .2em; color: #3f7b6c; margin-bottom: 18px; }
+  .card p { margin: 0 0 14px; font-size: 12.8px; line-height: 1.95; color: var(--dim); }
+  .card p b { color: #c2e3d9; font-weight: 500; }
+  .card ul { margin: 4px 0 0; padding: 0; list-style: none; }
+  .card li {
+    font-size: 11.5px; line-height: 1.7; color: #7ea79a; padding-left: 14px;
+    position: relative; margin-bottom: 7px;
+  }
+  .card li::before {
+    content: ''; position: absolute; left: 0; top: 8px;
+    width: 5px; height: 1px; background: #2f7f6b;
+  }
+
+  h3.sec {
+    font-size: 12px; font-weight: 500; letter-spacing: .22em; color: #4b8f7d;
+    text-transform: uppercase; margin: 62px 0 20px;
+  }
+  .sizes {
+    display: flex; align-items: flex-end; gap: 34px; flex-wrap: wrap;
+    padding: 34px 30px; border: 1px solid var(--line); border-radius: 18px; background: #070d0b;
+  }
+  .sizes > div { text-align: center; }
+  .sizes .n { font: 10px/1 ui-monospace, monospace; color: #47776a; margin-top: 12px; }
+  .sizes svg { display: block; }
+  .sizes .box { display: block; }
+
+  .light { background: #dde7e2; }
+  .note { margin: -8px 0 20px; max-width: 660px; font-size: 12.5px; line-height: 1.9; color: var(--dim); }
+  .note b { color: #b6d4ca; font-weight: 500; }
+
+  .spec { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .spec > div { border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; background: #070d0b; }
+  .spec .k { font: 10px/1 ui-monospace, monospace; letter-spacing: .18em; color: #3f7b6c; margin-bottom: 9px; }
+  .spec .v { font-size: 12.5px; color: #b6d4ca; line-height: 1.7; }
+  .chips { display: flex; gap: 6px; margin-top: 10px; }
+  .chips i { width: 22px; height: 22px; border-radius: 5px; display: block; border: 1px solid rgba(255,255,255,.08); }
+
+  @media (max-width: 900px) {
+    body { padding: 40px 16px 70px; }
+    .bar { grid-template-columns: 1fr; }
+    .card { grid-template-columns: 1fr; }
+    .card .meta { padding: 6px 26px 30px; }
+    .card .stage { padding: 14px; }
+    .spec { grid-template-columns: 1fr; }
+    .sizes { gap: 22px; padding: 26px 20px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="kicker">Mark 04 / density</div>
+    <h1>同一副骨架，<em>往上叠层</em></h1>
+    <p>主笔画一刀没改：还是 D 的碗、T 的横、J 的钩，还是那支青绿渐变。加的是<b>周围的仪器</b>——刻度、标尺、引线、辉光。三个方案的差别在于「用哪种方式把信息压进去」。</p>
+  </header>
+
+  <div class="bar">
+    <div>
+      <figure>
+        <img src="base.svg" alt="基准">
+        <figcaption><b>BASELINE</b>四角刻度、两条括号、五条引线。骨架清晰，外圈几乎是空的。</figcaption>
+      </figure>
+    </div>
+    <div>
+      <figure>
+        <span class="holder" data-mark="A"></span>
+        <figcaption><b>MARK 04 / A</b>骨架坐标、粗细、渐变全部沿用，外圈补齐成一台完整仪器。</figcaption>
+      </figure>
+    </div>
+  </div>
+
+  <div class="cards">
+    <article class="card">
+      <div class="stage"><span data-mark="A"></span></div>
+      <div class="meta">
+        <span class="tag">A — PRECISION</span>
+        <h2>精密仪表</h2>
+        <div class="sub">RING · RULER · LEADER</div>
+        <p>最接近你给的稿子。骨架没动，只是把外圈的空隙填满：四段刻度环、底边标尺、三条带字母注记的引线。</p>
+        <ul>
+          <li>刻度环只在上下左右撑开，45° 让给角标，两者不抢</li>
+          <li>引线末端挂 <b>D / T / J</b> 三个字母——它同时是三个字母的注记</li>
+          <li>辉光压到 blur 24 / 不透明度 .15，保住原稿的扁平感</li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="card">
+      <div class="stage"><span data-mark="B"></span></div>
+      <div class="meta">
+        <span class="tag">B — RASTER</span>
+        <h2>光栅切片</h2>
+        <div class="sub">STRIPE · CORONA · NEON</div>
+        <p>笔画被一组 45° 细线切开，像正在被扫描；背后压一圈日冕射线，长短交错，越靠外越淡。</p>
+        <ul>
+          <li>条纹保留 65%，切太狠会断笔——这个比例是试出来的</li>
+          <li>霓虹三层：外辉光 40px、中辉 26px、主体 18px</li>
+          <li>最亮、最吵，也最容易在小尺寸糊掉，适合做大图</li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="card">
+      <div class="stage"><span data-mark="C"></span></div>
+      <div class="meta">
+        <span class="tag">C — HOLOGRAM</span>
+        <h2>全息错位</h2>
+        <div class="sub">CHROMA · SCANLINE · BLOOM</div>
+        <p>同一条路径印三遍：青色往左上错、洋红往右下错，用滤色叠回去，边缘长出彩边——印刷套印不准的那种。</p>
+        <ul>
+          <li>主体加粗到 11px，彩边 15px 且压暗，避免彩边吃掉字形</li>
+          <li>叠一层横向扫描线，4px 一条，不透明度 .16</li>
+          <li>最「数字」，也最不像静止的图标——它像在通电</li>
+        </ul>
+      </div>
+    </article>
+  </div>
+
+  <h3 class="sec">尺寸 / A 方案</h3>
+  <div class="sizes" id="sizes"></div>
+
+  <h3 class="sec">小尺寸 / 精简版</h3>
+  <p class="note">完整版到 64px 以下，刻度会退化成噪点、数据块变成灰点。所以小尺寸换精简版：<b>去掉全部装饰，笔画加粗到 30、框线加粗到 12</b>，靠比例补偿损失的分辨率。这是同一枚标志的两套绘制法，不是两个设计。</p>
+  <div class="sizes" id="minis"></div>
+
+  <h3 class="sec">浅底 / 反白</h3>
+  <div class="sizes light" id="lightbox"></div>
+
+  <h3 class="sec">规格</h3>
+  <div class="spec">
+    <div>
+      <div class="k">PALETTE</div>
+      <div class="v">底 #071510 · 渐变 #e8fff4 → #27e6b5 → #1560d8 · 框 #1db887</div>
+      <div class="chips">
+        <i style="background:#071510"></i><i style="background:#e8fff4"></i>
+        <i style="background:#27e6b5"></i><i style="background:#13a7dc"></i>
+        <i style="background:#1560d8"></i>
+      </div>
+    </div>
+    <div>
+      <div class="k">SKELETON</div>
+      <div class="v">800×800 · 圆角 150 · 主笔画 18px 圆头 · 骨架四条子路径，坐标与基准逐字一致</div>
+    </div>
+    <div>
+      <div class="k">SOURCE</div>
+      <div class="v">base.svg 为基准稿，原样保留；v4 只在它外面叠加，不改骨架</div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const SWEEP_A = 'M318 260q-25 0-10-17l14-10';
+  const SWEEP_B = 'M308 260h115q70 0 102 30 32 29 8 67-18 28-51 54L250 528';
+  const STEM    = 'M365 321v73m0 55v73';
+  const BOWL    = 'M470 427q25 17 25 46v112q0 27-28 27h-91q-42 0-62-22';
+  const ALL = [SWEEP_A, SWEEP_B, STEM, BOWL];
+
+  const paths = (attrs = '') =>
+    `<g fill="none" stroke-linecap="round" stroke-linejoin="round" ${attrs}>` +
+    ALL.map((d) => `<path d="${d}"/>`).join('') + '</g>';
+
+  function grad(u) {
+    return `<linearGradient id="${u}-g" gradientUnits="userSpaceOnUse" x1="248" y1="540" x2="546" y2="282">
+      <stop offset="0" stop-color="#1560d8"/>
+      <stop offset=".18" stop-color="#13a7dc"/>
+      <stop offset=".46" stop-color="#27e6b5"/>
+      <stop offset=".74" stop-color="#8dffd8"/>
+      <stop offset="1" stop-color="#e8fff4"/>
+    </linearGradient>`;
+  }
+
+  /* 四条边外侧各一排刻度：比套一个圆环干净，也不会跟框交叉 */
+  function edgeTicks(onLight = false) {
+    const x0 = 150, x1 = 650, y0 = 185, y1 = 615;
+    const cMinor = onLight ? '#177a63' : '#2ee6b5';
+    const cMajor = onLight ? '#0b5f4d' : '#5affcd';
+    const oMinor = onLight ? '.45' : '.26';
+    const oMajor = onLight ? '.6' : '.5';
+    let minor = '', major = '';
+    const nx = 40, ny = 34;
+    for (let i = 0; i <= nx; i += 1) {
+      const x = x0 + (i * (x1 - x0)) / nx;
+      const big = i % 5 === 0;
+      const len = big ? 13 : 6;
+      const d = `M${x.toFixed(1)} ${y0}V${y0 - len}M${x.toFixed(1)} ${y1}V${y1 + len}`;
+      if (big) major += d; else minor += d;
+    }
+    for (let i = 0; i <= ny; i += 1) {
+      const y = y0 + (i * (y1 - y0)) / ny;
+      const big = i % 5 === 0;
+      const len = big ? 13 : 6;
+      const d = `M${x0} ${y.toFixed(1)}H${x0 - len}M${x1} ${y.toFixed(1)}H${x1 + len}`;
+      if (big) major += d; else minor += d;
+    }
+    return `
+      <path d="${minor}" stroke="${cMinor}" stroke-opacity="${oMinor}" stroke-width="1.1"/>
+      <path d="${major}" stroke="${cMajor}" stroke-opacity="${oMajor}" stroke-width="1.8"/>`;
+  }
+
+  function corner(x, y, sx, sy) {
+    return `<path d="M${x} ${y + sy * 30}V${y}H${x + sx * 30}" stroke="#4fe0b4"
+      stroke-width="2.4" stroke-opacity=".8" fill="none"/>`;
+  }
+
+  function rulers() {
+    let d = 'M150 694H650';
+    for (let i = 0; i <= 40; i += 1) {
+      const x = 150 + i * 12.5;
+      const long = i % 5 === 0;
+      d += `M${x} 694v${long ? -12 : -6}`;
+    }
+    return `<path d="${d}" stroke="#2ee6b5" stroke-opacity=".34" stroke-width="1.3"/>`;
+  }
+
+  /* 三条引线 + D/T/J 注记 */
+  const LEADERS = [
+    { from: [318, 260], to: [214, 260], hook: [214, 214], label: 'T', lx: 214, ly: 204 },
+    { from: [525, 290], to: [614, 290], hook: [614, 250], label: 'D', lx: 614, ly: 240 },
+    { from: [314, 590], to: [252, 590], hook: [252, 640], label: 'J', lx: 252, ly: 662 },
+  ];
+
+  function leaders(u) {
+    return LEADERS.map((l) => `
+      <g>
+        <path d="M${l.from[0]} ${l.from[1]}H${l.to[0]}V${l.hook[1]}" fill="none"
+          stroke="#2f8a76" stroke-width="1.3" stroke-opacity=".85"/>
+        <path d="M${l.to[0] - 6} ${l.hook[1]}h12" stroke="#5affcd" stroke-width="1.3" stroke-opacity=".7"/>
+        <circle cx="${l.from[0]}" cy="${l.from[1]}" r="4.4" fill="none" stroke="#5affcd"
+          stroke-width="1.3" stroke-opacity=".8"/>
+        <text x="${l.lx}" y="${l.ly}" text-anchor="middle" font-family="ui-monospace,Consolas,monospace"
+          font-size="17" letter-spacing="2" fill="#54b89b" fill-opacity=".85">${l.label}</text>
+      </g>`).join('');
+  }
+
+  function buildA(u) {
+    return `<svg viewBox="0 0 800 800" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        ${grad(u)}
+        <radialGradient id="${u}-bg" cx="50%" cy="34%" r="72%">
+          <stop offset="0" stop-color="#0d241c"/><stop offset="1" stop-color="#060f0c"/>
+        </radialGradient>
+        <radialGradient id="${u}-v" cx="50%" cy="46%" r="74%">
+          <stop offset=".42" stop-color="#000" stop-opacity="0"/>
+          <stop offset="1" stop-color="#000" stop-opacity=".45"/>
+        </radialGradient>
+        <filter id="${u}-b" x="-30%" y="-30%" width="160%" height="160%">
+          <feGaussianBlur stdDeviation="20"/>
+        </filter>
+        <pattern id="${u}-p" width="26" height="26" patternUnits="userSpaceOnUse">
+          <circle cx="1.5" cy="1.5" r="1.3" fill="#2ee6b5"/>
+        </pattern>
+      </defs>
+      <rect width="800" height="800" rx="150" fill="url(#${u}-bg)"/>
+      <rect width="800" height="800" rx="150" fill="url(#${u}-p)" opacity=".07"/>
+      ${edgeTicks()}
+      <rect x="150" y="185" width="500" height="430" fill="none" stroke="#1db887"
+        stroke-opacity=".3" stroke-width="1.5"/>
+      <rect x="163" y="198" width="474" height="404" fill="none" stroke="#1db887"
+        stroke-opacity=".12" stroke-width="1"/>
+      <path d="M174 214h20m412 0h20M174 586h20m412 0h20M174 214v20m0 352v20m452-392v20m0 352v20"
+        stroke="#5affcd" stroke-width="2.6" stroke-opacity=".65" fill="none"/>
+      <text x="150" y="164" font-family="ui-monospace,Consolas,monospace" font-size="9.5"
+        letter-spacing="3.4" fill="#3f8b78">DTJ — 04 / 800</text>
+      <text x="650" y="164" text-anchor="end" font-family="ui-monospace,Consolas,monospace"
+        font-size="9.5" letter-spacing="3.4" fill="#3f8b78">GRID 40 × 34</text>
+      <text x="646" y="534" text-anchor="end" font-family="ui-monospace,Consolas,monospace"
+        font-size="9.2" letter-spacing="1.6" fill="#4d9f8a">
+        <tspan x="646" dy="0">I / I₀   0.500</tspan>
+        <tspan x="646" dy="18">θ        22.5°</tspan>
+        <tspan x="646" dy="18">Δ        −4.80 dB</tspan>
+        <tspan x="646" dy="18">p        0.860</tspan>
+      </text>
+      ${leaders(u)}
+      ${paths(`stroke="#16d9a0" stroke-width="38" stroke-opacity=".16" filter="url(#${u}-b)"`)}
+      ${paths(`stroke="url(#${u}-g)" stroke-width="18"`)}
+      ${paths('stroke="#f4fffb" stroke-width="4" stroke-opacity=".38"')}
+      <rect width="800" height="800" rx="150" fill="url(#${u}-v)"/>
+    </svg>`;
+  }
+
+  function buildB(u) {
+    let corona = '', corona2 = '';
+    for (let a = 0; a < 360; a += 6) {
+      const t = (a * Math.PI) / 180;
+      const dx = Math.cos(t), dy = Math.sin(t);
+      const long = a % 24 === 0;
+      const r0 = 186, r1 = long ? 344 : 258;
+      const d = `M${(400 + dx * r0).toFixed(1)} ${(400 + dy * r0).toFixed(1)}` +
+                `L${(400 + dx * r1).toFixed(1)} ${(400 + dy * r1).toFixed(1)}`;
+      if (long) corona2 += d; else corona += d;
+    }
+    return `<svg viewBox="0 0 800 800" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        ${grad(u)}
+        <radialGradient id="${u}-bg" cx="50%" cy="42%" r="64%">
+          <stop offset="0" stop-color="#0b2019"/><stop offset="1" stop-color="#050d0a"/>
+        </radialGradient>
+        <radialGradient id="${u}-mk" cx="50%" cy="50%" r="50%">
+          <stop offset="0" stop-color="#fff" stop-opacity=".9"/>
+          <stop offset=".55" stop-color="#fff" stop-opacity=".45"/>
+          <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+        </radialGradient>
+        <mask id="${u}-cm"><rect width="800" height="800" fill="url(#${u}-mk)"/></mask>
+        <filter id="${u}-wb" x="-30%" y="-30%" width="160%" height="160%">
+          <feGaussianBlur stdDeviation="18"/>
+        </filter>
+        <pattern id="${u}-s" width="13" height="13" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <rect width="13" height="13" fill="#000"/>
+          <rect width="8.4" height="13" fill="#fff"/>
+        </pattern>
+        <mask id="${u}-st"><rect width="800" height="800" fill="url(#${u}-s)"/></mask>
+      </defs>
+      <rect width="800" height="800" rx="150" fill="url(#${u}-bg)"/>
+      <g mask="url(#${u}-cm)">
+        <path d="${corona}" stroke="#1fbf99" stroke-width="1.3" stroke-opacity=".3"/>
+        <path d="${corona2}" stroke="#3ff0c2" stroke-width="1.8" stroke-opacity=".42"/>
+      </g>
+      <circle cx="400" cy="400" r="252" fill="none" stroke="#1db887" stroke-opacity=".2" stroke-width="1.3"/>
+      <rect x="152" y="187" width="496" height="426" fill="none" stroke="#1db887" stroke-opacity=".22" stroke-width="1.3"/>
+      ${paths(`stroke="#27e6b5" stroke-width="40" stroke-opacity=".22" filter="url(#${u}-wb)"`)}
+      ${paths(`stroke="#27e6b5" stroke-width="26" stroke-opacity=".32"`)}
+      <g mask="url(#${u}-st)">
+        ${paths(`stroke="url(#${u}-g)" stroke-width="18"`)}
+      </g>
+      <path d="M172 212h16m424 0h16M172 592h16m424 0h16" stroke="#5affcd"
+        stroke-width="4" stroke-opacity=".75" fill="none"/>
+    </svg>`;
+  }
+
+  function buildC(u) {
+    return `<svg viewBox="0 0 800 800" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="${u}-g" gradientUnits="userSpaceOnUse" x1="248" y1="540" x2="546" y2="282">
+          <stop offset="0" stop-color="#2a6bff"/><stop offset=".3" stop-color="#13a7dc"/>
+          <stop offset=".64" stop-color="#2ff2c0"/><stop offset="1" stop-color="#b7ffcf"/>
+        </linearGradient>
+        <linearGradient id="${u}-hb" gradientUnits="userSpaceOnUse" x1="150" y1="0" x2="650" y2="0">
+          <stop offset="0" stop-color="#7dffe0" stop-opacity="0"/>
+          <stop offset=".22" stop-color="#7dffe0" stop-opacity=".55"/>
+          <stop offset=".78" stop-color="#7dffe0" stop-opacity=".55"/>
+          <stop offset="1" stop-color="#7dffe0" stop-opacity="0"/>
+        </linearGradient>
+        <radialGradient id="${u}-bg" cx="50%" cy="40%" r="68%">
+          <stop offset="0" stop-color="#091a20"/><stop offset="1" stop-color="#04090b"/>
+        </radialGradient>
+        <radialGradient id="${u}-v" cx="50%" cy="48%" r="72%">
+          <stop offset=".45" stop-color="#000" stop-opacity="0"/>
+          <stop offset="1" stop-color="#000" stop-opacity=".5"/>
+        </radialGradient>
+        <filter id="${u}-bl" x="-30%" y="-30%" width="160%" height="160%">
+          <feGaussianBlur stdDeviation="16"/>
+        </filter>
+        <pattern id="${u}-sc" width="4" height="4" patternUnits="userSpaceOnUse">
+          <rect width="4" height="1.4" fill="#000"/>
+        </pattern>
+        <mask id="${u}-bm">${paths('stroke="#fff" stroke-width="22"')}</mask>
+      </defs>
+      <rect width="800" height="800" rx="150" fill="url(#${u}-bg)"/>
+      <rect x="150" y="185" width="500" height="430" fill="none" stroke="#1db887" stroke-opacity=".18" stroke-width="1.2"/>
+      ${paths(`stroke="#27e6b5" stroke-width="26" stroke-opacity=".26" filter="url(#${u}-bl)"`)}
+      <g style="mix-blend-mode:screen" opacity=".45">
+        <g transform="translate(-6,-6)">${paths('stroke="#00c8ff" stroke-width="16"')}</g>
+        <g transform="translate(6,6)">${paths('stroke="#ff2f9a" stroke-width="16"')}</g>
+      </g>
+      ${paths(`stroke="url(#${u}-g)" stroke-width="13"`)}
+      <g mask="url(#${u}-bm)">
+        <rect x="140" y="318" width="520" height="9" fill="url(#${u}-hb)" opacity=".75"/>
+      </g>
+      <rect x="140" y="322" width="520" height="1" fill="#a9ffe8" opacity=".14"/>
+      <rect width="800" height="800" rx="150" fill="url(#${u}-sc)" opacity=".34"/>
+      <rect width="800" height="800" rx="150" fill="url(#${u}-v)"/>
+    </svg>`;
+  }
+
+  const BUILD = { A: buildA, B: buildB, C: buildC };
+
+  document.querySelectorAll('[data-mark]').forEach((el, i) => {
+    const kind = el.dataset.mark;
+    el.innerHTML = BUILD[kind]('m' + i + kind);
+  });
+
+  function buildLight(u) {
+    return `<svg viewBox="0 0 800 800" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="${u}-g" gradientUnits="userSpaceOnUse" x1="248" y1="540" x2="546" y2="282">
+          <stop offset="0" stop-color="#0a3560"/><stop offset=".3" stop-color="#0d5668"/>
+          <stop offset=".65" stop-color="#12735c"/><stop offset="1" stop-color="#1d8a6c"/>
+        </linearGradient>
+      </defs>
+      <rect width="800" height="800" rx="150" fill="#f8fcfa"/>
+      ${edgeTicks(true)}
+      <rect x="150" y="185" width="500" height="430" fill="none" stroke="#177a63" stroke-opacity=".55" stroke-width="1.5"/>
+      <rect x="163" y="198" width="474" height="404" fill="none" stroke="#177a63" stroke-opacity=".3" stroke-width="1"/>
+      <path d="M174 214h20m412 0h20M174 586h20m412 0h20M174 214v20m0 352v20m452-392v20m0 352v20"
+        stroke="#17836b" stroke-width="2.6" stroke-opacity=".7" fill="none"/>
+      ${LEADERS.map((l) => `
+        <g>
+          <path d="M${l.from[0]} ${l.from[1]}H${l.to[0]}V${l.hook[1]}" fill="none" stroke="#177a63" stroke-width="1.3" stroke-opacity=".7"/>
+          <circle cx="${l.from[0]}" cy="${l.from[1]}" r="4.4" fill="none" stroke="#17836b" stroke-width="1.3"/>
+          <text x="${l.lx}" y="${l.ly}" text-anchor="middle" font-family="ui-monospace,Consolas,monospace"
+            font-size="17" letter-spacing="2" fill="#2a7d68">${l.label}</text>
+        </g>`).join('')}
+      ${paths(`stroke="url(#${u}-g)" stroke-width="18"`)}
+    </svg>`;
+  }
+
+  function buildMini(u) {
+    return `<svg viewBox="0 0 800 800" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="${u}-g" gradientUnits="userSpaceOnUse" x1="248" y1="540" x2="546" y2="282">
+          <stop offset="0" stop-color="#1560d8"/><stop offset=".3" stop-color="#13a7dc"/>
+          <stop offset=".66" stop-color="#27e6b5"/><stop offset="1" stop-color="#e8fff4"/>
+        </linearGradient>
+      </defs>
+      <rect width="800" height="800" rx="150" fill="#071510"/>
+      <rect x="128" y="163" width="544" height="474" fill="none" stroke="#1db887" stroke-opacity=".45" stroke-width="12"/>
+      ${paths(`stroke="url(#${u}-g)" stroke-width="30"`)}
+    </svg>`;
+  }
+
+  const pitch = [96, 64, 48, 32, 24, 16];
+  document.getElementById('sizes').innerHTML = pitch.map((n) => `
+    <div>
+      <div class="box" style="width:${n}px;height:${n}px">${buildA('sz' + n)}</div>
+      <div class="n">${n}</div>
+    </div>`).join('');
+
+  document.getElementById('minis').innerHTML = [64, 48, 32, 24, 16].map((n) => `
+    <div>
+      <div class="box" style="width:${n}px;height:${n}px">${buildMini('mn' + n)}</div>
+      <div class="n">${n}</div>
+    </div>`).join('');
+
+  document.getElementById('lightbox').innerHTML = [124, 76, 46].map((n) => `
+    <div>
+      <div class="box" style="width:${n}px;height:${n}px">${buildLight('lt' + n)}</div>
+      <div class="n" style="color:#7d9b90">${n}</div>
+    </div>`).join('');
+</script>
+</body>
+</html>

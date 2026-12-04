@@ -1,0 +1,618 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DTJ — CORE 05</title>
+<style>
+  :root{
+    --ink:#eafaf4; --dim:#6c8f85; --line:rgba(48,232,186,.13);
+    --mint:#2ff0bd; --bg:#040807;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    background:
+      radial-gradient(900px 620px at 50% -6%, rgba(39,230,181,.10), transparent 62%),
+      radial-gradient(700px 500px at 92% 90%, rgba(19,167,220,.08), transparent 60%),
+      var(--bg);
+    color:var(--ink);
+    font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+    -webkit-font-smoothing:antialiased;
+    padding:70px 30px 110px;
+    position:relative;
+  }
+  body::before{
+    content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+    background-image:
+      linear-gradient(rgba(48,232,186,.045) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(48,232,186,.045) 1px, transparent 1px);
+    background-size:64px 64px;
+    mask-image:radial-gradient(circle at 50% 22%, #000 0%, transparent 78%);
+    -webkit-mask-image:radial-gradient(circle at 50% 22%, #000 0%, transparent 78%);
+  }
+  .wrap{max-width:1120px;margin:0 auto;position:relative;z-index:1}
+
+  header{margin-bottom:10px;text-align:center}
+  .kicker{
+    font:10.5px/1 ui-monospace,Consolas,monospace;letter-spacing:.42em;
+    color:#3d7d6d;text-transform:uppercase;margin-bottom:20px;
+  }
+  h1{
+    font-size:clamp(26px,4.4vw,42px);font-weight:600;letter-spacing:-.02em;
+    margin:0 0 16px;line-height:1.22;
+  }
+  h1 em{
+    font-style:normal;
+    background:linear-gradient(96deg,#0fa8dc,#25e8b4 42%,#eafff8);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  header p{
+    margin:0 auto;max-width:610px;font-size:13px;line-height:2;color:var(--dim);
+  }
+  header p b{color:#b8dbd0;font-weight:500}
+
+  /* 主舞台 */
+  .hero{
+    margin:52px 0 24px;display:grid;place-items:center;position:relative;
+  }
+  .hero .glow{
+    position:absolute;width:min(760px,92vw);aspect-ratio:1;border-radius:50%;
+    background:radial-gradient(circle, rgba(39,230,181,.16), rgba(19,167,220,.06) 46%, transparent 68%);
+    filter:blur(18px);pointer-events:none;
+  }
+  .hero .frame{
+    position:relative;width:min(560px,86vw);
+    filter:drop-shadow(0 30px 80px rgba(0,0,0,.6)) drop-shadow(0 0 44px rgba(39,230,181,.12));
+  }
+  .hero svg{width:100%;height:auto;display:block;border-radius:18px}
+  .hero .cap{
+    margin-top:18px;font:10px/1 ui-monospace,monospace;letter-spacing:.3em;color:#376f61;
+  }
+
+  h3.sec{
+    font-size:11px;font-weight:500;letter-spacing:.26em;color:#4b8f7d;
+    text-transform:uppercase;margin:66px 0 18px;
+    display:flex;align-items:center;gap:14px;
+  }
+  h3.sec::after{content:'';height:1px;flex:1;background:linear-gradient(90deg,var(--line),transparent)}
+
+  .trio{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .trio .cell{
+    border:1px solid var(--line);border-radius:20px;padding:16px;
+    background:linear-gradient(180deg,rgba(10,24,20,.7),rgba(4,8,7,.4));
+  }
+  .trio svg{width:100%;height:auto;display:block;border-radius:14px}
+  .trio .nm{
+    display:flex;justify-content:space-between;align-items:baseline;
+    margin-top:14px;padding:0 2px;
+  }
+  .trio .nm b{font-size:11.5px;font-weight:500;letter-spacing:.14em;color:#c8e6dc}
+  .trio .nm span{font:9.5px/1 ui-monospace,monospace;color:#3d7d6d}
+
+  .strip{
+    display:flex;align-items:flex-end;gap:32px;flex-wrap:wrap;
+    padding:34px 30px;border:1px solid var(--line);border-radius:18px;
+    background:linear-gradient(180deg,rgba(10,24,20,.6),rgba(4,8,7,.3));
+  }
+  .strip>div{text-align:center}
+  .strip .n{font:9.5px/1 ui-monospace,monospace;color:#457a6b;margin-top:12px}
+  .strip svg{display:block;border-radius:6px}
+
+  .light{background:#e6ede9}
+  .note{margin:-4px 0 18px;max-width:660px;font-size:12.5px;line-height:1.95;color:var(--dim)}
+  .note b{color:#b6d4ca;font-weight:500}
+
+  .spec{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  .spec>div{border:1px solid var(--line);border-radius:14px;padding:16px 18px;background:rgba(8,18,15,.6)}
+  .spec .k{font:9.5px/1 ui-monospace,monospace;letter-spacing:.2em;color:#3d7d6d;margin-bottom:9px}
+  .spec .v{font-size:12px;color:#a9cdc2;line-height:1.75}
+  .chips{display:flex;gap:5px;margin-top:10px}
+  .chips i{width:20px;height:20px;border-radius:5px;display:block;border:1px solid rgba(255,255,255,.08)}
+
+  .avatars{display:flex;gap:26px;align-items:center;flex-wrap:wrap;padding:30px;border:1px solid var(--line);border-radius:18px;background:rgba(8,18,15,.5)}
+  .avatars .r{border-radius:50%;overflow:hidden;flex:none;box-shadow:0 0 0 1px rgba(48,232,186,.18),0 18px 40px rgba(0,0,0,.5)}
+  .avatars svg{display:block;width:100%;height:100%}
+
+  @media(max-width:900px){
+    body{padding:44px 16px 80px}
+    .trio{grid-template-columns:1fr}
+    .spec{grid-template-columns:1fr 1fr}
+    .strip{gap:20px;padding:24px 18px}
+    .hero{margin-top:34px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="kicker">Mark 05 / powered</div>
+    <h1>让它<em>亮</em>起来</h1>
+    <p>骨架依旧一刀没改。这一版把<b>仪器的刻度、光栅的切面、全息的三重印</b>压进同一枚标里，再让它通电——环在转、光沿着框跑、笔画里有东西流过。</p>
+  </header>
+
+  <div class="hero">
+    <div class="glow"></div>
+    <div class="frame" id="hero"></div>
+  </div>
+  <div class="cap" style="text-align:center">CORE 05 — 动态版 · 浏览器内实时渲染</div>
+
+  <h3 class="sec">三种发光色</h3>
+  <div class="trio" id="trio"></div>
+
+  <h3 class="sec">尺寸 / 完整版</h3>
+  <div class="strip" id="sizes"></div>
+
+  <h3 class="sec">小尺寸 / 精简版</h3>
+  <p class="note">120px 以下装饰全部退化成噪点，所以另画一套：<b>只留圆角底、一道框、一条加粗到 30 的笔画</b>，外带一层柔光。两套绘制法，一枚标志。</p>
+  <div class="strip" id="minis"></div>
+
+  <h3 class="sec">浅底 / 单色可用</h3>
+  <div class="strip light" id="lightbox"></div>
+
+  <h3 class="sec">圆形裁切 / 头像实测</h3>
+  <div class="avatars" id="avatars"></div>
+
+  <h3 class="sec">规格</h3>
+  <div class="spec">
+    <div>
+      <div class="k">SKELETON</div>
+      <div class="v">800×800 · 圆角 150 · 主笔画 18px 圆头 · 四条子路径坐标逐字沿用 base.svg</div>
+    </div>
+    <div>
+      <div class="k">LAYERS</div>
+      <div class="v">外晕 / 暗边 / 渐变主体 / 45° 光栅 / 青洋红错位 / 镜面高光 / 扫描带 / 流动粒子</div>
+    </div>
+    <div>
+      <div class="k">PALETTE</div>
+      <div class="v">AURORA 主色 #0b46c8 → #0fa8dc → #25e8b4 → #8bffd8 → #f4fffb</div>
+      <div class="chips">
+        <i style="background:#0b46c8"></i><i style="background:#0fa8dc"></i>
+        <i style="background:#25e8b4"></i><i style="background:#8bffd8"></i>
+        <i style="background:#f4fffb"></i>
+      </div>
+    </div>
+    <div>
+      <div class="k">MOTION</div>
+      <div class="v">环 30s/圈 · 扇扫 18s/圈 · 扫描带 4.4s · 呼吸 5.6s · 粒子 3.2s，全部 ≤ 0.25 不透明度</div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ───────── 骨架（原样，不许改） ───────── */
+const SK = [
+  'M318 260q-25 0-10-17l14-10',
+  'M308 260h115q70 0 102 30 32 29 8 67-18 28-51 54L250 528',
+  'M365 321v73m0 55v73',
+  'M470 427q25 17 25 46v112q0 27-28 27h-91q-42 0-62-22'
+];
+
+const P = (attrs) =>
+  `<g fill="none" stroke-linecap="round" stroke-linejoin="round" ${attrs}>` +
+  SK.map((d) => `<path d="${d}"/>`).join('') + '</g>';
+
+const pol = (r, deg, cx = 400, cy = 400) => {
+  const t = ((deg - 90) * Math.PI) / 180;
+  return [+(cx + Math.cos(t) * r).toFixed(1), +(cy + Math.sin(t) * r).toFixed(1)];
+};
+
+/* ───────── 配色 ───────── */
+const PALS = {
+  aurora: {
+    key: 'aurora', en: 'AURORA', cn: '极光',
+    bg0: '#0b211b', bg1: '#03080a',
+    c1: '#0b46c8', c2: '#0fa8dc', c3: '#25e8b4', c4: '#7bf3cb', c5: '#d9fff3',
+    glow: '#2ff0bd', ring: '#2ee6b5', dim: '#5a9d8b', accent: '#7dffe0',
+    edge: '#04100d', cyan: '#00d6ff', mag: '#ff2f9a', spark: '#eafff8'
+  },
+  magma: {
+    key: 'magma', en: 'MAGMA', cn: '熔金',
+    bg0: '#20100c', bg1: '#0a0405',
+    c1: '#5c1180', c2: '#c81a5f', c3: '#ff7a2f', c4: '#ffc247', c5: '#ffeec4',
+    glow: '#ff8a3d', ring: '#ff9a62', dim: '#a06a55', accent: '#ffcf9a',
+    edge: '#140406', cyan: '#ff2f6a', mag: '#ffc23d', spark: '#fff4dc'
+  },
+  uv: {
+    key: 'uv', en: 'ULTRAVIOLET', cn: '紫外',
+    bg0: '#130c2a', bg1: '#050310',
+    c1: '#3a1ecc', c2: '#7b2ff0', c3: '#c26bff', c4: '#7cf0dc', c5: '#d4fff6',
+    glow: '#9a5cff', ring: '#b07dff', dim: '#7a67ad', accent: '#d9b8ff',
+    edge: '#0a0618', cyan: '#00ffd0', mag: '#ff3fd0', spark: '#f0fffa'
+  }
+};
+
+/* ───────── 零件 ───────── */
+function tickRing(u, pal, compact) {
+  let minor = '', mid = '', major = '';
+  const step = compact ? 15 : 3;
+  for (let a = 0; a < 360; a += step) {
+    const big = a % 45 === 0, md = !big && a % 15 === 0;
+    const len = big ? (compact ? 22 : 18) : md ? 10 : 4.5;
+    const [x1, y1] = pol(334, a);
+    const [x2, y2] = pol(334 + len, a);
+    const seg = `M${x1} ${y1}L${x2} ${y2}`;
+    if (big) major += seg; else if (md) mid += seg; else minor += seg;
+  }
+  return `<g fill="none">
+    <path d="${minor}" stroke="${pal.ring}" stroke-width=".9" stroke-opacity=".3"/>
+    <path d="${mid}" stroke="${pal.ring}" stroke-width="1.3" stroke-opacity=".5"/>
+    <path d="${major}" stroke="${pal.accent}" stroke-width="2.2" stroke-opacity=".82"/>
+  </g>`;
+}
+
+function corona(pal) {
+  let short = '', long = '';
+  for (let a = 0; a < 360; a += 9) {
+    const isLong = a % 45 === 0;
+    const [x1, y1] = pol(206, a);
+    const [x2, y2] = pol(isLong ? 268 : 236, a);
+    const seg = `M${x1} ${y1}L${x2} ${y2}`;
+    if (isLong) long += seg; else short += seg;
+  }
+  return `<g fill="none">
+    <path d="${short}" stroke="${pal.ring}" stroke-width="1" stroke-opacity=".14"/>
+    <path d="${long}" stroke="${pal.accent}" stroke-width="1.4" stroke-opacity=".24"/>
+  </g>`;
+}
+
+/* 框内同心圆：把中间撑成一台标靶 */
+function target(pal) {
+  return `<g fill="none" stroke="${pal.ring}">
+    <circle cx="400" cy="400" r="150" stroke-width="1" stroke-opacity=".13"/>
+    <circle cx="400" cy="400" r="196" stroke-width="1" stroke-opacity=".09"/>
+    <circle cx="400" cy="400" r="240" stroke-width="1" stroke-opacity=".06"/>
+  </g>`;
+}
+
+/* 框外点环：细碎刻度，转起来像编码盘 */
+function dotRing(pal, u) {
+  return `<g class="${u}-spin" fill="none" stroke="${pal.accent}">
+    <circle cx="400" cy="400" r="292" stroke-width="2" stroke-opacity=".32" stroke-dasharray="2 19"/>
+  </g>`;
+}
+
+function polarGrid(pal) {
+  let rings = '';
+  for (let r = 120; r <= 320; r += 40) {
+    rings += `<circle cx="400" cy="400" r="${r}"/>`;
+  }
+  let rays = '';
+  for (let a = 0; a < 360; a += 15) {
+    const [x1, y1] = pol(110, a);
+    const [x2, y2] = pol(330, a);
+    rays += `M${x1} ${y1}L${x2} ${y2}`;
+  }
+  return `<g fill="none" stroke="${pal.ring}" stroke-width="1" stroke-opacity=".07">
+    ${rings}<path d="${rays}"/>
+  </g>`;
+}
+
+function sweepFan(pal) {
+  let out = '';
+  for (let i = 0; i < 14; i += 1) {
+    const a0 = -7 + i * 3.4, a1 = a0 + 3.5;
+    const [x0, y0] = pol(342, a0);
+    const [x1, y1] = pol(342, a1);
+    const o = (0.30 * Math.pow(1 - i / 14, 1.6)).toFixed(3);
+    out += `<path d="M400 400L${x0} ${y0}A342 342 0 0 1 ${x1} ${y1}Z" fill="${pal.accent}" opacity="${o}"/>`;
+  }
+  return out;
+}
+
+function orbitArcs(pal, u) {
+  const seg = (a0, a1, r = 316) => {
+    const [x0, y0] = pol(r, a0);
+    const [x1, y1] = pol(r, a1);
+    return `M${x0} ${y0}A${r} ${r} 0 0 1 ${x1} ${y1}`;
+  };
+  return `<g fill="none" stroke="${pal.accent}" stroke-width="2" stroke-opacity=".7" clip-path="url(#${u}-clip)">
+    <path d="${seg(-13, 13)}"/><path d="${seg(77, 103)}"/>
+    <path d="${seg(167, 193)}"/><path d="${seg(257, 283)}"/>
+  </g>`;
+}
+
+function frameLayer(pal, u) {
+  const c = pal.ring;
+  return `
+  <rect x="150" y="185" width="500" height="430" fill="none" stroke="${c}" stroke-opacity=".4" stroke-width="1.4"/>
+  <rect x="166" y="201" width="468" height="398" fill="none" stroke="${c}" stroke-opacity=".10" stroke-width="1"/>
+  <path d="M150 196V150H196M604 150H650V196M650 604V650H604M196 650H150V604"
+    fill="none" stroke="${pal.accent}" stroke-width="3" stroke-opacity=".8" stroke-linecap="square"/>
+  <path d="M166 208V166H208M592 166H634V208M634 592V634H592M208 634H166V592"
+    fill="none" stroke="${c}" stroke-width="1.6" stroke-opacity=".35"/>
+  <path d="M394 150L400 138L406 150M394 650L400 662L406 650M150 394L138 400L150 406M650 394L662 400L650 406"
+    fill="none" stroke="${pal.accent}" stroke-width="1.6" stroke-opacity=".55"/>
+  <rect x="154" y="189" width="492" height="422" fill="none" stroke="${pal.accent}"
+    stroke-width="2" stroke-opacity=".85" stroke-dasharray="92 1736"
+    class="${u}-flowline" filter="url(#${u}-b3)"/>`;
+}
+
+function radarHUD(pal) {
+  const dim = pal.dim;
+  const mono = 'ui-monospace,Consolas,monospace';
+  return `
+  <g font-family="${mono}">
+    <text x="150" y="124" font-size="14" letter-spacing="3" fill="${dim}">DTJ / CORE 05</text>
+    <text x="650" y="124" text-anchor="end" font-size="12" letter-spacing="3.2" fill="${dim}">800 × 800</text>
+    <text x="166" y="228" font-size="11" letter-spacing="2" fill="${pal.accent}" fill-opacity=".5">4 PATHS · 532nm</text>
+    <text x="634" y="228" text-anchor="end" font-size="11" letter-spacing="2" fill="${pal.accent}" fill-opacity=".5">I/I₀ 0.500</text>
+  </g>
+`;
+}
+
+/* ───────── 完整版 ───────── */
+function flagship(u, pal, opt = {}) {
+  const compact = !!opt.compact;
+  const id = (n) => `#${u}-${n}`;
+  const st = `
+  @keyframes ${u}-spin{to{transform:rotate(360deg)}}
+  @keyframes ${u}-swp{to{transform:rotate(360deg)}}
+  @keyframes ${u}-br{0%,100%{opacity:.55}50%{opacity:1}}
+  @keyframes ${u}-scan{0%{transform:translateY(-70px)}100%{transform:translateY(470px)}}
+  @keyframes ${u}-flow{to{stroke-dashoffset:-184}}
+  @keyframes ${u}-fl{to{stroke-dashoffset:-1860}}
+  .${u}-spin{transform-origin:400px 400px;animation:${u}-spin 34s linear infinite}
+  .${u}-swp{transform-origin:400px 400px;animation:${u}-swp 18s linear infinite}
+  .${u}-br{animation:${u}-br 5.6s ease-in-out infinite}
+  .${u}-scan{animation:${u}-scan 4.4s ease-in-out infinite}
+  .${u}-flow{animation:${u}-flow 3.2s linear infinite}
+  .${u}-flowline{animation:${u}-fl 7s linear infinite}
+  @media (prefers-reduced-motion: reduce){
+    .${u}-spin,.${u}-swp,.${u}-br,.${u}-scan,.${u}-flow,.${u}-flowline{animation:none}
+  }`;
+
+  const dot = `<circle cx="1.4" cy="1.4" r="1.2" fill="${pal.ring}"/>`;
+
+  return `<svg viewBox="0 0 800 800" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="DTJ mark 05">
+  <style>${st}</style>
+  <defs>
+    <linearGradient id="${u}-g" gradientUnits="userSpaceOnUse" x1="250" y1="602" x2="548" y2="266">
+      <stop offset="0" stop-color="${pal.c1}"/>
+      <stop offset=".22" stop-color="${pal.c2}"/>
+      <stop offset=".52" stop-color="${pal.c3}"/>
+      <stop offset=".80" stop-color="${pal.c4}"/>
+      <stop offset="1" stop-color="${pal.c5}"/>
+    </linearGradient>
+
+    <radialGradient id="${u}-bg" cx="50%" cy="34%" r="78%">
+      <stop offset="0" stop-color="${pal.bg0}"/>
+      <stop offset="1" stop-color="${pal.bg1}"/>
+    </radialGradient>
+    <radialGradient id="${u}-vig" cx="50%" cy="48%" r="74%">
+      <stop offset=".44" stop-color="#000" stop-opacity="0"/>
+      <stop offset="1" stop-color="#000" stop-opacity=".38"/>
+    </radialGradient>
+    <radialGradient id="${u}-core" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="${pal.spark}" stop-opacity=".95"/>
+      <stop offset=".45" stop-color="${pal.c4}" stop-opacity=".45"/>
+      <stop offset="1" stop-color="${pal.c3}" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="${u}-rim" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="800" y2="800">
+      <stop offset="0" stop-color="${pal.accent}" stop-opacity=".45"/>
+      <stop offset=".42" stop-color="${pal.accent}" stop-opacity=".04"/>
+      <stop offset=".72" stop-color="${pal.c2}" stop-opacity=".18"/>
+      <stop offset="1" stop-color="${pal.c3}" stop-opacity=".30"/>
+    </linearGradient>
+    <linearGradient id="${u}-scan" gradientUnits="userSpaceOnUse" x1="0" y1="176" x2="0" y2="250">
+      <stop offset="0" stop-color="${pal.spark}" stop-opacity="0"/>
+      <stop offset=".5" stop-color="${pal.spark}" stop-opacity=".55"/>
+      <stop offset="1" stop-color="${pal.spark}" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="${u}-key" cx="16%" cy="10%" r="62%">
+      <stop offset="0" stop-color="${pal.c4}" stop-opacity=".12"/>
+      <stop offset="1" stop-color="${pal.c4}" stop-opacity="0"/>
+    </radialGradient>
+
+    <filter id="${u}-b46" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="26"/>
+    </filter>
+    <filter id="${u}-b14" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="9"/>
+    </filter>
+    <filter id="${u}-b3" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="2.4"/>
+    </filter>
+
+    <pattern id="${u}-dots" width="22" height="22" patternUnits="userSpaceOnUse">${dot}</pattern>
+    <pattern id="${u}-stripe" width="11" height="11" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="11" height="11" fill="none"/>
+      <rect width="4.4" height="11" fill="${pal.spark}" fill-opacity=".85"/>
+    </pattern>
+
+    <clipPath id="${u}-clip"><rect width="800" height="800" rx="150"/></clipPath>
+
+    <mask id="${u}-fade" maskUnits="userSpaceOnUse" x="0" y="0" width="800" height="800">
+      <radialGradient id="${u}-fadeg" cx="400" cy="400" r="300" gradientUnits="userSpaceOnUse">
+        <stop offset=".44" stop-color="#000"/>
+        <stop offset=".62" stop-color="#fff"/>
+        <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+      </radialGradient>
+      <rect width="800" height="800" fill="url(#${u}-fadeg)"/>
+    </mask>
+
+    <mask id="${u}-sm" maskUnits="userSpaceOnUse" x="0" y="0" width="800" height="800">
+      ${P(`stroke="#fff" stroke-width="25"`)}
+    </mask>
+  </defs>
+
+  <g clip-path="url(#${u}-clip)">
+    <rect width="800" height="800" fill="url(#${u}-bg)"/>
+    <rect width="800" height="800" fill="url(#${u}-dots)" opacity=".055"/>
+    <rect width="800" height="800" fill="url(#${u}-key)"/>
+    <g fill="${pal.accent}">
+      <circle cx="196" cy="238" r="2.4" opacity=".5"/>
+      <circle cx="626" cy="512" r="2.8" opacity=".45"/>
+      <circle cx="252" cy="618" r="2" opacity=".4"/>
+      <circle cx="606" cy="206" r="1.8" opacity=".45"/>
+      <circle cx="704" cy="332" r="1.6" opacity=".35"/>
+      <circle cx="150" cy="470" r="1.7" opacity=".3"/>
+      <circle cx="470" cy="152" r="1.6" opacity=".3"/>
+      <circle cx="330" cy="672" r="1.8" opacity=".3"/>
+    </g>
+    ${polarGrid(pal)}
+    ${target(pal)}
+
+    <g mask="url(#${u}-fade)">${compact ? '' : corona(pal)}</g>
+    ${compact ? '' : dotRing(pal, u)}
+
+    ${tickRing(u, pal, compact)}
+
+    <g class="${u}-spin">${orbitArcs(pal, u)}</g>
+
+    ${compact ? '' : frameLayer(pal, u)}
+    ${compact ? '' : radarHUD(pal)}
+
+    <!-- 光晕 -->
+    <g class="${u}-br" opacity=".55">
+      ${P(`stroke="${pal.glow}" stroke-width="46" stroke-opacity=".20" filter="url(#${u}-b46)"`)}
+    </g>
+    ${P(`stroke="${pal.glow}" stroke-width="27" stroke-opacity=".30" filter="url(#${u}-b14)"`)}
+
+    <!-- 近距亮晕 -->
+    ${P(`stroke="${pal.accent}" stroke-width="30" stroke-opacity=".26" filter="url(#${u}-b14)"`)}
+
+    <!-- 锐边：笔画的霓虹外缘 -->
+    ${P(`stroke="${pal.accent}" stroke-width="20.6" stroke-opacity=".5" filter="url(#${u}-b3)"`)}
+
+    <!-- 暗边：把笔画从光里抠出来 -->
+    ${P(`stroke="${pal.edge}" stroke-width="21.6" stroke-opacity=".55"`)}
+
+    <!-- 彩边错位 -->
+    <g opacity=".10" filter="url(#${u}-b3)">
+      <g transform="translate(-2,-2)">${P(`stroke="${pal.cyan}" stroke-width="18.4"`)}</g>
+      <g transform="translate(2,2)">${P(`stroke="${pal.mag}" stroke-width="18.4"`)}</g>
+    </g>
+
+    <!-- 主体 -->
+    ${P(`stroke="url(#${u}-g)" stroke-width="18"`)}
+
+    <!-- 45° 光栅 -->
+    ${P(`stroke="url(#${u}-stripe)" stroke-width="18" stroke-opacity=".14"`)}
+
+    <!-- 内芯灯管 -->
+    ${P(`stroke="#ffffff" stroke-width="8.5" stroke-opacity=".11" filter="url(#${u}-b3)"`)}
+
+    <!-- 镜面高光 -->
+    <g transform="translate(-1.9,-1.9)" filter="url(#${u}-b3)">
+      ${P(`stroke="#ffffff" stroke-width="4.4" stroke-opacity=".34"`)}
+    </g>
+    <g transform="translate(2.4,2.4)">
+      ${P(`stroke="${pal.spark}" stroke-width="1.7" stroke-opacity=".22"`)}
+    </g>
+
+    <!-- 端点光斑 -->
+    <g opacity=".8">
+      <circle cx="318" cy="260" r="17" fill="url(#${u}-core)"/>
+      <circle cx="314" cy="590" r="19" fill="url(#${u}-core)"/>
+      <circle cx="365" cy="449" r="12" fill="url(#${u}-core)" opacity=".7"/>
+    </g>
+
+    <!-- 笔画内扫描带 -->
+    <g mask="url(#${u}-sm)">
+      <g class="${u}-scan">
+        <rect x="180" y="176" width="460" height="250" fill="url(#${u}-scan)" opacity=".9"/>
+      </g>
+    </g>
+
+    <!-- 流动粒子 -->
+    <g fill="none" stroke="${pal.spark}" stroke-width="2.4" stroke-linecap="round"
+       stroke-dasharray="0.01 68" opacity=".45">
+      <path class="${u}-flow" d="${SK[1]}"/>
+      <path class="${u}-flow" d="${SK[3]}" style="animation-delay:-1.1s"/>
+      <path class="${u}-flow" d="${SK[2]}" style="animation-delay:-2.2s"/>
+    </g>
+
+    <!-- 边缘内发光 + 暗角 -->
+    <rect x="1.4" y="1.4" width="797.2" height="797.2" rx="149" fill="none"
+      stroke="url(#${u}-rim)" stroke-width="2.6"/>
+    <rect width="800" height="800" fill="url(#${u}-vig)"/>
+  </g>
+</svg>`;
+}
+
+/* ───────── 精简版 ───────── */
+function buildMini(u, pal, opt = {}) {
+  return `<svg viewBox="0 0 800 800" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="${u}-g" gradientUnits="userSpaceOnUse" x1="250" y1="602" x2="548" y2="266">
+      <stop offset="0" stop-color="${pal.c2}"/><stop offset=".38" stop-color="${pal.c3}"/>
+      <stop offset=".78" stop-color="${pal.c4}"/><stop offset="1" stop-color="${pal.c5}"/>
+    </linearGradient>
+    <filter id="${u}-b" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="14"/>
+    </filter>
+  </defs>
+  <rect width="800" height="800" rx="150" fill="${pal.bg1}"/>
+  ${P(`stroke="${pal.glow}" stroke-width="36" stroke-opacity=".26" filter="url(#${u}-b)"`)}
+  ${opt.noFrame ? '' : `<rect x="132" y="167" width="536" height="466" fill="none" stroke="${pal.ring}"
+    stroke-opacity=".24" stroke-width="8"/>`}
+  ${P(`stroke="url(#${u}-g)" stroke-width="34"`)}
+  ${P(`stroke="#ffffff" stroke-width="4" stroke-opacity=".10"`)}
+</svg>`;
+}
+
+/* ───────── 浅底 ───────── */
+function buildLight(u, pal) {
+  return `<svg viewBox="0 0 800 800" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="${u}-g" gradientUnits="userSpaceOnUse" x1="250" y1="602" x2="548" y2="266">
+      <stop offset="0" stop-color="#062b4c"/><stop offset=".36" stop-color="#0a5c60"/>
+      <stop offset=".72" stop-color="#117a5c"/><stop offset="1" stop-color="#1b9270"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="800" rx="150" fill="#f7fbf9"/>
+  <rect x="150" y="185" width="500" height="430" fill="none" stroke="#14594a" stroke-opacity=".55" stroke-width="1.8"/>
+  <path d="M150 196V150H196M604 150H650V196M650 604V650H604M196 650H150V604"
+    fill="none" stroke="#14594a" stroke-width="3.4" stroke-linecap="square"/>
+  ${P(`stroke="url(#${u}-g)" stroke-width="22"`)}
+</svg>`;
+}
+
+/* ───────── 渲染 ───────── */
+document.getElementById('hero').innerHTML = flagship('hero', PALS.aurora);
+
+document.getElementById('trio').innerHTML = ['aurora', 'magma', 'uv'].map((k, i) => {
+  const p = PALS[k];
+  return `<div class="cell">
+    ${flagship('t' + i, p)}
+    <div class="nm"><b>${p.en}</b><span>${p.cn}</span></div>
+  </div>`;
+}).join('');
+
+const sizes = [160, 96, 64, 40, 28];
+document.getElementById('sizes').innerHTML = sizes.map((n, i) => `
+  <div>
+    <div style="width:${n}px;height:${n}px">${flagship('s' + i, PALS.aurora)}</div>
+    <div class="n">${n}</div>
+  </div>`).join('');
+
+document.getElementById('minis').innerHTML = [64, 48, 32, 24, 16].map((n, i) => `
+  <div>
+    <div style="width:${n}px;height:${n}px">${buildMini('m' + i, PALS.aurora)}</div>
+    <div class="n">${n}</div>
+  </div>`).join('');
+
+document.getElementById('lightbox').innerHTML = [132, 80, 48].map((n, i) => `
+  <div>
+    <div style="width:${n}px;height:${n}px">${buildLight('l' + i, PALS.aurora)}</div>
+    <div class="n" style="color:#7d9b90">${n}</div>
+  </div>`).join('');
+
+document.getElementById('avatars').innerHTML = [
+  [148, 'aurora'], [104, 'magma'], [72, 'uv'], [48, 'aurora']
+].map(([n, k], i) => `
+  <div class="r" style="width:${n}px;height:${n}px">${n >= 96
+    ? flagship('a' + i, PALS[k], { compact: true })
+     : buildMini('a' + i, PALS[k], { noFrame: true })}</div>`).join('');
+
+/* 导出钩子 */
+window.__mark = (palKey, kind) => {
+  const p = PALS[palKey] || PALS.aurora;
+  if (kind === 'mini') return buildMini('exp', p);
+  if (kind === 'light') return buildLight('exp', p);
+  return flagship('exp', p);
+};
+</script>
+</body>
+</html>

@@ -89,6 +89,42 @@ body.is-booting { overflow: hidden; }
 }
 @keyframes boot-bar { to { width: 100%; } }
 
+/* 左下角的自检清单：像一台老游戏机在报自己的房间号 */
+.boot-sys {
+  position: absolute; left: 26px; bottom: 26px;
+  display: grid; gap: 5px;
+  font: 9px/1.4 ui-monospace, SFMono-Regular, Consolas, monospace;
+  letter-spacing: .12em; color: #3d6d62;
+}
+.boot-sys span {
+  opacity: 0; transform: translateX(-6px);
+  animation: boot-sys-in .5s ease forwards;
+}
+.boot-sys span:nth-child(1) { animation-delay: .55s; }
+.boot-sys span:nth-child(2) { animation-delay: .85s; }
+.boot-sys span:nth-child(3) { animation-delay: 1.15s; }
+.boot-sys span:nth-child(4) { animation-delay: 1.45s; }
+.boot-sys span:nth-child(5) { animation-delay: 1.9s; }
+.boot-sys i {
+  font-style: normal; display: inline-block; width: 24px;
+  color: #2ee6a8; opacity: .65;
+}
+.boot-sys .ok { color: #8fe6c9; }
+.boot-sys .ok i { opacity: 1; }
+@keyframes boot-sys-in { to { opacity: 1; transform: none; } }
+
+/* 收尾的一下曝光：不是闪光弹，只把画面提亮 120ms */
+.boot-burst {
+  position: absolute; inset: 0; pointer-events: none; opacity: 0;
+  background: radial-gradient(circle at 50% 46%, rgba(226, 255, 250, .55), transparent 58%);
+  animation: boot-burst 1s ease-out 2.3s 1 both;
+}
+@keyframes boot-burst {
+  0% { opacity: 0; }
+  22% { opacity: .85; }
+  100% { opacity: 0; }
+}
+
 .boot-hint {
   position: absolute; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); left: 50%; transform: translateX(-50%);
   font: 9.5px/1 ui-monospace, SFMono-Regular, Consolas, monospace;
@@ -116,11 +152,22 @@ body.is-booting { overflow: hidden; }
 @media (max-width: 480px) {
   .boot-title h1 { letter-spacing: .16em; text-indent: .16em; }
   .boot-mark { width: min(462px, 84vw); }
+  .boot-sys { left: 18px; bottom: 44px; font-size: 8px; gap: 4px; }
+  .boot-sys i { width: 20px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .bm-scanbar { animation: none; }
 }
 `;
+
+// 自检清单：开机画面左边那几行小字。数字跟大厅的统计保持一致。
+const SYS_LINES = [
+  ['01', 'OPTICS · JONES CORE'],
+  ['02', 'GRAVITY · 3 STAGES'],
+  ['03', 'SONAR · 3 MAZES'],
+  ['04', 'ARCADE · 6 GAMES'],
+  ['OK', '15 GAMES READY'],
+];
 
 export function playBoot() {
   const noop = { ready() {}, skip() {}, done: Promise.resolve() };
@@ -143,12 +190,16 @@ export function playBoot() {
   root.className = 'boot';
   root.innerHTML = `
     <div class="boot-glow" aria-hidden="true"></div>
+    <div class="boot-burst" aria-hidden="true"></div>
     <div class="boot-body">
       <div class="boot-mark">${bootMark()}</div>
       <div class="boot-title">
-        <h1>${[...'偏振实验室'].map((c) => `<span>${c}</span>`).join('')}</h1>
-        <p>POLARIZATION LAB</p>
+        <h1>${[...'实验场'].map((c) => `<span>${c}</span>`).join('')}</h1>
+        <p>FIELD LAB · 09 ROOMS / 15 GAMES</p>
       </div>
+    </div>
+    <div class="boot-sys" aria-hidden="true">
+      ${SYS_LINES.map(([i, text]) => `<span${i === 'OK' ? ' class="ok"' : ''}><i>${i}</i>${text}</span>`).join('')}
     </div>
     <div class="boot-bar"><i></i></div>
     <button class="boot-skip" type="button">SKIP</button>

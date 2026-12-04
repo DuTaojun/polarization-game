@@ -1,0 +1,119 @@
+<svg viewBox="0 0 800 800" xmlns="http://www.w3.org/2000/svg" width="800" height="800">
+      <defs>
+        <linearGradient id="m1A-g" gradientUnits="userSpaceOnUse" x1="248" y1="540" x2="546" y2="282">
+      <stop offset="0" stop-color="#1560d8">
+</stop>
+      <stop offset=".18" stop-color="#13a7dc">
+</stop>
+      <stop offset=".46" stop-color="#27e6b5">
+</stop>
+      <stop offset=".74" stop-color="#8dffd8">
+</stop>
+      <stop offset="1" stop-color="#e8fff4">
+</stop>
+    </linearGradient>
+        <radialGradient id="m1A-bg" cx="50%" cy="34%" r="72%">
+          <stop offset="0" stop-color="#0d241c">
+</stop>
+<stop offset="1" stop-color="#060f0c">
+</stop>
+        </radialGradient>
+        <radialGradient id="m1A-v" cx="50%" cy="46%" r="74%">
+          <stop offset=".42" stop-color="#000" stop-opacity="0">
+</stop>
+          <stop offset="1" stop-color="#000" stop-opacity=".45">
+</stop>
+        </radialGradient>
+        <filter id="m1A-b" x="-30%" y="-30%" width="160%" height="160%">
+          <feGaussianBlur stdDeviation="20">
+</feGaussianBlur>
+        </filter>
+        <pattern id="m1A-p" width="26" height="26" patternUnits="userSpaceOnUse">
+          <circle cx="1.5" cy="1.5" r="1.3" fill="#2ee6b5">
+</circle>
+        </pattern>
+      </defs>
+      <rect width="800" height="800" rx="150" fill="url(#m1A-bg)">
+</rect>
+      <rect width="800" height="800" rx="150" fill="url(#m1A-p)" opacity=".07">
+</rect>
+      
+      <path d="M162.5 185V179M162.5 615V621M175.0 185V179M175.0 615V621M187.5 185V179M187.5 615V621M200.0 185V179M200.0 615V621M225.0 185V179M225.0 615V621M237.5 185V179M237.5 615V621M250.0 185V179M250.0 615V621M262.5 185V179M262.5 615V621M287.5 185V179M287.5 615V621M300.0 185V179M300.0 615V621M312.5 185V179M312.5 615V621M325.0 185V179M325.0 615V621M350.0 185V179M350.0 615V621M362.5 185V179M362.5 615V621M375.0 185V179M375.0 615V621M387.5 185V179M387.5 615V621M412.5 185V179M412.5 615V621M425.0 185V179M425.0 615V621M437.5 185V179M437.5 615V621M450.0 185V179M450.0 615V621M475.0 185V179M475.0 615V621M487.5 185V179M487.5 615V621M500.0 185V179M500.0 615V621M512.5 185V179M512.5 615V621M537.5 185V179M537.5 615V621M550.0 185V179M550.0 615V621M562.5 185V179M562.5 615V621M575.0 185V179M575.0 615V621M600.0 185V179M600.0 615V621M612.5 185V179M612.5 615V621M625.0 185V179M625.0 615V621M637.5 185V179M637.5 615V621M150 197.6H144M650 197.6H656M150 210.3H144M650 210.3H656M150 222.9H144M650 222.9H656M150 235.6H144M650 235.6H656M150 260.9H144M650 260.9H656M150 273.5H144M650 273.5H656M150 286.2H144M650 286.2H656M150 298.8H144M650 298.8H656M150 324.1H144M650 324.1H656M150 336.8H144M650 336.8H656M150 349.4H144M650 349.4H656M150 362.1H144M650 362.1H656M150 387.4H144M650 387.4H656M150 400.0H144M650 400.0H656M150 412.6H144M650 412.6H656M150 425.3H144M650 425.3H656M150 450.6H144M650 450.6H656M150 463.2H144M650 463.2H656M150 475.9H144M650 475.9H656M150 488.5H144M650 488.5H656M150 513.8H144M650 513.8H656M150 526.5H144M650 526.5H656M150 539.1H144M650 539.1H656M150 551.8H144M650 551.8H656M150 577.1H144M650 577.1H656M150 589.7H144M650 589.7H656M150 602.4H144M650 602.4H656M150 615.0H144M650 615.0H656" stroke="#2ee6b5" stroke-opacity=".26" stroke-width="1.1">
+</path>
+      <path d="M150.0 185V172M150.0 615V628M212.5 185V172M212.5 615V628M275.0 185V172M275.0 615V628M337.5 185V172M337.5 615V628M400.0 185V172M400.0 615V628M462.5 185V172M462.5 615V628M525.0 185V172M525.0 615V628M587.5 185V172M587.5 615V628M650.0 185V172M650.0 615V628M150 185.0H137M650 185.0H663M150 248.2H137M650 248.2H663M150 311.5H137M650 311.5H663M150 374.7H137M650 374.7H663M150 437.9H137M650 437.9H663M150 501.2H137M650 501.2H663M150 564.4H137M650 564.4H663" stroke="#5affcd" stroke-opacity=".5" stroke-width="1.8">
+</path>
+      <rect x="150" y="185" width="500" height="430" fill="none" stroke="#1db887" stroke-opacity=".3" stroke-width="1.5">
+</rect>
+      <rect x="163" y="198" width="474" height="404" fill="none" stroke="#1db887" stroke-opacity=".12" stroke-width="1">
+</rect>
+      <path d="M174 214h20m412 0h20M174 586h20m412 0h20M174 214v20m0 352v20m452-392v20m0 352v20" stroke="#5affcd" stroke-width="2.6" stroke-opacity=".65" fill="none">
+</path>
+      <text x="150" y="164" font-family="ui-monospace,Consolas,monospace" font-size="9.5" letter-spacing="3.4" fill="#3f8b78">DTJ — 04 / 800</text>
+      <text x="650" y="164" text-anchor="end" font-family="ui-monospace,Consolas,monospace" font-size="9.5" letter-spacing="3.4" fill="#3f8b78">GRID 40 × 34</text>
+      <text x="646" y="534" text-anchor="end" font-family="ui-monospace,Consolas,monospace" font-size="9.2" letter-spacing="1.6" fill="#4d9f8a">
+        <tspan x="646" dy="0">I / I₀   0.500</tspan>
+        <tspan x="646" dy="18">θ        22.5°</tspan>
+        <tspan x="646" dy="18">Δ        −4.80 dB</tspan>
+        <tspan x="646" dy="18">p        0.860</tspan>
+      </text>
+      
+      <g>
+        <path d="M318 260H214V214" fill="none" stroke="#2f8a76" stroke-width="1.3" stroke-opacity=".85">
+</path>
+        <path d="M208 214h12" stroke="#5affcd" stroke-width="1.3" stroke-opacity=".7">
+</path>
+        <circle cx="318" cy="260" r="4.4" fill="none" stroke="#5affcd" stroke-width="1.3" stroke-opacity=".8">
+</circle>
+        <text x="214" y="204" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="17" letter-spacing="2" fill="#54b89b" fill-opacity=".85">T</text>
+      </g>
+      <g>
+        <path d="M525 290H614V250" fill="none" stroke="#2f8a76" stroke-width="1.3" stroke-opacity=".85">
+</path>
+        <path d="M608 250h12" stroke="#5affcd" stroke-width="1.3" stroke-opacity=".7">
+</path>
+        <circle cx="525" cy="290" r="4.4" fill="none" stroke="#5affcd" stroke-width="1.3" stroke-opacity=".8">
+</circle>
+        <text x="614" y="240" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="17" letter-spacing="2" fill="#54b89b" fill-opacity=".85">D</text>
+      </g>
+      <g>
+        <path d="M314 590H252V640" fill="none" stroke="#2f8a76" stroke-width="1.3" stroke-opacity=".85">
+</path>
+        <path d="M246 640h12" stroke="#5affcd" stroke-width="1.3" stroke-opacity=".7">
+</path>
+        <circle cx="314" cy="590" r="4.4" fill="none" stroke="#5affcd" stroke-width="1.3" stroke-opacity=".8">
+</circle>
+        <text x="252" y="662" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="17" letter-spacing="2" fill="#54b89b" fill-opacity=".85">J</text>
+      </g>
+      <g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="#16d9a0" stroke-width="38" stroke-opacity=".16" filter="url(#m1A-b)">
+<path d="M318 260q-25 0-10-17l14-10">
+</path>
+<path d="M308 260h115q70 0 102 30 32 29 8 67-18 28-51 54L250 528">
+</path>
+<path d="M365 321v73m0 55v73">
+</path>
+<path d="M470 427q25 17 25 46v112q0 27-28 27h-91q-42 0-62-22">
+</path>
+</g>
+      <g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="url(#m1A-g)" stroke-width="18">
+<path d="M318 260q-25 0-10-17l14-10">
+</path>
+<path d="M308 260h115q70 0 102 30 32 29 8 67-18 28-51 54L250 528">
+</path>
+<path d="M365 321v73m0 55v73">
+</path>
+<path d="M470 427q25 17 25 46v112q0 27-28 27h-91q-42 0-62-22">
+</path>
+</g>
+      <g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="#f4fffb" stroke-width="4" stroke-opacity=".38">
+<path d="M318 260q-25 0-10-17l14-10">
+</path>
+<path d="M308 260h115q70 0 102 30 32 29 8 67-18 28-51 54L250 528">
+</path>
+<path d="M365 321v73m0 55v73">
+</path>
+<path d="M470 427q25 17 25 46v112q0 27-28 27h-91q-42 0-62-22">
+</path>
+</g>
+      <rect width="800" height="800" rx="150" fill="url(#m1A-v)">
+</rect>
+    </svg>

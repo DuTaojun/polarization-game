@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>偏振之门 · 标志 v2 · DTJ 合体</title>
+<style>
+  :root {
+    --ink: #edf3ff;
+    --dim: #7d8aa8;
+    --line: rgba(124, 168, 255, .16);
+    --cyan: #5ce1ff;
+    --violet: #b98cff;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 44px 32px 76px;
+    background:
+      radial-gradient(70% 40% at 50% -6%, rgba(92, 225, 255, .09), transparent 70%),
+      radial-gradient(50% 34% at 82% 8%, rgba(185, 140, 255, .07), transparent 70%),
+      #04070d;
+    color: var(--ink);
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 920px; margin: 0 auto; }
+  .eyebrow {
+    font-family: ui-monospace, Consolas, monospace;
+    font-size: 10.5px; letter-spacing: .24em; color: var(--cyan); text-transform: uppercase;
+  }
+  h1 { margin: 12px 0 8px; font-size: 24px; font-weight: 600; letter-spacing: -.01em; }
+  .lede { margin: 0 0 8px; font-size: 13.5px; line-height: 1.95; color: #98a5c4; max-width: 660px; }
+  .lede b { color: #dbe8ff; font-weight: 600; }
+  .letters {
+    display: flex; gap: 10px; margin: 18px 0 34px;
+    font-family: ui-monospace, Consolas, monospace; font-size: 11px; letter-spacing: .16em;
+  }
+  .letters span {
+    padding: 5px 10px; border-radius: 6px; color: #9fc7ff;
+    border: 1px solid rgba(92, 225, 255, .22); background: rgba(92, 225, 255, .05);
+  }
+
+  .card {
+    display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 30px;
+    align-items: center; margin-bottom: 18px; padding: 26px 28px;
+    border-radius: 16px; border: 1px solid var(--line);
+    background: linear-gradient(150deg, rgba(14, 21, 38, .8), rgba(6, 10, 18, .9));
+  }
+  .card .stage {
+    display: flex; align-items: center; justify-content: center;
+    height: 200px; border-radius: 12px;
+    background:
+      repeating-linear-gradient(0deg, rgba(92,225,255,.03) 0 1px, transparent 1px 4px),
+      #03060c;
+    border: 1px solid rgba(92, 225, 255, .1);
+  }
+  .card .stage svg { width: 128px; height: 128px; }
+  .card h2 { margin: 0 0 6px; font-size: 16px; font-weight: 600; letter-spacing: .02em; }
+  .card .tag {
+    display: inline-block; margin-bottom: 12px; padding: 2px 8px; border-radius: 4px;
+    font-family: ui-monospace, Consolas, monospace; font-size: 10px; letter-spacing: .14em;
+    color: #8fd3ff; background: rgba(92, 225, 255, .1);
+  }
+  .card p { margin: 0 0 14px; font-size: 13px; line-height: 1.9; color: #93a0bf; }
+  .card p b { color: #dce9ff; font-weight: 600; }
+  .sizes { display: flex; align-items: flex-end; gap: 22px; }
+  .sizes > div { display: flex; flex-direction: column; align-items: center; gap: 7px; }
+  .sizes i { font-style: normal; font-family: ui-monospace, Consolas, monospace; font-size: 9.5px; color: #5d6b88; }
+
+  .boot { margin-top: 30px; padding: 26px 28px; border-radius: 16px; border: 1px solid var(--line); }
+  .boot h2 { margin: 0 0 4px; font-size: 15px; font-weight: 600; }
+  .boot .sub { margin: 0 0 18px; font-size: 12.5px; color: #7f8cab; }
+  .bootRow { display: flex; gap: 26px; align-items: center; flex-wrap: wrap; }
+  .crt {
+    position: relative; flex: 0 0 300px; height: 190px; border-radius: 10px; overflow: hidden;
+    background: #010408; border: 1px solid rgba(92, 225, 255, .16);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .crt svg { width: 118px; height: 118px; }
+  .crt::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: repeating-linear-gradient(180deg, rgba(0,0,0,.42) 0 1px, transparent 1px 3px);
+  }
+  .beam {
+    position: absolute; left: -10%; right: -10%; height: 46%; pointer-events: none;
+    background: linear-gradient(180deg, transparent, rgba(92, 225, 255, .08), transparent);
+    animation: sweep 2.4s linear infinite;
+  }
+  @keyframes sweep { from { top: -46%; } to { top: 100%; } }
+  .bootNote { flex: 1 1 300px; font-size: 12.5px; line-height: 1.95; color: #8b97b8; }
+  .bootNote b { color: #dbe8ff; font-weight: 600; }
+  button {
+    display: block; margin-top: 14px; padding: 9px 18px; border-radius: 8px; cursor: pointer;
+    border: 1px solid rgba(92, 225, 255, .32); background: rgba(92, 225, 255, .09);
+    color: #bfeaff; font-size: 12px; font-family: inherit; letter-spacing: .06em;
+  }
+  button:hover { background: rgba(92, 225, 255, .18); }
+
+  @media (max-width: 720px) {
+    body { padding: 26px 16px 56px; }
+    .card { grid-template-columns: 1fr; gap: 18px; padding: 20px; }
+    .card .stage { height: 170px; }
+    .crt { flex: 1 1 100%; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="eyebrow">Mark study / v2</div>
+  <h1>D · T · J 合体</h1>
+  <p class="lede">三个字母共用一副骨架：<b>顶横是 T</b>，左右两道竖与弧撑出 <b>D</b>，底部那条向左回勾的尾巴是 <b>J</b>。所以它既是签名，也正好是一扇门——门框是 D，门楣是 T，门把手是 J。</p>
+  <div class="letters"><span>D — 门框</span><span>T — 门楣</span><span>J — 门把</span><span>DTJ — 署名</span></div>
+
+  <section class="card">
+    <div class="stage" data-mark="fusion"></div>
+    <div>
+      <h2>合体 · Fusion</h2>
+      <div class="tag">默认推荐</div>
+      <p>五段笔画首尾咬合，像一笔写成的。青到紫的渐变从左上压到右下，笔尖走到哪，颜色就走到哪。<b>开机时一笔画完</b>，最适合做启动动画。</p>
+      <div class="sizes">
+        <div><span data-mark="fusion" data-size="48"></span><i>48</i></div>
+        <div><span data-mark="fusion" data-size="32"></span><i>32</i></div>
+        <div><span data-mark="fusion" data-size="24"></span><i>24</i></div>
+        <div><span data-mark="fusion" data-size="16"></span><i>16</i></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="stage" data-mark="raster"></div>
+    <div>
+      <h2>光栅 · Raster</h2>
+      <div class="tag">最炫</div>
+      <p>同样的骨架，被一组 45° 细线切开——像这束光正穿过一片偏振光栅。条纹密度固定，所以放大缩小都不会糊成一团；缩到 24px 以下会换回实心版本。</p>
+      <div class="sizes">
+        <div><span data-mark="raster" data-size="48"></span><i>48</i></div>
+        <div><span data-mark="raster" data-size="32"></span><i>32</i></div>
+        <div><span data-mark="raster" data-size="24"></span><i>24</i></div>
+        <div><span data-mark="raster" data-size="16"></span><i>16</i></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="stage" data-mark="solid"></div>
+    <div>
+      <h2>负空间 · Solid</h2>
+      <div class="tag">最像图标</div>
+      <p>把字母反过来了：一块圆角实心片，字母被挖掉。远看是一枚徽章，近看才读出 D 和 J。<b>适合做应用图标和 favicon</b>，因为轮廓永远是完整的方块，不会被裁切。</p>
+      <div class="sizes">
+        <div><span data-mark="solid" data-size="48"></span><i>48</i></div>
+        <div><span data-mark="solid" data-size="32"></span><i>32</i></div>
+        <div><span data-mark="solid" data-size="24"></span><i>24</i></div>
+        <div><span data-mark="solid" data-size="16"></span><i>16</i></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="boot">
+    <h2>开机怎么长出来</h2>
+    <p class="sub">五段笔画按 D → T → J 的顺序描出，共 1.2 秒，描完停 0.2 秒再白闪进首页。</p>
+    <div class="bootRow">
+      <div class="crt">
+        <div class="beam"></div>
+        <svg id="bootMark" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round"></svg>
+      </div>
+      <div class="bootNote">
+        描边用的是渐变而不是纯色，笔尖走到哪，颜色就从青过渡到紫——<b>动画本身就能看出「光在走」</b>。
+        <button id="replay">重播</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+  const PATHS = [
+    'M9 8.6H28.5',
+    'M14.8 8.6V36',
+    'M28.5 8.6C37.6 10.8 39 16.4 39 22.3C39 28.2 37.6 33.8 28.5 36',
+    'M14.8 36H23.6',
+    'M23.6 36C23.6 39.7 22 41.8 19.3 41.1',
+  ];
+
+  let seq = 0;
+  const uid = () => 'm' + (++seq);
+
+  function mark(kind, size) {
+    const id = uid();
+    const w = size <= 20 ? 4.6 : size <= 32 ? 4.1 : 3.8;
+    const grad = `<linearGradient id="${id}g" gradientUnits="userSpaceOnUse" x1="6" y1="8" x2="42" y2="40">
+      <stop offset="0" stop-color="#4fd8ff"/><stop offset="0.48" stop-color="#8f7bff"/><stop offset="1" stop-color="#ff6bd6"/>
+    </linearGradient>`;
+    const paths = PATHS.map((d) => `<path d="${d}"/>`).join('');
+
+    const fusion = `<svg viewBox="0 0 48 48" fill="none" stroke="url(#${id}g)" stroke-width="${w}"
+      stroke-linecap="round" stroke-linejoin="round" style="filter:drop-shadow(0 0 6px rgba(92,225,255,.35))">
+      <defs>${grad}</defs>${paths}</svg>`;
+
+    if (kind === 'raster' && size > 24) {
+      return `<svg viewBox="0 0 48 48">
+        <defs>${grad}
+          <mask id="${id}m"><g fill="none" stroke="#fff" stroke-width="${w + 0.8}" stroke-linecap="round" stroke-linejoin="round">${paths}</g></mask>
+          <pattern id="${id}p" width="2.4" height="2.4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <rect width="1" height="2.4" fill="#04070d"/>
+          </pattern>
+        </defs>
+        <g mask="url(#${id}m)">
+          <rect width="48" height="48" fill="url(#${id}g)"/>
+          <rect width="48" height="48" fill="url(#${id}p)"/>
+        </g>
+      </svg>`;
+    }
+
+    if (kind === 'solid') {
+      return `<svg viewBox="0 0 48 48">
+        <defs>${grad}
+          <mask id="${id}m">
+            <rect width="48" height="48" rx="10" fill="#fff"/>
+            <g fill="none" stroke="#000" stroke-width="${w + 1.2}" stroke-linecap="round" stroke-linejoin="round">${paths}</g>
+          </mask>
+        </defs>
+        <rect width="48" height="48" rx="10" fill="url(#${id}g)" mask="url(#${id}m)"/>
+      </svg>`;
+    }
+
+    return fusion;
+  }
+
+  document.querySelectorAll('[data-mark]').forEach((el) => {
+    const kind = el.dataset.mark;
+    const size = Number(el.dataset.size || 0);
+    const px = size || null;
+    if (px) { el.style.display = 'inline-block'; el.style.width = px + 'px'; el.style.height = px + 'px'; }
+    el.innerHTML = mark(kind, px || 128);
+  });
+
+  const boot = document.getElementById('bootMark');
+  const gid = 'bootGrad';
+  boot.innerHTML = `<defs>
+      <linearGradient id="${gid}" gradientUnits="userSpaceOnUse" x1="6" y1="8" x2="42" y2="40">
+        <stop offset="0" stop-color="#4fd8ff"/><stop offset="0.5" stop-color="#8f7bff"/><stop offset="1" stop-color="#ff6bd6"/>
+      </linearGradient>
+    </defs>` + PATHS.map((d) => `<path d="${d}"/>`).join('');
+  boot.setAttribute('stroke', `url(#${gid})`);
+  boot.setAttribute('stroke-width', '3.6');
+  boot.style.filter = 'drop-shadow(0 0 8px rgba(92,225,255,.45))';
+
+  const segs = [...boot.querySelectorAll('path')];
+  function play() {
+    let at = 0.12;
+    segs.forEach((p) => {
+      const len = p.getTotalLength();
+      p.style.strokeDasharray = len;
+      p.style.strokeDashoffset = len;
+      p.style.transition = 'none';
+      p.getBoundingClientRect();
+      const dur = Math.max(0.28, len / 42);
+      p.style.transition = `stroke-dashoffset ${dur}s cubic-bezier(.32,.06,.28,1) ${at}s`;
+      p.style.strokeDashoffset = 0;
+      at += dur * 0.92;
+    });
+  }
+  document.getElementById('replay').addEventListener('click', play);
+  play();
+</script>
+</body>
+</html>

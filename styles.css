@@ -2126,33 +2126,39 @@ kbd {
 
 .zone-card.violet { --accent: var(--violet); --accent-dim: rgba(177, 140, 255, .16); }
 .zone-card.red { --accent: var(--red); --accent-dim: rgba(255, 92, 122, .15); }
+.zone-card.blue { --accent: var(--blue); --accent-dim: rgba(90, 169, 255, .15); }
 
-/* 游乐区只有两张卡：宽屏上排两列，图挪到右侧填满那块宽度，
-   不然文字只占左半，右边一整片空 */
-.zone-sec.arcade .zone-art { height: 104px; }
-.zone-sec.arcade .zone-desc { max-width: 46ch; }
-.zone-sec.arcade .zone-card h2 { font-size: 22px; }
-@media (min-width: 780px) {
-  .zone-sec.arcade .zone-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .zone-sec.arcade .zone-card { padding-right: 186px; min-height: 200px; }
-  .zone-sec.arcade .zone-art {
-    position: absolute; right: 16px; top: 50%;
-    width: 168px; height: 132px; margin: 0;
-    transform: translateY(-50%);
-  }
-  .zone-sec.arcade .zone-card:hover .zone-art {
-    transform: translateY(-50%) scale(1.03);
-  }
-  .zone-sec.arcade .zone-desc { max-width: none; }
+/* 游乐区六张卡：宽屏三列，正好两排 */
+.arcade-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 1040px) {
+  .arcade-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+@media (max-width: 640px) {
+  .arcade-grid { grid-template-columns: 1fr; }
+}
+.zone-more {
+  display: inline-block; margin-top: 10px;
+  font-size: 12px; font-weight: 600; color: var(--violet);
+  text-decoration: none; transition: color .18s, transform .18s;
+}
+.zone-more:hover { color: #d5c4ff; transform: translateX(2px); }
 
-/* ---------- 两款娱乐游戏的图例与画布比例 ---------- */
-.stack-legend, .rain-legend {
+/* 游乐区的卡不再把图绝对定位到右侧：六张卡里文字长度不一，
+   一旦图固定占 186px，窄一点的那张就会挤成三行。 */
+.zone-sec.arcade .zone-art { height: 96px; }
+.zone-sec.arcade .zone-desc { max-width: none; }
+.zone-sec.arcade .zone-card h2 { font-size: 21px; }
+.zone-sec.arcade .zone-card { min-height: 0; }
+
+/* ---------- 六款娱乐游戏的图例与画布比例 ---------- */
+.stack-legend, .rain-legend, .pulse-legend, .snap-legend, .snake-legend, .merge-legend {
   display: flex; flex-wrap: wrap; gap: 14px;
   font-size: 11.8px; color: #8e9cba;
 }
-.stack-legend span, .rain-legend span { display: inline-flex; align-items: center; }
-.stack-legend .dot, .rain-legend .dot {
+.stack-legend span, .rain-legend span, .pulse-legend span,
+.snap-legend span, .snake-legend span, .merge-legend span { display: inline-flex; align-items: center; }
+.stack-legend .dot, .rain-legend .dot, .pulse-legend .dot,
+.snap-legend .dot, .snake-legend .dot, .merge-legend .dot {
   width: 7px; height: 7px; border-radius: 50%; margin-right: 6px; display: inline-block;
 }
 .dot.perfect { background: var(--violet); box-shadow: 0 0 9px rgba(177, 140, 255, .9); }
@@ -2160,6 +2166,8 @@ kbd {
 .dot.graze { background: var(--teal); box-shadow: 0 0 9px rgba(46, 230, 168, .85); }
 .dot.orb { background: var(--amber); box-shadow: 0 0 9px rgba(255, 179, 64, .85); }
 .dot.blade { background: var(--red); box-shadow: 0 0 9px rgba(255, 92, 122, .85); }
+.dot.good { background: var(--cyan); box-shadow: 0 0 9px rgba(92, 225, 255, .85); }
+.dot.life { background: rgba(255, 120, 148, .85); box-shadow: 0 0 9px rgba(255, 92, 122, .7); }
 
 .stack-stage {
   max-width: 620px; margin: 0 auto;
@@ -2170,6 +2178,14 @@ kbd {
 }
 .rain-stage { max-width: 900px; margin: 0 auto; }
 .rain-stage canvas { aspect-ratio: 1000 / 620; }
+.pulse-stage { max-width: 900px; margin: 0 auto; }
+.pulse-stage canvas { aspect-ratio: 1000 / 620; }
+.snap-stage { max-width: 900px; margin: 0 auto; }
+.snap-stage canvas { aspect-ratio: 1000 / 620; }
+.snake-stage { max-width: 900px; margin: 0 auto; }
+.snake-stage canvas { aspect-ratio: 960 / 620; }
+.merge-stage { max-width: 560px; margin: 0 auto; }
+.merge-stage canvas { aspect-ratio: 560 / 620; }
 
 @media (max-width: 720px) {
   .stack-stage canvas { max-width: none; }
@@ -2177,4 +2193,227 @@ kbd {
   .zone-sec-head h2 { font-size: 15.5px; }
   .zone-sec.arcade .zone-card h2 { font-size: 20px; }
   .zone-sec.arcade .zone-art { height: 88px; }
+}
+
+/* ============================================================
+   童趣区：八款给小学生的小游戏
+   一套卡片 + 一条难度开关 + 八种画布比例
+   ============================================================ */
+
+.zone-sec-tag.kids {
+  color: var(--red);
+  border-color: rgba(255, 122, 162, .3);
+  background: rgba(255, 122, 162, .07);
+}
+.kids-sec .zone-sec-head p b { color: #ffc7d6; }
+
+/* ---------- 童趣区门厅：难度面板 ---------- */
+.kid-level-panel {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 20px; flex-wrap: wrap;
+  padding: 16px 20px; margin-bottom: 18px; border-radius: 16px;
+  border: 1px solid var(--line);
+  background: linear-gradient(160deg, rgba(20, 28, 48, .8), rgba(9, 13, 24, .9));
+}
+.kid-level-copy { max-width: 62ch; }
+.kid-level-tag {
+  display: inline-block; font-family: var(--mono); font-size: 10.5px;
+  letter-spacing: .16em; color: var(--teal);
+}
+.kid-level-copy p {
+  margin: 6px 0 0; font-size: 12.4px; line-height: 1.7; color: #93a1c0;
+}
+
+.kid-level {
+  display: inline-flex; padding: 3px; border-radius: 999px;
+  border: 1px solid rgba(124, 168, 255, .2);
+  background: rgba(8, 12, 22, .8);
+}
+.kid-level button {
+  border: 0; background: transparent; box-shadow: none;
+  padding: 7px 15px; border-radius: 999px;
+  font-size: 12.5px; color: #93a1c0; font-weight: 600;
+  transition: color .16s, background .16s, box-shadow .16s;
+}
+.kid-level button:hover:not(.on) { color: #dbe9ff; background: rgba(124, 168, 255, .08); box-shadow: none; }
+.kid-level button.on {
+  color: #04140f;
+  background: linear-gradient(180deg, #7df3c4, #2ee6a8);
+  box-shadow: 0 6px 18px -10px rgba(46, 230, 168, .95);
+}
+.kid-level-lg button { padding: 9px 22px; font-size: 13px; }
+
+/* ---------- 卡片 ---------- */
+.kid-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(196px, 1fr));
+  gap: 14px; margin-bottom: 20px;
+}
+.kid-card {
+  --accent: var(--cyan);
+  --accent-dim: rgba(92, 225, 255, .14);
+  position: relative; overflow: hidden; isolation: isolate;
+  display: flex; flex-direction: column;
+  padding: 14px 15px 13px; border-radius: 16px; text-decoration: none;
+  border: 1px solid var(--line);
+  background: linear-gradient(165deg, rgba(19, 27, 46, .82), rgba(8, 12, 22, .94));
+  transition: transform .2s cubic-bezier(.2, .7, .3, 1), border-color .2s, box-shadow .2s;
+}
+.kid-card::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; opacity: .75;
+  background: radial-gradient(80% 60% at 50% -10%, var(--accent-dim), transparent 64%);
+}
+.kid-card:hover, .kid-card:focus-visible {
+  transform: translateY(-4px); border-color: var(--accent);
+  box-shadow: 0 24px 54px -38px var(--accent);
+}
+.kid-card.cyan { --accent: var(--cyan); --accent-dim: rgba(92, 225, 255, .15); }
+.kid-card.teal { --accent: var(--teal); --accent-dim: rgba(46, 230, 168, .13); }
+.kid-card.amber { --accent: var(--amber); --accent-dim: rgba(255, 179, 64, .14); }
+.kid-card.violet { --accent: var(--violet); --accent-dim: rgba(177, 140, 255, .15); }
+.kid-card.red { --accent: #ff7aa2; --accent-dim: rgba(255, 122, 162, .14); }
+.kid-card.blue { --accent: var(--blue); --accent-dim: rgba(90, 169, 255, .14); }
+
+.kid-index {
+  position: absolute; right: 14px; top: 12px;
+  font-family: var(--mono); font-size: 10px; letter-spacing: .1em;
+  color: var(--accent); opacity: .5;
+}
+.kid-art { height: 66px; margin: 2px 0 4px; opacity: .9; transition: transform .3s, opacity .2s; }
+.kid-art svg { width: 100%; height: 100%; display: block; }
+.kid-card:hover .kid-art { transform: translateY(-2px) scale(1.03); opacity: 1; }
+.kid-card h2 {
+  margin: 2px 0 4px; font-size: 16px; font-weight: 680;
+  color: #f2f8ff; letter-spacing: -.01em;
+}
+.kid-line {
+  margin: 0; font-size: 11.4px; line-height: 1.6; color: #94a3c1;
+  min-height: 2.6em;
+}
+.kid-foot {
+  margin-top: 10px; display: flex; align-items: center; justify-content: space-between;
+  gap: 8px; padding-top: 9px; border-top: 1px dashed rgba(124, 168, 255, .13);
+}
+.kid-verb {
+  flex: 0 0 auto; width: 24px; height: 24px; border-radius: 50%;
+  display: grid; place-items: center;
+  font-size: 12px; font-weight: 700; color: var(--accent);
+  border: 1px solid var(--accent-dim); background: var(--accent-dim);
+}
+.kid-record {
+  font-family: var(--mono); font-size: 10px; color: #7f90b0;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+/* ---------- 游戏页共用的操作条 ---------- */
+.kid-legend { display: flex; flex-wrap: wrap; gap: 12px; }
+.kid-chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 11.4px; color: #93a1c0;
+}
+.kid-chip .dot {
+  width: 7px; height: 7px; border-radius: 50%; flex: 0 0 auto;
+}
+.dot.mole { background: #d79a72; box-shadow: 0 0 8px rgba(215, 154, 114, .8); }
+.dot.bomb { background: #ff5c7a; box-shadow: 0 0 8px rgba(255, 92, 122, .85); }
+.dot.heart { background: #ff7a8e; box-shadow: 0 0 8px rgba(255, 122, 142, .8); }
+.dot.fruit { background: #ffb340; box-shadow: 0 0 8px rgba(255, 179, 64, .8); }
+.dot.grape { background: var(--violet); box-shadow: 0 0 8px rgba(177, 140, 255, .8); }
+.dot.hop { background: var(--teal); box-shadow: 0 0 8px rgba(46, 230, 168, .8); }
+.dot.tile { background: #ff8a5c; box-shadow: 0 0 8px rgba(255, 138, 92, .8); }
+.dot.pair { background: #4ee0b0; box-shadow: 0 0 8px rgba(78, 224, 176, .8); }
+.dot.gentle { background: #ffd166; box-shadow: 0 0 8px rgba(255, 209, 102, .8); }
+.dot.idle { background: #7f90b0; }
+.dot.candy { background: #ff7aa2; box-shadow: 0 0 8px rgba(255, 122, 162, .8); }
+.kid-noluck {
+  font-size: 11.5px; color: #7f90b0;
+  padding: 6px 10px; border-radius: 999px;
+  border: 1px dashed rgba(124, 168, 255, .2);
+}
+
+.kid-head h1 { font-size: 27px; }
+.kid-head p { max-width: 70ch; }
+
+/* 跟弹 / 自由弹的切换 */
+.kid-modes {
+  display: inline-flex; padding: 3px; border-radius: 999px;
+  border: 1px solid rgba(124, 168, 255, .2);
+  background: rgba(8, 12, 22, .8);
+}
+.kid-modes button {
+  border: 0; background: transparent; box-shadow: none;
+  padding: 6px 13px; border-radius: 999px;
+  font-size: 12px; color: #93a1c0; font-weight: 600;
+}
+.kid-modes button.on {
+  color: #1a1206;
+  background: linear-gradient(180deg, #ffd98a, #ffb340);
+  box-shadow: 0 6px 18px -10px rgba(255, 179, 64, .95);
+}
+
+/* ---------- 八种画布比例 ---------- */
+.mole-stage, .catch-stage, .hop-stage, .piano-stage, .doodle-stage { max-width: 920px; margin: 0 auto; }
+.mole-stage canvas { aspect-ratio: 900 / 560; }
+.catch-stage canvas { aspect-ratio: 900 / 600; }
+.hop-stage canvas { aspect-ratio: 1000 / 520; }
+.memory-stage { max-width: 800px; margin: 0 auto; }
+.memory-stage canvas { aspect-ratio: 800 / 560; }
+.piano-stage canvas { aspect-ratio: 980 / 560; }
+.doodle-stage canvas { aspect-ratio: 1000 / 660; }
+.match3-stage, .slide-stage { max-width: 560px; margin: 0 auto; }
+.match3-stage canvas { aspect-ratio: 680 / 746; }
+.slide-stage canvas { aspect-ratio: 1 / 1; }
+
+/* ---------- 涂鸦板的工具条 ---------- */
+.doodle-bar { gap: 10px 14px; }
+.doodle-tools { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.doodle-swatches { display: flex; gap: 7px; }
+.doodle-swatch {
+  width: 26px; height: 26px; padding: 0; border-radius: 50%;
+  background: var(--sw); border: 2px solid transparent;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, .12) inset;
+  transition: transform .15s, box-shadow .15s;
+}
+.doodle-swatch:hover { transform: scale(1.1); box-shadow: 0 0 14px -2px var(--sw); }
+.doodle-swatch.on {
+  border-color: rgba(255, 255, 255, .9);
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, .12), 0 0 18px -2px var(--sw);
+  transform: scale(1.08);
+}
+.doodle-sizes { display: flex; gap: 5px; }
+.doodle-size {
+  width: 32px; height: 32px; padding: 0; border-radius: 9px;
+  display: grid; place-items: center;
+  border: 1px solid rgba(124, 168, 255, .18);
+  background: rgba(12, 18, 30, .8);
+}
+.doodle-size i { display: block; border-radius: 50%; background: #cfd9ee; }
+.doodle-size.on { border-color: var(--cyan); background: rgba(92, 225, 255, .14); }
+.doodle-size.on i { background: #8ff0ff; box-shadow: 0 0 10px rgba(92, 225, 255, .8); }
+#doodle-erase.on {
+  color: #04140f; border-color: rgba(46, 230, 168, .7);
+  background: linear-gradient(180deg, #7df3c4, #2ee6a8);
+}
+
+.kid-manifesto { margin-top: 4px; }
+.kids-entry .phys-entry-tag { color: #ffb6c8; }
+
+@media (min-width: 940px) {
+  .kid-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+@media (max-width: 720px) {
+  .kid-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .kid-card { padding: 12px 12px 11px; }
+  .kid-art { height: 54px; }
+  .kid-card h2 { font-size: 14.5px; }
+  .kid-line { font-size: 10.8px; }
+  .kid-foot { margin-top: 8px; padding-top: 7px; }
+  .kid-level-panel { padding: 13px 14px; gap: 12px; }
+  .kid-level button, .kid-level-lg button { padding: 8px 16px; }
+  .kid-head h1 { font-size: 23px; }
+  .kid-legend { gap: 9px; }
+  .kid-chip { font-size: 10.8px; }
+  .doodle-bar { flex-direction: column; align-items: flex-start; }
+  .doodle-tools { width: 100%; }
+  .kid-modes button { padding: 6px 11px; font-size: 11.5px; }
 }

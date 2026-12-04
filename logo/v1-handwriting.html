@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>偏振之门 · 标志提案</title>
+<style>
+  :root {
+    --ink: #e9f0ff;
+    --dim: #7d8aa8;
+    --line: rgba(124, 168, 255, .16);
+    --cyan: #5ce1ff;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 40px 32px 72px;
+    background: #05080f; color: var(--ink);
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  }
+  .wrap { max-width: 940px; margin: 0 auto; }
+  .eyebrow {
+    font-family: ui-monospace, Consolas, monospace;
+    font-size: 11px; letter-spacing: .22em; color: var(--cyan);
+    text-transform: uppercase;
+  }
+  h1 { margin: 10px 0 6px; font-size: 22px; font-weight: 600; letter-spacing: -.01em; }
+  .lede { margin: 0 0 34px; font-size: 13.5px; line-height: 1.9; color: #9aa7c6; max-width: 640px; }
+  .lede b { color: #dbe8ff; font-weight: 600; }
+
+  section { margin-bottom: 34px; }
+  .label {
+    display: flex; align-items: baseline; gap: 10px;
+    margin-bottom: 12px; font-size: 12px; color: var(--dim);
+    font-family: ui-monospace, Consolas, monospace; letter-spacing: .1em;
+  }
+  .label::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+
+  .hero {
+    display: flex; align-items: center; justify-content: center; gap: 26px;
+    padding: 58px 24px; border-radius: 16px;
+    border: 1px solid var(--line);
+    background: radial-gradient(60% 100% at 50% 0%, rgba(92, 225, 255, .07), transparent 70%), #05080f;
+  }
+  .hero .mark { width: 96px; height: 96px; color: var(--cyan); }
+  .hero .word { display: flex; flex-direction: column; gap: 8px; }
+  .hero .word b { font-size: 30px; font-weight: 600; letter-spacing: .16em; }
+  .hero .word span {
+    font-family: ui-monospace, Consolas, monospace;
+    font-size: 10.5px; letter-spacing: .34em; color: #6f86ad;
+  }
+
+  .row { display: flex; align-items: center; gap: 44px; padding: 26px 28px; border-radius: 14px; border: 1px solid var(--line); }
+  .row .cell { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  .row .cell i { font-style: normal; font-family: ui-monospace, Consolas, monospace; font-size: 10px; color: #61708e; }
+  .row .mark { color: #dff4ff; }
+
+  .onLight { background: #f3efe7; border-color: rgba(0, 0, 0, .08); }
+  .onLight .cell i { color: #8b8377; }
+  .onLight .mark { color: #14161c; }
+  .onPaper {
+    background:
+      repeating-linear-gradient(0deg, rgba(0,0,0,.012) 0 1px, transparent 1px 3px),
+      #efe9dd;
+    border-color: rgba(0, 0, 0, .1);
+  }
+
+  .anim { display: flex; align-items: center; gap: 34px; padding: 34px 30px; border-radius: 14px; border: 1px solid var(--line); background: #04070d; }
+  .screen {
+    position: relative; flex: 0 0 260px; height: 168px; border-radius: 8px;
+    background: #02050a; border: 1px solid rgba(92, 225, 255, .18);
+    overflow: hidden; display: flex; align-items: center; justify-content: center;
+  }
+  .screen svg { width: 108px; height: 108px; color: var(--cyan); }
+  .scan {
+    position: absolute; inset: 0; pointer-events: none;
+    background: repeating-linear-gradient(180deg, rgba(92,225,255,.05) 0 1px, transparent 1px 3px);
+  }
+  .sweep {
+    position: absolute; left: 0; right: 0; height: 40%; pointer-events: none;
+    background: linear-gradient(180deg, transparent, rgba(92, 225, 255, .07), transparent);
+    animation: sweep 2.6s linear infinite;
+  }
+  @keyframes sweep { from { top: -40%; } to { top: 100%; } }
+  .anim .note { font-size: 12.5px; line-height: 1.95; color: #8b97b8; max-width: 340px; }
+  .anim .note b { color: #dbe8ff; font-weight: 600; }
+  button {
+    margin-top: 12px; padding: 8px 16px; border-radius: 8px; cursor: pointer;
+    border: 1px solid rgba(92, 225, 255, .3); background: rgba(92, 225, 255, .08);
+    color: #bfeaff; font-size: 12px; font-family: inherit; letter-spacing: .06em;
+  }
+  button:hover { background: rgba(92, 225, 255, .16); }
+
+  .variants { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .var { padding: 22px; border-radius: 12px; border: 1px solid var(--line); text-align: center; }
+  .var .mark { width: 64px; height: 64px; margin: 0 auto 14px; display: block; }
+  .var b { display: block; font-size: 12.5px; font-weight: 600; color: #d8e5ff; }
+  .var i { font-style: normal; font-size: 11px; color: #6f7c9b; line-height: 1.7; }
+  .var.v1 .mark { color: var(--cyan); }
+  .var.v2 .mark { color: #fff; }
+  .var.v3 { background: linear-gradient(160deg, rgba(92,225,255,.12), rgba(177,140,255,.1)); }
+  .var.v3 .mark { color: #04070d; }
+
+  @media (max-width: 720px) {
+    body { padding: 26px 18px 56px; }
+    .hero { flex-direction: column; gap: 18px; padding: 40px 18px; }
+    .hero .word { align-items: center; }
+    .row { flex-wrap: wrap; gap: 26px; }
+    .anim { flex-direction: column; }
+    .variants { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="eyebrow">Mark proposal / 01</div>
+  <h1>偏振之门 · 标志</h1>
+  <p class="lede">按你手写的那一笔做骨架：<b>横折为檐、一撇贯腰、双竖作柱、竖折收底</b>。原稿里斜撇把中竖切断的那一下我保留了——断笔是这个符号最像"手写"的地方，也是开机动画里逐笔点亮时最出戏的一帧。</p>
+
+  <section>
+    <div class="label">lockup · 主标</div>
+    <div class="hero">
+      <div class="mark" data-mark="96"></div>
+      <div class="word"><b>偏振之门</b><span>POLARIZATION GATE</span></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="label">scale · 缩小到 16px 还能认</div>
+    <div class="row">
+      <div class="cell"><div class="mark" data-mark="64"></div><i>64px</i></div>
+      <div class="cell"><div class="mark" data-mark="40"></div><i>40px</i></div>
+      <div class="cell"><div class="mark" data-mark="24"></div><i>24px</i></div>
+      <div class="cell"><div class="mark" data-mark="16"></div><i>16px</i></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="label">on light · 浅底与纸感</div>
+    <div class="row onLight">
+      <div class="cell"><div class="mark" data-mark="64"></div><i>64px</i></div>
+      <div class="cell"><div class="mark" data-mark="32"></div><i>32px</i></div>
+      <div class="cell"><div class="mark" data-mark="20"></div><i>20px</i></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="label">boot · 开机时怎么画出来</div>
+    <div class="anim">
+      <div class="screen">
+        <div class="sweep"></div>
+        <div class="scan"></div>
+        <svg id="bootMark" viewBox="0 0 48 48" fill="none" stroke="currentColor"
+             stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round"></svg>
+      </div>
+      <div class="note">
+        六段笔画按书写顺序依次描出，<b>共 1.05 秒</b>，比原来那套自检日志快得多，不会让人等。
+        描完停顿 0.2 秒，整块随白闪收进首页。
+        <div><button id="replay">重播</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="label">variants · 三种上色</div>
+    <div class="variants">
+      <div class="var v1"><div class="mark" data-mark="64"></div><b>示波器青</b><i>开机、深底界面</i></div>
+      <div class="var v2"><div class="mark" data-mark="64"></div><b>纯白</b><i>单色印刷、水印</i></div>
+      <div class="var v3"><div class="mark" data-mark="64"></div><b>反白</b><i>浅底、贴纸</i></div>
+    </div>
+  </section>
+</div>
+
+<script>
+  const PATHS = [
+    'M17.8 7.4C21.4 5.9 28.6 5.6 32.4 6.8 34.4 7.5 34.8 9.7 34.3 13.4',
+    'M11.2 34.2C15.2 28.6 20.8 21.2 32.6 14.2',
+    'M27 14.4V17.5',
+    'M27 21.4V23.3',
+    'M27 26.6V35',
+    'M36.2 21.4V39.6C36.2 41.7 34.9 42.5 32.2 42.4L24.4 41.9C23.6 41.8 23.5 41.2 24 40.7',
+  ];
+
+  const svg = (paths, size = 48) => {
+    const w = size <= 20 ? 3.9 : size <= 32 ? 3.5 : 3.1;
+    return `<svg viewBox="0 0 48 48" width="100%" height="100%" fill="none" stroke="currentColor"
+      stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">
+      ${paths.map((d) => `<path d="${d}"/>`).join('')}
+    </svg>`;
+  };
+
+  document.querySelectorAll('[data-mark]').forEach((el) => {
+    const size = el.dataset.mark;
+    el.style.width = size + 'px';
+    el.style.height = size + 'px';
+    el.innerHTML = svg(PATHS, Number(size));
+  });
+
+  const boot = document.getElementById('bootMark');
+  boot.innerHTML = PATHS.map((d) => `<path d="${d}"/>`).join('');
+  const segs = [...boot.querySelectorAll('path')];
+
+  function play() {
+    let at = 0;
+    segs.forEach((p) => {
+      const len = p.getTotalLength();
+      p.style.strokeDasharray = len;
+      p.style.strokeDashoffset = len;
+      p.style.transition = 'none';
+      p.getBoundingClientRect();
+      const dur = Math.max(0.16, len / 34);
+      p.style.transition = `stroke-dashoffset ${dur}s cubic-bezier(.35,.05,.3,1) ${at}s`;
+      p.style.strokeDashoffset = 0;
+      at += dur * 0.82;
+    });
+  }
+  document.getElementById('replay').addEventListener('click', play);
+  play();
+</script>
+</body>
+</html>

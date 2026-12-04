@@ -84,6 +84,8 @@ export async function mountTraining(root) {
   }
 
   function reset() {
+    // 三关都过了还在按 R：从头再来一遍，而不是去读一个不存在的关卡
+    if (index >= levels.length) index = 0;
     first = level().firstAngle;
     second = 90;
     hold = 0;
@@ -99,12 +101,14 @@ export async function mountTraining(root) {
   }
 
   function onDown(event) {
+    const lv = level();
+    if (!lv) return;
     const rect = canvas.getBoundingClientRect();
     const x = ((event.clientX - rect.left) / rect.width) * CW;
     const y = ((event.clientY - rect.top) / rect.height) * CH;
     if (Math.hypot(x - SECOND_X, y - BEAM_Y) < 86) {
       dragging = 'second';
-    } else if (level().rotateFirst && Math.hypot(x - FIRST_X, y - BEAM_Y) < 86) {
+    } else if (lv.rotateFirst && Math.hypot(x - FIRST_X, y - BEAM_Y) < 86) {
       dragging = 'first';
     } else {
       return;
@@ -134,17 +138,32 @@ export async function mountTraining(root) {
 
   function draw() {
     const lv = level();
+    // 三关都过了以后 level() 是 undefined，画布继续停在最后一关的光路上
+    const shown = lv || levels[levels.length - 1];
     const value = brightness();
     clear(ctx);
     drawBeam(ctx, SOURCE_X + 26, FIRST_X, 1);
     drawBeam(ctx, FIRST_X, SECOND_X, 0.5);
     drawBeam(ctx, SECOND_X, DETECTOR_X, value);
     drawSource(ctx, SOURCE_X, BEAM_Y);
-    drawElement(ctx, FIRST_X, BEAM_Y, 'polarizer', first, { locked: !lv.rotateFirst, showAngle: lv.rotateFirst, handle: lv.rotateFirst });
+    drawElement(ctx, FIRST_X, BEAM_Y, 'polarizer', first, { locked: !shown.rotateFirst, showAngle: shown.rotateFirst, handle: shown.rotateFirst });
     drawElement(ctx, SECOND_X, BEAM_Y, 'polarizer', second, { showAngle: true, active: dragging === 'second', handle: true });
     drawHandle(ctx, SECOND_X, BEAM_Y, second, HANDLE_R);
-    if (lv.rotateFirst) drawHandle(ctx, FIRST_X, BEAM_Y, first, HANDLE_R);
+    if (shown.rotateFirst) drawHandle(ctx, FIRST_X, BEAM_Y, first, HANDLE_R);
     drawDetector(ctx, DETECTOR_X, BEAM_Y, value, { showValue: true });
+
+    if (!lv) {
+      $('#lv-name').textContent = '三关都过了';
+      $('#lv-hint').textContent = '亮度只由两片的夹角决定——这条规律你已经亲手验证过三遍。';
+      $('#lv-goal').textContent = '';
+      $('#t-value').textContent = value.toFixed(3);
+      $('#t-target').textContent = '';
+      $('#t-progress').textContent = `${levels.length} / ${levels.length}`;
+      const doneStatus = $('#t-status');
+      doneStatus.textContent = '全部通关。';
+      doneStatus.classList.add('pass');
+      return;
+    }
 
     $('#lv-name').textContent = `第 ${index + 1} 关 · ${lv.name}`;
     $('#lv-hint').textContent = lv.hint;

@@ -1,0 +1,94 @@
+<svg viewBox="0 0 800 800" xmlns="http://www.w3.org/2000/svg" width="800" height="800">
+      <defs>
+        <linearGradient id="m2B-g" gradientUnits="userSpaceOnUse" x1="248" y1="540" x2="546" y2="282">
+      <stop offset="0" stop-color="#1560d8">
+</stop>
+      <stop offset=".18" stop-color="#13a7dc">
+</stop>
+      <stop offset=".46" stop-color="#27e6b5">
+</stop>
+      <stop offset=".74" stop-color="#8dffd8">
+</stop>
+      <stop offset="1" stop-color="#e8fff4">
+</stop>
+    </linearGradient>
+        <radialGradient id="m2B-bg" cx="50%" cy="42%" r="64%">
+          <stop offset="0" stop-color="#0b2019">
+</stop>
+<stop offset="1" stop-color="#050d0a">
+</stop>
+        </radialGradient>
+        <radialGradient id="m2B-mk" cx="50%" cy="50%" r="50%">
+          <stop offset="0" stop-color="#fff" stop-opacity=".9">
+</stop>
+          <stop offset=".55" stop-color="#fff" stop-opacity=".45">
+</stop>
+          <stop offset="1" stop-color="#fff" stop-opacity="0">
+</stop>
+        </radialGradient>
+        <mask id="m2B-cm">
+<rect width="800" height="800" fill="url(#m2B-mk)">
+</rect>
+</mask>
+        <filter id="m2B-wb" x="-30%" y="-30%" width="160%" height="160%">
+          <feGaussianBlur stdDeviation="18">
+</feGaussianBlur>
+        </filter>
+        <pattern id="m2B-s" width="13" height="13" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <rect width="13" height="13" fill="#000">
+</rect>
+          <rect width="8.4" height="13" fill="#fff">
+</rect>
+        </pattern>
+        <mask id="m2B-st">
+<rect width="800" height="800" fill="url(#m2B-s)">
+</rect>
+</mask>
+      </defs>
+      <rect width="800" height="800" rx="150" fill="url(#m2B-bg)">
+</rect>
+      <g mask="url(#m2B-cm)">
+        <path d="M585.0 419.4L656.6 427.0M581.9 438.7L652.4 453.6M576.9 457.5L645.4 479.7M561.1 493.0L623.4 529.0M550.5 509.3L608.7 551.6M538.2 524.5L591.7 572.6M509.3 550.5L551.6 608.7M493.0 561.1L529.0 623.4M475.7 569.9L504.9 635.7M438.7 581.9L453.6 652.4M419.4 585.0L427.0 656.6M400.0 586.0L400.0 658.0M361.3 581.9L346.4 652.4M342.5 576.9L320.3 645.4M324.3 569.9L295.1 635.7M290.7 550.5L248.4 608.7M275.5 538.2L227.4 591.7M261.8 524.5L208.3 572.6M238.9 493.0L176.6 529.0M230.1 475.7L164.3 504.9M223.1 457.5L154.6 479.7M215.0 419.4L143.4 427.0M214.0 400.0L142.0 400.0M215.0 380.6L143.4 373.0M223.1 342.5L154.6 320.3M230.1 324.3L164.3 295.1M238.9 307.0L176.6 271.0M261.8 275.5L208.3 227.4M275.5 261.8L227.4 208.3M290.7 249.5L248.4 191.3M324.3 230.1L295.1 164.3M342.5 223.1L320.3 154.6M361.3 218.1L346.4 147.6M400.0 214.0L400.0 142.0M419.4 215.0L427.0 143.4M438.7 218.1L453.6 147.6M475.7 230.1L504.9 164.3M493.0 238.9L529.0 176.6M509.3 249.5L551.6 191.3M538.2 275.5L591.7 227.4M550.5 290.7L608.7 248.4M561.1 307.0L623.4 271.0M576.9 342.5L645.4 320.3M581.9 361.3L652.4 346.4M585.0 380.6L656.6 373.0" stroke="#1fbf99" stroke-width="1.3" stroke-opacity=".3">
+</path>
+        <path d="M586.0 400.0L744.0 400.0M569.9 475.7L714.3 539.9M524.5 538.2L630.2 655.6M457.5 576.9L506.3 727.2M380.6 585.0L364.0 742.1M307.0 561.1L228.0 697.9M249.5 509.3L121.7 602.2M218.1 438.7L63.5 471.5M218.1 361.3L63.5 328.5M249.5 290.7L121.7 197.8M307.0 238.9L228.0 102.1M380.6 215.0L364.0 57.9M457.5 223.1L506.3 72.8M524.5 261.8L630.2 144.4M569.9 324.3L714.3 260.1" stroke="#3ff0c2" stroke-width="1.8" stroke-opacity=".42">
+</path>
+      </g>
+      <circle cx="400" cy="400" r="252" fill="none" stroke="#1db887" stroke-opacity=".2" stroke-width="1.3">
+</circle>
+      <rect x="152" y="187" width="496" height="426" fill="none" stroke="#1db887" stroke-opacity=".22" stroke-width="1.3">
+</rect>
+      <g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="#27e6b5" stroke-width="40" stroke-opacity=".22" filter="url(#m2B-wb)">
+<path d="M318 260q-25 0-10-17l14-10">
+</path>
+<path d="M308 260h115q70 0 102 30 32 29 8 67-18 28-51 54L250 528">
+</path>
+<path d="M365 321v73m0 55v73">
+</path>
+<path d="M470 427q25 17 25 46v112q0 27-28 27h-91q-42 0-62-22">
+</path>
+</g>
+      <g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="#27e6b5" stroke-width="26" stroke-opacity=".32">
+<path d="M318 260q-25 0-10-17l14-10">
+</path>
+<path d="M308 260h115q70 0 102 30 32 29 8 67-18 28-51 54L250 528">
+</path>
+<path d="M365 321v73m0 55v73">
+</path>
+<path d="M470 427q25 17 25 46v112q0 27-28 27h-91q-42 0-62-22">
+</path>
+</g>
+      <g mask="url(#m2B-st)">
+        <g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="url(#m2B-g)" stroke-width="18">
+<path d="M318 260q-25 0-10-17l14-10">
+</path>
+<path d="M308 260h115q70 0 102 30 32 29 8 67-18 28-51 54L250 528">
+</path>
+<path d="M365 321v73m0 55v73">
+</path>
+<path d="M470 427q25 17 25 46v112q0 27-28 27h-91q-42 0-62-22">
+</path>
+</g>
+      </g>
+      <path d="M172 212h16m424 0h16M172 592h16m424 0h16" stroke="#5affcd" stroke-width="4" stroke-opacity=".75" fill="none">
+</path>
+    </svg>

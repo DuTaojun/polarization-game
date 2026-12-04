@@ -34,8 +34,9 @@ try {
     localStorage.setItem('polarization.progress.v1', JSON.stringify(seed));
   }, SEED);
 
-  await page.goto(`${BASE}#home`, { waitUntil: 'networkidle' });
-  await sleep(500);
+  // 进度徽章在偏振实验室门厅；大厅只放房间卡与总计
+  await page.goto(`${BASE}#lab`, { waitUntil: 'networkidle' });
+  await sleep(400);
 
   const meters = await page.locator('.card-meter').allTextContents();
   check('六张有进度的卡片都在', meters.length === 6, meters.join(' | '));
@@ -44,10 +45,14 @@ try {
   check('全清的关卡显示 3/3', meters[2] === '3/3 通关', meters[2]);
   check('部分通关显示 1/3', meters[3] === '1/3 通关', meters[3]);
   check('未通关显示 0/3', meters[4] === '0/3 通关', meters[4]);
-  check('首页有期末周跑局入口', (await page.locator('.run-banner').count()) === 1);
+  check('实验室门厅有期末周跑局入口', (await page.locator('.run-banner').count()) === 1);
+  await page.screenshot({ path: path.join(SHOTS, 'lab-progress.png') });
+
+  await page.goto(`${BASE}#home`, { waitUntil: 'networkidle' });
+  await sleep(400);
 
   const stat = (await page.locator('.hero-stats').textContent()).replace(/\s+/g, ' ');
-  check('英雄区统计已通关关卡', stat.includes('07玩法') && stat.includes('05/11'), stat);
+  check('英雄区统计房间与玩法数', stat.includes('23玩法') && stat.includes('10房间'), stat);
   await page.screenshot({ path: path.join(SHOTS, 'home-progress.png') });
 
   // 音效开关：点击静音、写进 localStorage、M 键恢复

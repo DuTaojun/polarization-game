@@ -1,10 +1,24 @@
 // 游戏集入口：按 hash 切换模式，每个模式模块导出 mount(root)，可能返回清理函数。
 import { renderHome } from './home.js';
 import { renderLab } from './lab.js';
+import { renderArcade } from './arcade.js';
+import { renderKids } from './kids.js';
 import { mountOrbit } from './orbit.js';
 import { mountEcho } from './echo.js';
 import { mountStack } from './stack.js';
 import { mountRain } from './rain.js';
+import { mountPulse } from './pulse.js';
+import { mountSnap } from './snap.js';
+import { mountSnake } from './snake.js';
+import { mountMerge } from './merge.js';
+import { mountMole } from './mole.js';
+import { mountCatch } from './catch.js';
+import { mountHop } from './hop.js';
+import { mountMatch3 } from './match3.js';
+import { mountMemory } from './memory.js';
+import { mountSlide } from './slide.js';
+import { mountPiano } from './piano.js';
+import { mountDoodle } from './doodle.js';
 import { mountTraining } from './training.js';
 import { mountParadox } from './paradox.js';
 import { mountDetective } from './detective.js';
@@ -20,10 +34,24 @@ import { playBoot } from './boot.js';
 const ROUTES = {
   home: renderHome,
   lab: renderLab,
+  arcade: renderArcade,
+  kids: renderKids,
   orbit: mountOrbit,
   echo: mountEcho,
   stack: mountStack,
   rain: mountRain,
+  pulse: mountPulse,
+  snap: mountSnap,
+  snake: mountSnake,
+  merge: mountMerge,
+  mole: mountMole,
+  catch: mountCatch,
+  hop: mountHop,
+  match3: mountMatch3,
+  memory: mountMemory,
+  slide: mountSlide,
+  piano: mountPiano,
+  doodle: mountDoodle,
   training: mountTraining,
   paradox: mountParadox,
   detective: mountDetective,
@@ -40,12 +68,19 @@ let token = 0;
 
 // 实验室里的七个模式共用顶级导航里的「偏振实验室」入口，进到里面时高亮它
 const LAB_KEYS = new Set(['training', 'paradox', 'detective', 'maze', 'exam', 'rogue', 'camera']);
+// 街机厅同理：六款游戏的页面高亮「街机厅」
+const ARCADE_KEYS = new Set(['stack', 'rain', 'pulse', 'snap', 'snake', 'merge']);
+// 童趣区：八款小游戏的页面高亮「童趣区」
+const KID_KEYS = new Set(['mole', 'catch', 'hop', 'match3', 'memory', 'slide', 'piano', 'doodle']);
 
 async function route() {
   const current = ++token;
   const name = (location.hash || '#home').slice(1).split('?')[0];
   const key = ROUTES[name] ? name : 'home';
-  const navKey = LAB_KEYS.has(key) ? 'lab' : key;
+  const navKey = LAB_KEYS.has(key) ? 'lab'
+    : ARCADE_KEYS.has(key) ? 'arcade'
+      : KID_KEYS.has(key) ? 'kids'
+        : key;
 
   if (typeof dispose === 'function') dispose();
   dispose = null;

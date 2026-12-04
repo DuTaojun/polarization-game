@@ -1,6 +1,7 @@
 // 骤雨：天上下刀。左右躲，贴着刀锋擦过去加分，被碰到掉一条命。
 // 纯娱乐向的街机，一局通常不到两分钟——短、紧、立刻想再来一次。
 import { sfx } from './audio.js';
+import { openSplash } from './splash.js';
 
 const W = 1000;
 const H = 620;
@@ -98,6 +99,7 @@ export function mountRain(root) {
   let dragging = false;
   let combo = 0;         // 连续擦身，断了就清零
   let comboPop = 0;
+  let paused = true;     // 启动闪屏结束后才开始计时
 
   function level() {
     return 1 + Math.floor(score / 260);
@@ -197,6 +199,7 @@ export function mountRain(root) {
   }
 
   function step(dt) {
+    if (paused) return;
     // 玩家：指针优先，键盘叠加
     let dir = 0;
     if (keys.left) dir -= 1;
@@ -578,6 +581,7 @@ export function mountRain(root) {
   }
 
   function onPointer(e) {
+    if (paused) return;
     if (state === 'over') {
       if (overT > 0.5) reset();
       return;
@@ -619,6 +623,18 @@ export function mountRain(root) {
   ro.observe(canvas);
   fit();
   reset();
+  draw();
+
+  const splash = openSplash(root.querySelector('#rain-stage'), {
+    index: 'ROOM 05',
+    name: '骤雨',
+    en: 'DOWNPOUR',
+    tip: '左右移动 · <b>贴着刀锋擦过去</b>才加分',
+    accent: 'red',
+    hold: 1500,
+  });
+  splash.done.then(() => { paused = false; last = 0; });
+
   raf = requestAnimationFrame(frame);
 
   return () => {

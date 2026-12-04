@@ -11,6 +11,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const browser = await chromium.launch({ executablePath: CHROME, headless: true });
 const page = await browser.newPage({ viewport: { width: 1080, height: 1000 }, deviceScaleFactor: 2 });
+await page.addInitScript(() => sessionStorage.setItem('pl.boot.played.v1', '1'));
 const errors = [];
 page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
 page.on('pageerror', (e) => errors.push(`PAGEERROR: ${e.message}`));
@@ -29,10 +30,16 @@ async function go(hash) {
 try {
   // 首页
   await go('home');
-  check('首页标题出现', (await page.title()).includes('偏振实验室') &&
+  check('首页标题出现', (await page.title()).includes('实验场') &&
     (await page.locator('.hero h1').textContent()).trim().length > 0);
-  check('首页六张模式卡片（期末周走横幅）', (await page.locator('.mode-card').count()) === 6);
+  check('首页九张房间卡片 + 童趣区八张小卡', (await page.locator('.zone-card').count()) === 9 &&
+    (await page.locator('.kids-sec .kid-card').count()) === 8);
   await page.screenshot({ path: path.join(SHOTS, 'lab-home.png') });
+
+  // 实验室门厅
+  await go('lab');
+  check('实验室门厅六张模式卡片（期末周走横幅）', (await page.locator('.mode-card').count()) === 6);
+  await page.screenshot({ path: path.join(SHOTS, 'lab-lobby.png') });
 
   // 基础训练
   await go('training');
