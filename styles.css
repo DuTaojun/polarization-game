@@ -1960,6 +1960,52 @@ kbd {
 
 .play-stage { position: relative; padding: 12px; overflow: hidden; }
 .play-stage canvas { aspect-ratio: 1000 / 620; border-radius: 10px; }
+
+/* ---------- 游戏页统一的退出口 ----------
+   每款游戏左上角一个「回…」胶囊 + Esc。三个房间三种色：
+   实验室青、街机厅薄荷、童趣区粉。 */
+.room-exit-wrap {
+  display: flex; align-items: center;
+  margin: -14px 0 15px;
+}
+.room-exit {
+  --exit: var(--cyan);
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 7px 12px 7px 11px; border-radius: 999px;
+  border: 1px solid rgba(124, 168, 255, .18);
+  background: rgba(11, 17, 29, .72);
+  color: #a8b9d8; font-size: 12.4px; font-weight: 600;
+  text-decoration: none; white-space: nowrap;
+  transition: color .16s, border-color .16s, background .16s, transform .16s;
+}
+.room-exit-arrow { font-size: 14px; line-height: 1; color: var(--exit); }
+.room-exit kbd {
+  margin-left: 2px; opacity: .7;
+  border-color: rgba(124, 168, 255, .2);
+}
+.room-exit:hover, .room-exit:focus-visible {
+  color: #f0f8ff; border-color: color-mix(in srgb, var(--exit) 62%, transparent);
+  background: color-mix(in srgb, var(--exit) 10%, rgba(11, 17, 29, .8));
+  transform: translateX(-2px);
+}
+.room-exit:hover kbd, .room-exit:focus-visible kbd { opacity: 1; }
+.room-exit:active { transform: translateX(0) scale(.985); }
+
+.room-exit-wrap.lab .room-exit { --exit: #5ce1ff; }
+.room-exit-wrap.arcade .room-exit { --exit: #2ee6a8; }
+.room-exit-wrap.kids .room-exit {
+  --exit: #ff8fb0;
+  padding: 9px 16px 9px 14px; font-size: 13.2px;
+  border-color: rgba(255, 122, 162, .26);
+  background: rgba(28, 12, 20, .74);
+}
+.room-exit-wrap.kids .room-exit kbd { font-size: 9.5px; }
+
+@media (max-width: 720px) {
+  .room-exit-wrap { margin: -8px 0 12px; }
+  .room-exit kbd { display: none; }
+  .room-exit-wrap.kids .room-exit { padding: 8px 14px; font-size: 12.6px; }
+}
 .echo-stage canvas { aspect-ratio: 15 / 11; }
 
 .stage-corner {

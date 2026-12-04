@@ -30,6 +30,7 @@ import { mountPhysicsNotes } from './physics-page.js';
 import { installFx } from './fx.js';
 import { installAudio } from './audio.js';
 import { playBoot } from './boot.js';
+import { installExitKey, roomExitHTML } from './room-exit.js';
 
 const ROUTES = {
   home: renderHome,
@@ -65,6 +66,7 @@ const ROUTES = {
 const view = document.querySelector('#view');
 let dispose = null;
 let token = 0;
+let activeKey = 'home';
 
 // 实验室里的七个模式共用顶级导航里的「偏振实验室」入口，进到里面时高亮它
 const LAB_KEYS = new Set(['training', 'paradox', 'detective', 'maze', 'exam', 'rogue', 'camera']);
@@ -77,6 +79,7 @@ async function route() {
   const current = ++token;
   const name = (location.hash || '#home').slice(1).split('?')[0];
   const key = ROUTES[name] ? name : 'home';
+  activeKey = key;
   const navKey = LAB_KEYS.has(key) ? 'lab'
     : ARCADE_KEYS.has(key) ? 'arcade'
       : KID_KEYS.has(key) ? 'kids'
@@ -105,6 +108,9 @@ async function route() {
   }
   if (typeof result === 'function') dispose = result;
 
+  // 游戏页统一补一个退出口。放在挂载之后，因为模块会整体替换 view 的内容。
+  view.insertAdjacentHTML('afterbegin', roomExitHTML(key));
+
   // 入场动画：重放一次，让切模式有"换场景"的手感
   view.classList.remove('enter');
   void view.offsetWidth;
@@ -119,4 +125,5 @@ const boot = playBoot();
 window.addEventListener('hashchange', route);
 installFx();
 installAudio();
+installExitKey(() => activeKey);
 route().then(() => boot.ready());

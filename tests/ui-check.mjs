@@ -103,6 +103,26 @@ try {
     `${canvasScroll.client} → ${canvasScroll.scroll}`);
   await mobile.screenshot({ path: path.join(SHOTS, 'mobile-exam.png'), fullPage: true });
 
+  // 退出口：每款游戏都要能一键回到自己的房间，Esc 也算
+  await page.goto(`${BASE}#mole`, { waitUntil: 'networkidle' });
+  await page.waitForSelector('#mole-canvas');
+  await sleep(1900);   // 启动闪屏会吃掉第一个按键，等它自己退场
+  check('童趣区游戏有回童趣区的按钮',
+    (await page.locator('.room-exit[href="#kids"]').count()) === 1);
+  await page.keyboard.press('Escape');
+  await sleep(500);
+  check('Esc 从游戏回到童趣区', (await page.evaluate(() => location.hash)) === '#kids');
+
+  await page.goto(`${BASE}#stack`, { waitUntil: 'networkidle' });
+  await sleep(1900);
+  await page.keyboard.press('Escape');
+  await sleep(500);
+  check('Esc 从街机游戏回到街机厅', (await page.evaluate(() => location.hash)) === '#arcade');
+
+  await page.goto(`${BASE}#home`, { waitUntil: 'networkidle' });
+  await sleep(400);
+  check('大厅这种门厅页没有退出口', (await page.locator('.room-exit').count()) === 0);
+
   check('全程无控制台错误', errors.length === 0, errors.join(' ; '));
 } finally {
   await browser.close();
