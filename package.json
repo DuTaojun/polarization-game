@@ -3,7 +3,7 @@
   "version": "1.1.0",
   "private": true,
   "type": "module",
-  "description": "偏振实验室：一个 Jones 向量内核上的七种玩法",
+  "description": "实验场：三个房间，九种玩法（偏振实验室 / 引力场 / 回声）",
   "scripts": {
     "test": "node tests/physics.test.mjs && node tests/game.test.mjs && node tests/jones.test.mjs && node tests/exam.test.mjs && node tests/rogue.test.mjs && node tests/camera.test.mjs && node tests/dataset.test.mjs",
     "test:browser": "node tests/lab-check.mjs && node tests/lab-playthrough.mjs && node tests/exam-check.mjs && node tests/rogue-check.mjs && node tests/camera-check.mjs && node tests/physics-check.mjs && node tests/ui-check.mjs",

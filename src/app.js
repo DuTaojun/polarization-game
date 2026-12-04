@@ -1,5 +1,8 @@
 // 游戏集入口：按 hash 切换模式，每个模式模块导出 mount(root)，可能返回清理函数。
 import { renderHome } from './home.js';
+import { renderLab } from './lab.js';
+import { mountOrbit } from './orbit.js';
+import { mountEcho } from './echo.js';
 import { mountTraining } from './training.js';
 import { mountParadox } from './paradox.js';
 import { mountDetective } from './detective.js';
@@ -10,9 +13,13 @@ import { mountCamera } from './camera.js';
 import { mountPhysicsNotes } from './physics-page.js';
 import { installFx } from './fx.js';
 import { installAudio } from './audio.js';
+import { playBoot } from './boot.js';
 
 const ROUTES = {
   home: renderHome,
+  lab: renderLab,
+  orbit: mountOrbit,
+  echo: mountEcho,
   training: mountTraining,
   paradox: mountParadox,
   detective: mountDetective,
@@ -27,16 +34,20 @@ const view = document.querySelector('#view');
 let dispose = null;
 let token = 0;
 
+// 实验室里的七个模式共用顶级导航里的「偏振实验室」入口，进到里面时高亮它
+const LAB_KEYS = new Set(['training', 'paradox', 'detective', 'maze', 'exam', 'rogue', 'camera']);
+
 async function route() {
   const current = ++token;
   const name = (location.hash || '#home').slice(1).split('?')[0];
   const key = ROUTES[name] ? name : 'home';
+  const navKey = LAB_KEYS.has(key) ? 'lab' : key;
 
   if (typeof dispose === 'function') dispose();
   dispose = null;
 
   document.querySelectorAll('.nav a').forEach((a) => {
-    a.classList.toggle('active', a.dataset.route === key);
+    a.classList.toggle('active', a.dataset.route === navKey);
   });
   // 窄屏导航是横向滑动的，直接深链到靠后的版块时把当前项滚进视野
   const nav = document.querySelector('.nav');
@@ -63,7 +74,10 @@ async function route() {
   window.scrollTo({ top: 0 });
 }
 
+// 先挂开机遮罩，再渲染首屏；菜单在背后准备好之后才允许淡出
+const boot = playBoot();
+
 window.addEventListener('hashchange', route);
 installFx();
 installAudio();
-route();
+route().then(() => boot.ready());
