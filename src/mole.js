@@ -1,6 +1,7 @@
 // 打地鼠：九个小洞，地鼠一只只往上钻，点下去就缩回去。
 // 轻松档不会输，炸弹只是扣分；挑战档三颗心，打到炸弹掉一颗。
 import { sfx } from './audio.js';
+import { setMascotMood } from './mascot.js';
 import { openSplash } from './splash.js';
 import {
   bindKidLevel, clamp, getKidLevel, kidBar, kidHead, kidNotes,
@@ -194,7 +195,7 @@ export function mountMole(root) {
     pop(hole.x, hole.y - 48, '#ffd166', 14);
     hole.phase = 'hit';
     hole.age = 0;
-    sfx.pop(1 + Math.min(0.8, combo * 0.045));
+    sfx.ladder(combo);
   }
 
   function tapAt(x, y) {
@@ -217,6 +218,7 @@ export function mountMole(root) {
     best = saveKidBest('mole', score);
     bestEl.textContent = best || '—';
     sfx.grade(score > 900 ? 'S' : score > 600 ? 'A' : 'B');
+    setMascotMood(root, score > 300 ? 'happy' : 'sad', 2200);
     endReason = reason || '时间到';
   }
 

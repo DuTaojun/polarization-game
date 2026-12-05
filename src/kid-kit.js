@@ -4,6 +4,9 @@
 //   挑战 = 有失败条件，快一点，分数进纪录。
 // 只有五款真的分难度；音阶琴和涂鸦板没有输赢，页面上会明说。
 
+import { awardSticker } from './kid-stickers.js';
+import { mascotHTML } from './mascot.js';
+
 const LEVEL_KEY = 'playlab.kids.level.v1';
 
 export function getKidLevel() {
@@ -55,8 +58,11 @@ export function readKidBest(id) {
 
 // 分数类：更高更好
 export function saveKidBest(id, value) {
-  const best = Math.max(readKidBest(id), Math.floor(value));
+  const prev = readKidBest(id);
+  const best = Math.max(prev, Math.floor(value));
   patchKidRecord(id, { best });
+  // 破纪录才掉贴纸（每人每天最多一张，规则在 kid-stickers 里）
+  if (best > prev && best > 0) awardSticker('刷新了自己的纪录');
   return best;
 }
 
@@ -65,22 +71,43 @@ export function saveKidLeast(id, field, value) {
   const prev = Number(readKidRecord(id)[field]) || 0;
   const next = prev > 0 ? Math.min(prev, Math.floor(value)) : Math.floor(value);
   patchKidRecord(id, { [field]: next });
+  if (prev === 0 || next < prev) awardSticker('比上次少走了几步');
   return next;
 }
 
 export const CANDY = ['#ff7aa2', '#ffb340', '#4ee0b0', '#5cc8ff', '#b98cff', '#ffd166'];
 
-export function kidHead({ index, name, en, desc, record = '', recordLabel = '最高分' }) {
+// 每款"练的是什么"。给家长看的，也顺便告诉孩子这一局不是在白玩。
+// 和 catalog.js 里的 skill 保持一致；写在这里是因为 kidHead 只拿得到编号。
+const SKILL = {
+  K1: '注意力 · 手眼',
+  K2: '反应 · 预判',
+  K3: '时机 · 节奏',
+  K4: '观察 · 规划',
+  K5: '短时记忆',
+  K6: '空间推理',
+  K7: '听音 · 记忆',
+  K8: '想象 · 精细动作',
+  K9: '观察力 · 比细节',
+  K10: '节奏感 · 等一等',
+};
+
+export function kidHead({ index, name, en, desc, record = '', recordLabel = '最高分', skill = '' }) {
+  const line = skill || SKILL[index] || '';
   return `
     <div class="play-head kid-head">
-      <div>
+      <div class="kid-head-copy">
         <div class="eyebrow">童趣区 · ${index} · ${en}</div>
         <h1>${name}</h1>
         <p>${desc}</p>
+        ${line ? `<span class="kid-skill">练的是 · ${line}</span>` : ''}
       </div>
-      <div class="play-stat">
-        <b id="kid-best">${record || '—'}</b>
-        <span>${recordLabel}</span>
+      <div class="kid-head-side">
+        ${mascotHTML('idle', 'kid-mascot')}
+        <div class="play-stat">
+          <b id="kid-best">${record || '—'}</b>
+          <span>${recordLabel}</span>
+        </div>
       </div>
     </div>`;
 }

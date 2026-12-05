@@ -1,11 +1,16 @@
 // 滑块拼图：一格空着，把拼图一块块推进空格，把整张画拼回来。
 // 轻松档 3×3，挑战档 4×4；两种都不计时，比的是步数。
 import { sfx } from './audio.js';
+import { setMascotMood } from './mascot.js';
 import { openSplash } from './splash.js';
 import {
   bindKidLevel, getKidLevel, kidBar, kidHead, kidNotes,
   localPoint, makeFit, rrect, readKidRecord, saveKidLeast,
 } from './kid-kit.js';
+import { dailySeed, markDaily, seededRandom } from './kid-daily.js';
+
+// #slide?daily=1 是「每日一局」：3×3、题目由日期定、拼完盖章。
+const isDaily = () => (location.hash.split('?')[1] || '').includes('daily=1');
 
 const W = 640;
 const H = 640;
@@ -141,20 +146,25 @@ function makePoster() {
 }
 
 export function mountSlide(root) {
-  const cfg = () => CFG[getKidLevel()];
-  const bestField = () => (getKidLevel() === 'hard' ? 'bestMovesHard' : 'bestMovesEasy');
+  const daily = isDaily();
+  const cfg = () => (daily ? { n: 3 } : CFG[getKidLevel()]);
+  const bestField = () => (daily ? 'bestMovesDaily' : getKidLevel() === 'hard' ? 'bestMovesHard' : 'bestMovesEasy');
   const best0 = Number(readKidRecord('slide')[bestField()]) || 0;
 
   root.innerHTML = `
     ${kidHead({
-      index: 'K6',
-      name: '滑块拼图',
-      en: 'SLIDE',
-      desc: '拼图少了一块，<b>只能往空格里推</b>。把整张画拼回来就赢；想不起来原图长什么样，按住「看原图」。',
+      index: daily ? '每日' : 'K6',
+      name: daily ? '今天的一局' : '滑块拼图',
+      en: daily ? 'DAILY PUZZLE' : 'SLIDE',
+      desc: daily
+        ? '每天一道固定的题，<b>把九块拼回原位</b>就盖章。同一天进来，题目都一样。'
+        : '拼图少了一块，<b>只能往空格里推</b>。把整张画拼回来就赢；想不起来原图长什么样，按住「看原图」。',
       record: best0 ? `${best0} 步` : '',
-      recordLabel: '最少步数',
+      recordLabel: daily ? '你的最少步数' : '最少步数',
+      skill: daily ? '空间推理 · 坚持一下' : '空间推理',
     })}
     ${kidBar({
+      toggle: !daily,
       legend: `
         <span class="kid-chip"><i class="dot tile"></i>点空格旁边的块 推过去</span>
         <span class="kid-chip"><i class="dot idle"></i>没有时间限制</span>`,
@@ -225,9 +235,11 @@ export function mountSlide(root) {
     board = Array.from({ length: n * n }, (_, i) => i);
     blank = n * n - 1;
     let prev = -1;
+    // 每日一局用日期种子：同一天、任何设备，打乱顺序都一模一样
+    const rng = daily ? seededRandom(dailySeed()) : Math.random;
     for (let i = 0; i < 120 * n * n; i += 1) {
       const opts = neighbors(blank).filter((p) => p !== prev);
-      const pick = opts[Math.floor(Math.random() * opts.length)];
+      const pick = opts[Math.floor(rng() * opts.length)];
       prev = blank;
       board[blank] = board[pick];
       board[pick] = null;
@@ -279,9 +291,11 @@ export function mountSlide(root) {
   function win() {
     state = 'over';
     overT = 0;
+    if (daily) markDaily();
     best = saveKidLeast('slide', bestField(), moves);
     bestEl.textContent = best ? `${best} 步` : '—';
     sfx.clear();
+    setMascotMood(root, 'happy', 2400);
     for (let i = 0; i < 80; i += 1) {
       confetti.push({
         x: W / 2 + (Math.random() - 0.5) * 260,

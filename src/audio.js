@@ -130,6 +130,27 @@ export const sfx = {
     tone({ freq: 659.25, dur: 0.12, type: 'triangle', gain: 0.4 });
     tone({ freq: 987.77, dur: 0.16, type: 'sine', gain: 0.3, delay: 0.085 });
   },
+  // 连击音阶：第 1 下最低，往上一个一个爬，八下封顶。
+  // 用五声音阶（宫商角徵羽）而不是半音，怎么连都不会难听；断了从最低重新爬。
+  // 这是童趣区最划算的一处改动：孩子不需要看数字，就知道自己"连起来了"。
+  ladder(step = 1) {
+    const scale = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66, 1318.51];
+    const i = Math.max(0, Math.min(scale.length - 1, step - 1));
+    tone({ freq: scale[i], dur: 0.1, type: 'triangle', gain: 0.44 });
+    tone({ freq: scale[i] * 2, dur: 0.06, type: 'sine', gain: 0.14, delay: 0.03 });
+  },
+  // 点错了 / 掉了：一个短促下坠的"噗"，不刺耳，也不带惩罚感
+  nope() {
+    tone({ freq: 300, to: 190, dur: 0.13, type: 'sine', gain: 0.3 });
+    tone({ freq: 150, to: 96, dur: 0.16, type: 'triangle', gain: 0.2, delay: 0.05 });
+  },
+  // 一局结束的小旋律：好就往上收，一般就平平地落回来
+  finish(good = true) {
+    const line = good ? [523.25, 659.25, 880, 1046.5] : [493.88, 440, 392];
+    line.forEach((freq, i) => {
+      tone({ freq, dur: 0.18, type: 'sine', gain: 0.38, delay: i * 0.1 });
+    });
+  },
   // 相机快门：反光板抬起 + 帘幕落下，两声很短，第二声更低
   shutter() {
     tone({ freq: 2100, to: 720, dur: 0.035, type: 'square', gain: 0.24 });

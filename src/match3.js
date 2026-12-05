@@ -1,6 +1,7 @@
 // 消消乐：六种宝石，交换相邻两块，三个连在一起就消掉。
 // 轻松档两分钟、每消一组都算分，随便玩；挑战档一分半，节奏更紧。
 import { sfx } from './audio.js';
+import { setMascotMood } from './mascot.js';
 import { openSplash } from './splash.js';
 import {
   bindKidLevel, CANDY, getKidLevel, kidBar, kidHead, kidNotes,
@@ -246,7 +247,7 @@ export function mountMatch3(root) {
     for (const p of popping.slice(0, 6)) {
       burst(PAD + (p.c + 0.5) * CELL, PAD_Y + (p.r + 0.5) * CELL, CANDY[(grid[p.r][p.c]?.t ?? 0)], 6);
     }
-    sfx.pop(1.1 + Math.min(0.9, cascade * 0.18));
+    sfx.ladder(cascade + 1);
   }
 
   function collapse() {
@@ -289,6 +290,7 @@ export function mountMatch3(root) {
     best = saveKidBest('match3', score);
     bestEl.textContent = best || '—';
     sfx.grade(score > 2200 ? 'S' : score > 1400 ? 'A' : 'B');
+    setMascotMood(root, score > 800 ? 'happy' : 'sad', 2200);
   }
 
   function step(dt) {

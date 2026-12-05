@@ -32,6 +32,7 @@ try {
   page.on('pageerror', (e) => errors.push(`PAGEERROR: ${e.message}`));
   await page.addInitScript((seed) => {
     localStorage.setItem('polarization.progress.v1', JSON.stringify(seed));
+    localStorage.setItem('playlab.kid.profile.v1', JSON.stringify({ name: '小满', avatar: 'fox' }));
   }, SEED);
 
   // 进度徽章在偏振实验室门厅；大厅只放房间卡与总计
@@ -52,7 +53,7 @@ try {
   await sleep(400);
 
   const stat = (await page.locator('.hero-stats').textContent()).replace(/\s+/g, ' ');
-  check('英雄区统计房间与玩法数', stat.includes('23玩法') && stat.includes('10房间'), stat);
+  check('英雄区统计房间与玩法数', stat.includes('25玩法') && stat.includes('10房间'), stat);
   await page.screenshot({ path: path.join(SHOTS, 'home-progress.png') });
 
   // 音效开关：点击静音、写进 localStorage、M 键恢复
@@ -81,6 +82,7 @@ try {
   mobile.on('pageerror', (e) => errors.push(`MOBILE: ${e.message}`));
   await mobile.addInitScript((seed) => {
     localStorage.setItem('polarization.progress.v1', JSON.stringify(seed));
+    localStorage.setItem('playlab.kid.profile.v1', JSON.stringify({ name: '小满', avatar: 'fox' }));
   }, SEED);
 
   await mobile.goto(`${BASE}#home`, { waitUntil: 'networkidle' });
@@ -114,7 +116,8 @@ try {
   check('Esc 从游戏回到童趣区', (await page.evaluate(() => location.hash)) === '#kids');
 
   await page.goto(`${BASE}#stack`, { waitUntil: 'networkidle' });
-  await sleep(1900);
+  // 启动闪屏会吃掉第一个按键，等它整块消失再按
+  await page.waitForSelector('.ss', { state: 'detached', timeout: 5000 }).catch(() => {});
   await page.keyboard.press('Escape');
   await sleep(500);
   check('Esc 从街机游戏回到街机厅', (await page.evaluate(() => location.hash)) === '#arcade');

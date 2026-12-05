@@ -1,6 +1,7 @@
 // 接水果：拖着小篮子接住掉下来的水果，别接到炸弹。
 // 轻松档炸弹只扣分、不会输；挑战档三颗心，接到炸弹就掉一颗。
 import { sfx } from './audio.js';
+import { setMascotMood } from './mascot.js';
 import { openSplash } from './splash.js';
 import {
   bindKidLevel, clamp, getKidLevel, kidBar, kidHead, kidNotes,
@@ -179,7 +180,7 @@ export function mountCatch(root) {
     const gain = item.fruit.pts * mult();
     addScore(gain, item.x, item.y - 24, `+${gain}`);
     burst(item.x, item.y, item.fruit.color, 12);
-    sfx.pop(1 + Math.min(0.7, combo * 0.04));
+    sfx.ladder(Math.min(8, combo));
     if (item.fruit.id === 'grape') sfx.clear();
   }
 
@@ -199,6 +200,7 @@ export function mountCatch(root) {
     best = saveKidBest('catch', score);
     bestEl.textContent = best || '—';
     sfx.grade(score > 900 ? 'S' : score > 620 ? 'A' : 'B');
+    setMascotMood(root, score > 300 ? 'happy' : 'sad', 2200);
   }
 
   function step(dt) {

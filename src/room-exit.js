@@ -33,6 +33,17 @@ export const BACK = {
 };
 
 export function roomExitHTML(key) {
+  // 每日一局是"从童趣区借来的拼图"，退出去应该回每日页，不是街机厅
+  if (key === 'slide' && (location.hash.split('?')[1] || '').includes('daily=1')) {
+    return `
+      <div class="room-exit-wrap kids">
+        <a class="room-exit" href="#daily" aria-label="回每日一局（按 Esc 也可以）">
+          <span class="room-exit-arrow" aria-hidden="true">←</span>
+          <span class="room-exit-label">回每日一局</span>
+          <kbd>Esc</kbd>
+        </a>
+      </div>`;
+  }
   const item = BACK[key];
   if (!item) return '';
   const [back, label, tone] = item;
@@ -54,7 +65,13 @@ export function installExitKey(getKey) {
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || event.target?.isContentEditable) return;
     // 启动闪屏自己吃掉任意键（它是"点/按开始"），这一下不该把人踢出房间
     if (document.querySelector('.ss:not(.is-out)')) return;
-    const item = BACK[getKey()];
+    const key = getKey();
+    if (key === 'slide' && (location.hash.split('?')[1] || '').includes('daily=1')) {
+      event.preventDefault();
+      location.hash = '#daily';
+      return;
+    }
+    const item = BACK[key];
     if (!item) return;
     event.preventDefault();
     location.hash = `#${item[0]}`;

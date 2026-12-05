@@ -33,7 +33,7 @@ try {
   check('首页标题出现', (await page.title()).includes('实验场') &&
     (await page.locator('.hero h1').textContent()).trim().length > 0);
   check('首页九张房间卡片 + 童趣区八张小卡', (await page.locator('.zone-card').count()) === 9 &&
-    (await page.locator('.kids-sec .kid-card').count()) === 8);
+    (await page.locator('.kids-sec .kid-card').count()) === 10);
   await page.screenshot({ path: path.join(SHOTS, 'lab-home.png') });
 
   // 实验室门厅

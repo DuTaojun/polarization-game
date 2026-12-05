@@ -1,6 +1,7 @@
 // 跳一跳：一个键，跳过所有尖刺。按住跳得更高，松手就落下来。
 // 轻松档撞到只是踉跄一下、不会结束；挑战档撞到就结束。
 import { sfx } from './audio.js';
+import { setMascotMood } from './mascot.js';
 import { openSplash } from './splash.js';
 import {
   bindKidLevel, clamp, getKidLevel, kidBar, kidHead, kidNotes,
@@ -128,6 +129,7 @@ export function mountHop(root) {
       bestEl.textContent = best ? `${best} m` : '—';
       sfx.miss();
       sfx.grade(dist > 700 ? 'S' : dist > 420 ? 'A' : 'B');
+      setMascotMood(root, dist > 120 ? 'happy' : 'sad', 2000);
       return;
     }
     // 轻松档：翻滚一下、减速，继续跑

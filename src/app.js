@@ -19,6 +19,10 @@ import { mountMemory } from './memory.js';
 import { mountSlide } from './slide.js';
 import { mountPiano } from './piano.js';
 import { mountDoodle } from './doodle.js';
+import { mountSpot } from './spot.js';
+import { mountClap } from './clap.js';
+import { renderDaily } from './daily.js';
+import { renderReport } from './report.js';
 import { mountTraining } from './training.js';
 import { mountParadox } from './paradox.js';
 import { mountDetective } from './detective.js';
@@ -31,6 +35,8 @@ import { installFx } from './fx.js';
 import { installAudio } from './audio.js';
 import { playBoot } from './boot.js';
 import { installExitKey, roomExitHTML } from './room-exit.js';
+import { startKidClock } from './kid-time.js';
+import { installSugar } from './kid-sugar.js';
 
 const ROUTES = {
   home: renderHome,
@@ -53,6 +59,10 @@ const ROUTES = {
   slide: mountSlide,
   piano: mountPiano,
   doodle: mountDoodle,
+  spot: mountSpot,
+  clap: mountClap,
+  daily: renderDaily,
+  report: renderReport,
   training: mountTraining,
   paradox: mountParadox,
   detective: mountDetective,
@@ -73,7 +83,9 @@ const LAB_KEYS = new Set(['training', 'paradox', 'detective', 'maze', 'exam', 'r
 // 街机厅同理：六款游戏的页面高亮「街机厅」
 const ARCADE_KEYS = new Set(['stack', 'rain', 'pulse', 'snap', 'snake', 'merge']);
 // 童趣区：八款小游戏的页面高亮「童趣区」
-const KID_KEYS = new Set(['mole', 'catch', 'hop', 'match3', 'memory', 'slide', 'piano', 'doodle']);
+const KID_KEYS = new Set(['mole', 'catch', 'hop', 'match3', 'memory', 'slide', 'piano', 'doodle', 'spot', 'clap', 'daily', 'report']);
+// 只有这十款是"在玩"，每日一局和成绩单不计入玩的时长
+const KID_GAME_KEYS = new Set(['mole', 'catch', 'hop', 'match3', 'memory', 'slide', 'piano', 'doodle', 'spot', 'clap']);
 
 async function route() {
   const current = ++token;
@@ -87,6 +99,8 @@ async function route() {
 
   if (typeof dispose === 'function') dispose();
   dispose = null;
+  // 切走时收起还开着的起名弹层（它是挂在 body 上的，不会随 view 一起被换掉）
+  document.querySelector('.kid-profile-overlay')?.remove();
 
   document.querySelectorAll('.nav a').forEach((a) => {
     a.classList.toggle('active', a.dataset.route === navKey);
@@ -106,7 +120,17 @@ async function route() {
     if (typeof result === 'function') result();
     return;
   }
-  if (typeof result === 'function') dispose = result;
+  // 童趣区的十款才计"玩了多久"；门厅、每日一局、成绩单不计
+  const stopClock = KID_GAME_KEYS.has(key) ? startKidClock(key) : null;
+  // 指头糖霜：一层透明画布，哪款游戏都自动有
+  const stopSugar = KID_GAME_KEYS.has(key) ? installSugar(view.querySelector('.play-stage')) : null;
+  if (typeof result === 'function' || stopClock || stopSugar) {
+    dispose = () => {
+      if (typeof result === 'function') result();
+      if (stopClock) stopClock();
+      if (stopSugar) stopSugar();
+    };
+  }
 
   // 游戏页统一补一个退出口。放在挂载之后，因为模块会整体替换 view 的内容。
   view.insertAdjacentHTML('afterbegin', roomExitHTML(key));

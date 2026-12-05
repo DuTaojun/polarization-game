@@ -1,5 +1,5 @@
 // 大厅：十个房间的入口，分成「实验区」「游乐区」「童趣区」三排。
-// 上面三个是算出来的，中间六个是玩出来的，下面八个是给孩子玩的。
+// 上面三个是算出来的，中间六个是玩出来的，下面十款是给孩子玩的。
 import { ZONES, KIDS_GAMES } from './catalog.js';
 import { zoneCard } from './zone-card.js';
 import { kidCard } from './kids.js';
@@ -26,7 +26,7 @@ export function renderHome(root) {
   root.innerHTML = `
     <div class="hero lab-hero">
       <div class="eyebrow">Field Lab · 十个房间，三种口味</div>
-      <h1>算出来的三个，<br>玩出来的十四款。</h1>
+      <h1>算出来的三个，<br>玩出来的十六款。</h1>
       <p>
         上半层是实验区：偏振、引力、声呐，每个数字都真的算过。
         下面是游乐区和童趣区：叠塔、躲刀、打拍子、打地鼠、接水果、翻牌、画画——
@@ -35,7 +35,7 @@ export function renderHome(root) {
 
       <div class="hero-stats">
         <div><b>10</b><span>房间</span></div>
-        <div><b>23</b><span>玩法</span></div>
+        <div><b>25</b><span>玩法</span></div>
         <div><b>${stackBest ? pad(stackBest) : '—'}</b><span>最高叠塔</span></div>
         <div><b>${arcadeBest || '—'}</b><span>街机最高分</span></div>
       </div>
@@ -48,7 +48,7 @@ export function renderHome(root) {
         <span class="hv-beam"></span>
         <span class="hv-chip c1">实验 ×3</span>
         <span class="hv-chip c2">游乐 ×6</span>
-        <span class="hv-chip c3">童趣 ×8</span>
+        <span class="hv-chip c3">童趣 ×10</span>
         <span class="hv-label">TEN ROOMS</span>
       </div>
     </div>
@@ -75,9 +75,9 @@ export function renderHome(root) {
     <section class="zone-sec kids-sec">
       <div class="zone-sec-head">
         <span class="zone-sec-tag kids">童趣区 · 给小孩的</span>
-        <h2>八个动作，八款小游戏</h2>
-        <p>点、拖、跳、换、翻、推、敲、画。默认<b>不会输</b>，六岁也能自己拿着玩；想认真刷分，进去切成挑战。</p>
-        <a class="zone-more" href="#kids">进童趣区调难度 →</a>
+        <h2>十款小游戏，十个动作</h2>
+        <p>点、拖、跳、换、翻、推、找、拍、敲、画。默认<b>不会输</b>，六岁也能自己拿着玩；想认真刷分，进去切成挑战。</p>
+        <a class="zone-more" href="#kids">进童趣区看全部十款 →</a>
       </div>
       <div class="kid-grid">${KIDS_GAMES.map(kidCard).join('')}</div>
     </section>

@@ -158,4 +158,38 @@ export const KID_ART = {
         <path d="M127 76h9l-4.5-9z" fill="#ff7aa2"/>
       </g>
     </svg>`,
+  spot: `
+    <svg viewBox="0 0 160 100" aria-hidden="true">
+      <g>
+        <rect x="10" y="16" width="66" height="70" rx="6" fill="rgba(238,244,255,.06)" stroke="rgba(124,168,255,.3)"/>
+        <rect x="84" y="16" width="66" height="70" rx="6" fill="rgba(238,244,255,.06)" stroke="rgba(124,168,255,.3)"/>
+      </g>
+      <g fill="#ff7aa2">
+        <circle cx="28" cy="34" r="7"/><circle cx="46" cy="34" r="7"/>
+        <circle cx="28" cy="58" r="7"/><circle cx="46" cy="58" r="7"/>
+      </g>
+      <path d="M64 30l6 10 11 1-8 8 2 11-11-6-11 6 2-11-8-8 11-1z" fill="#ffd166"/>
+      <g fill="#ff7aa2">
+        <circle cx="102" cy="34" r="7"/><circle cx="120" cy="34" r="7"/>
+        <circle cx="102" cy="58" r="7"/>
+      </g>
+      <circle cx="120" cy="58" r="7" fill="#4ee0b0"/>
+      <path d="M138 30l6 10 11 1-8 8 2 11-11-6-11 6 2-11-8-8 11-1z" fill="#ffd166"/>
+      <circle cx="120" cy="58" r="11" fill="none" stroke="#4ee0b0" stroke-width="2"/>
+    </svg>`,
+  clap: `
+    <svg viewBox="0 0 160 100" aria-hidden="true">
+      <circle cx="80" cy="56" r="30" fill="rgba(92,225,255,.06)" stroke="rgba(92,225,255,.45)" stroke-width="2"/>
+      <circle cx="80" cy="56" r="44" fill="none" stroke="rgba(78,224,176,.35)" stroke-width="1.6"/>
+      <circle cx="80" cy="56" r="54" fill="none" stroke="rgba(78,224,176,.16)" stroke-width="1.4"/>
+      <g fill="#e9fbff">
+        <path d="M74 44c0-4 4-5 5-2l2 8 2-3c1-2 4-1 4 1 0 5-3 10-6 12-5 3-10 0-11-5-1-3 0-7 2-9 1-1 2 0 2 2z"/>
+        <path d="M88 44c0-4 4-5 5-2l2 8 2-3c1-2 4-1 4 1 0 5-3 10-6 12-5 3-10 0-11-5-1-3 0-7 2-9 1-1 2 0 2 2z" opacity=".55"/>
+      </g>
+      <g fill="#ffd166">
+        <circle cx="24" cy="30" r="3"/><circle cx="136" cy="26" r="2.4"/>
+        <circle cx="30" cy="78" r="2.6"/><circle cx="130" cy="80" r="3"/>
+      </g>
+      <path d="M18 56h12M130 56h12" stroke="rgba(92,225,255,.3)" stroke-width="2" stroke-linecap="round"/>
+    </svg>`,
 };

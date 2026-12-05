@@ -1,6 +1,7 @@
 // 翻牌配对：一次翻两张，一样的留在桌上。没有倒计时，比的是步数。
 // 轻松档 3 对，挑战档 6 对——同一套规则，只是牌变多了。
 import { sfx } from './audio.js';
+import { setMascotMood } from './mascot.js';
 import { openSplash } from './splash.js';
 import {
   bindKidLevel, CANDY, getKidLevel, kidBar, kidHead, kidNotes,
@@ -191,6 +192,7 @@ export function mountMemory(root) {
       b.pop = 1;
       matched += 1;
       sfx.pair();
+      sfx.ladder(Math.min(8, matched));
       if (matched >= pairs) win();
     } else {
       a.up = false;
@@ -207,6 +209,7 @@ export function mountMemory(root) {
     best = saveKidLeast('memory', bestField(), moves);
     bestEl.textContent = best ? `${best} 步` : '—';
     sfx.clear();
+    setMascotMood(root, 'happy', 2600);
     for (let i = 0; i < 90; i += 1) {
       confetti.push({
         x: W / 2 + (Math.random() - 0.5) * 200,

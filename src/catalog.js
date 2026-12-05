@@ -200,6 +200,7 @@ export const KIDS_GAMES = [
     line: '洞里冒头，点下去',
     desc: '九个小洞，地鼠一只只往上钻。点得越快分越高，偶尔会冒出不能打的炸弹鼠。',
     tags: ['点一下', '60 秒'],
+    skill: '注意力 · 手眼',
     href: '#mole',
   },
   {
@@ -212,6 +213,7 @@ export const KIDS_GAMES = [
     line: '拖着小篮子，接住掉下来的水果',
     desc: '水果从天上落下来，把篮子拖到下面接住，别接到炸弹。越接越快，连击会加分。',
     tags: ['拖动', '躲炸弹'],
+    skill: '反应 · 预判',
     href: '#catch',
   },
   {
@@ -224,6 +226,7 @@ export const KIDS_GAMES = [
     line: '一个键，跳过所有尖刺',
     desc: '按住跳得更高，松开就落下来。跑得越远分越高，尖刺会越来越密。',
     tags: ['单键', '越跑越快'],
+    skill: '时机 · 节奏',
     href: '#hop',
   },
   {
@@ -236,6 +239,7 @@ export const KIDS_GAMES = [
     line: '换两个相邻的，凑成三个一样的',
     desc: '六种颜色的宝石，交换相邻两块，三个连在一起就消掉。消完上面的会掉下来，可能连着消好几轮。',
     tags: ['交换', '连消加倍'],
+    skill: '观察 · 规划',
     href: '#match3',
   },
   {
@@ -248,6 +252,7 @@ export const KIDS_GAMES = [
     line: '翻两张，找出一模一样的图案',
     desc: '牌都扣着，一次翻两张。一样就留在桌上，不一样就翻回去。步数越少越厉害。',
     tags: ['记忆', '没有倒计时'],
+    skill: '短时记忆',
     href: '#memory',
   },
   {
@@ -260,6 +265,7 @@ export const KIDS_GAMES = [
     line: '把一块块方块推回原位',
     desc: '九块拼图少了一块，只能往空格里推。把整张画拼回来就赢，步数越少越好。',
     tags: ['华容道', '看图提示'],
+    skill: '空间推理',
     href: '#slide',
   },
   {
@@ -272,6 +278,7 @@ export const KIDS_GAMES = [
     line: '随便敲，声音不会难听',
     desc: '十二块彩色琴键，怎么敲都在调上。也可以玩「跟弹」：听一遍，再照着敲回去。',
     tags: ['随便玩', '跟弹记忆'],
+    skill: '听音 · 记忆',
     href: '#piano',
   },
   {
@@ -284,7 +291,34 @@ export const KIDS_GAMES = [
     line: '想画什么就画什么，画完能存下来',
     desc: '六种颜色、三种笔粗，还有橡皮和撤销。画好可以存成图片，发给别人看。',
     tags: ['画画', '可保存'],
+    skill: '想象 · 精细动作',
     href: '#doodle',
+  },
+  {
+    id: 'spot',
+    index: 'K9',
+    name: '找不同',
+    en: 'SPOT',
+    verb: '找',
+    accent: 'teal',
+    line: '两张画，找出藏起来的几处不一样',
+    desc: '左右两张画几乎一样，藏着几处不同。点中就圈出来，点错只抖一下，不扣分。',
+    tags: ['观察', '点错不罚'],
+    skill: '观察力 · 比细节',
+    href: '#spot',
+  },
+  {
+    id: 'clap',
+    index: 'K10',
+    name: '拍手节奏',
+    en: 'CLAP',
+    verb: '拍',
+    accent: 'amber',
+    line: '圈收到最小的时候，拍下去',
+    desc: '跟着底鼓一拍一拍地拍。拍在正中间是完美，差一点也算跟上，整段拍完才结算。',
+    tags: ['节奏', '全家能一起拍'],
+    skill: '节奏感 · 等一等',
+    href: '#clap',
   },
 ];
 
