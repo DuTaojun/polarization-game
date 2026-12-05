@@ -3332,7 +3332,7 @@ kbd {
 .music-list { display: grid; gap: 3px; margin: 9px 0 11px; }
 .music-row {
   display: flex; align-items: center; gap: 10px;
-  padding: 7px 9px; border-radius: 10px; cursor: pointer;
+  padding: 6px 9px; border-radius: 10px; cursor: pointer;
   border: 1px solid transparent; background: transparent;
   color: inherit; font: inherit; text-align: left;
   transition: background .16s, border-color .16s;
@@ -3349,8 +3349,9 @@ kbd {
   font-style: normal; font-family: var(--mono); font-size: 8px;
   letter-spacing: .16em; color: #8a7cbe;
 }
-.music-row-copy small { display: block; margin-top: 2px; font-size: 10.2px; color: #8e87a7; }
-.music-row-eq { margin-left: auto; display: flex; align-items: flex-end; gap: 2px; height: 12px; opacity: .3; }
+.music-row-copy small { display: block; margin-top: 1px; font-size: 9.9px; color: #8e87a7; }
+.music-row-eq { margin-left: auto; display: flex; align-items: flex-end; gap: 2px; height: 12px; opacity: 0; transition: opacity .16s; }
+.music-row:hover .music-row-eq { opacity: .4; }
 .music-row.on .music-row-eq { opacity: 1; }
 .music-row-eq i { width: 2px; height: 5px; border-radius: 1px; background: #b18cff; transform-origin: bottom; }
 .music-row-eq i:nth-child(2) { height: 9px; }
@@ -3405,4 +3406,30 @@ kbd {
   .music-panel {
     position: fixed; top: 58px; left: 10px; right: 10px; width: auto;
   }
+}
+
+/* 选曲面板：九个房间曲风 + 跟房间换曲的开关 */
+.music-panel { max-height: calc(100vh - 92px); overflow-y: auto; }
+.music-auto-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  margin: 8px 0 4px; padding-bottom: 9px;
+  border-bottom: 1px solid rgba(177, 140, 255, .1);
+}
+.music-auto {
+  display: inline-flex; align-items: center; gap: 7px;
+  font-size: 11px; color: #d2c7ee; cursor: pointer; white-space: nowrap;
+}
+.music-auto input { width: 14px; height: 14px; accent-color: #b18cff; cursor: pointer; }
+.music-auto-row em {
+  font-style: normal; font-family: var(--mono);
+  font-size: 9.4px; letter-spacing: .02em; color: #8b83a6;
+  text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.music-list { max-height: min(470px, calc(100vh - 330px)); overflow-y: auto; scrollbar-width: thin; }
+.music-list::-webkit-scrollbar { width: 4px; }
+.music-list::-webkit-scrollbar-thumb { background: rgba(177, 140, 255, .3); border-radius: 2px; }
+@media (max-width: 640px) {
+  .music-panel { max-height: calc(100vh - 120px); }
+  .music-auto-row { flex-wrap: wrap; gap: 4px; }
+  .music-list { max-height: min(470px, calc(100vh - 360px)); }
 }

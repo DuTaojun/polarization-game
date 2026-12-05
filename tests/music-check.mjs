@@ -131,12 +131,13 @@ check('再点一次能接着响', (await page.evaluate(() => window.__osc)) > os
 await page.click('#music-open');
 await sleep(320);
 check('选曲面板打开', await page.locator('#music-panel').isVisible());
-check('面板里五首曲子都在', (await page.locator('.music-row').count()) === 5);
+check('面板里九首曲子都在', (await page.locator('.music-row').count()) === 9);
 await page.screenshot({ path: `${SHOTS}v9-music-panel.png`, clip: { x: 780, y: 0, width: 500, height: 560 } });
 
 await page.click('.music-row[data-track="pixel"]');
 await sleep(500);
 check('切到「像素街」后曲名更新', (await page.locator('#music-name').textContent()) === '像素街');
+check('手动选曲会关掉「跟房间换曲」', (await page.locator('#music-auto').isChecked()) === false);
 check('切曲后仍在出声', (await page.locator('#music-box.is-playing').count()) === 1);
 
 // 音量
@@ -157,6 +158,58 @@ check('切到街机厅音乐继续', (await page.locator('#music-box.is-playing'
 const oscRoute = await page.evaluate(() => window.__osc);
 await sleep(900);
 check('切页后仍在产生音符', (await page.evaluate(() => window.__osc)) > oscRoute);
+
+// 每个房间有自己的曲风（先把「跟房间换曲」打开——前面手动选曲把它关了）
+if (!(await page.locator('#music-panel').isVisible())) await page.click('#music-open');
+await sleep(220);
+await page.check('#music-auto');
+await sleep(700);
+const sceneOf = async () => page.evaluate(() => {
+  const box = document.getElementById('music-box');
+  return { name: document.getElementById('music-name').textContent, track: box.dataset.track, bpm: box.dataset.bpm };
+});
+
+await page.goto(`${BASE}#mole`, { waitUntil: 'networkidle' });
+await sleep(900);
+const sMole = await sceneOf();
+check('打地鼠换成糖果盒 132', sMole.name === '糖果盒' && sMole.track === 'candy' && sMole.bpm === '132', JSON.stringify(sMole));
+
+await page.goto(`${BASE}#duel-2048`, { waitUntil: 'networkidle' });
+await sleep(900);
+const s2048 = await sceneOf();
+check('对推 2048 换成老电视 90', s2048.name === '老电视' && s2048.track === 'retro' && s2048.bpm === '90', JSON.stringify(s2048));
+
+// 换曲之后仍然真在响
+const level2 = await page.evaluate(async () => {
+  const taps = window.__taps || [];
+  const an = taps[taps.length - 1];
+  if (!an) return null;
+  const buf = new Float32Array(2048);
+  let sum = 0;
+  let n = 0;
+  for (let i = 0; i < 24; i += 1) {
+    an.getFloatTimeDomainData(buf);
+    for (let k = 0; k < buf.length; k += 1) { sum += buf[k] * buf[k]; n += 1; }
+    await new Promise((r) => setTimeout(r, 45));
+  }
+  return Math.sqrt(sum / n);
+});
+check('换房间后依然出声', level2 !== null && level2 > 0.004, level2 ? `rms ${level2.toFixed(4)}` : '—');
+
+// 关掉自动就不再跟着换
+if (!(await page.locator('#music-panel').isVisible())) await page.click('#music-open');
+await sleep(220);
+await page.uncheck('#music-auto');
+await sleep(320);
+await page.goto(`${BASE}#snap`, { waitUntil: 'networkidle' });
+await sleep(800);
+const sFixed = await sceneOf();
+check('关掉自动后翻页不换曲', sFixed.name === '老电视', JSON.stringify(sFixed));
+
+await page.check('#music-auto');
+await sleep(900);
+const sAuto = await sceneOf();
+check('重新打开自动立刻切到本房间（猎光 146）', sAuto.name === '像素街' && sAuto.bpm === '146', JSON.stringify(sAuto));
 
 // 音效与音乐互不影响
 await page.click('#sound-toggle');

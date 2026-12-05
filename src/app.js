@@ -39,7 +39,7 @@ import { mountCamera } from './camera.js';
 import { mountPhysicsNotes } from './physics-page.js';
 import { installFx } from './fx.js';
 import { installAudio } from './audio.js';
-import { installMusic } from './music.js';
+import { installMusic, applyScene } from './music.js';
 import { playBoot } from './boot.js';
 import { installExitKey, roomExitHTML } from './room-exit.js';
 import { startKidClock } from './kid-time.js';
@@ -107,6 +107,8 @@ async function route() {
   const name = (location.hash || '#home').slice(1).split('?')[0];
   const key = ROUTES[name] ? name : 'home';
   activeKey = key;
+  // 每个房间有自己的曲风：进哪一间就换哪一间的（用户固定成某一首时不换）
+  applyScene(key);
   const navKey = LAB_KEYS.has(key) ? 'lab'
     : ARCADE_KEYS.has(key) ? 'arcade'
       : KID_KEYS.has(key) ? 'kids'
