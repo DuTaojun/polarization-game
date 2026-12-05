@@ -33,6 +33,31 @@
         <a href="#board" data-route="board">班级榜</a>
         <a href="#physics" data-route="physics">物理原理</a>
       </nav>
+      <div class="music-box" id="music-box">
+        <button type="button" class="music-btn" id="music-toggle" aria-pressed="false" title="背景音乐：关（点一下开始）">
+          <span class="music-icon" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+          <span class="music-name" id="music-name">夜色霓虹</span>
+        </button>
+        <button type="button" class="music-open" id="music-open" aria-haspopup="true" aria-expanded="false" aria-label="选曲与音量" title="选曲与音量">
+          <span aria-hidden="true">≡</span>
+        </button>
+        <div class="music-panel" id="music-panel" hidden>
+          <p class="music-panel-head">五首都是现场合成的，不含任何音乐平台的音源</p>
+          <div class="music-list" id="music-list"></div>
+          <div class="music-controls">
+            <label class="music-vol"><span>音量</span><input type="range" id="music-vol" min="0" max="100" step="1" value="50"></label>
+            <button type="button" class="music-next-one" id="music-next-one">下一首 ›</button>
+          </div>
+          <div class="music-local">
+            <label class="music-file">
+              <span>播放本机音乐…</span>
+              <input type="file" id="music-file" accept="audio/*,.mp3,.m4a,.ogg,.wav,.flac,.aac">
+            </label>
+            <p>只在你自己的浏览器里播放，不上传、不打包进站点。想听自己买的歌，用这个。</p>
+          </div>
+          <p class="music-status" id="music-status" hidden></p>
+        </div>
+      </div>
       <button type="button" class="sound-btn" id="sound-toggle" aria-pressed="false" title="音效已开启（M 关闭）">
         <span class="sound-icon" aria-hidden="true"><i></i><i></i><i></i></span>
         <span class="sound-text">音效</span>
