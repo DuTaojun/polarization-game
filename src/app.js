@@ -3,6 +3,8 @@ import { renderHome } from './home.js';
 import { renderLab } from './lab.js';
 import { renderArcade } from './arcade.js';
 import { renderKids } from './kids.js';
+import { renderDuo } from './duo.js';
+import { renderBoard } from './board.js';
 import { mountOrbit } from './orbit.js';
 import { mountEcho } from './echo.js';
 import { mountStack } from './stack.js';
@@ -21,6 +23,10 @@ import { mountPiano } from './piano.js';
 import { mountDoodle } from './doodle.js';
 import { mountSpot } from './spot.js';
 import { mountClap } from './clap.js';
+import { mountDuelSnake } from './duel-snake.js';
+import { mountDuelPong } from './duel-pong.js';
+import { mountDuelSnap } from './duel-snap.js';
+import { mountDuel2048 } from './duel-2048.js';
 import { renderDaily } from './daily.js';
 import { renderReport } from './report.js';
 import { mountTraining } from './training.js';
@@ -43,6 +49,8 @@ const ROUTES = {
   lab: renderLab,
   arcade: renderArcade,
   kids: renderKids,
+  duo: renderDuo,
+  board: renderBoard,
   orbit: mountOrbit,
   echo: mountEcho,
   stack: mountStack,
@@ -61,6 +69,10 @@ const ROUTES = {
   doodle: mountDoodle,
   spot: mountSpot,
   clap: mountClap,
+  'duel-snake': mountDuelSnake,
+  'duel-pong': mountDuelPong,
+  'duel-snap': mountDuelSnap,
+  'duel-2048': mountDuel2048,
   daily: renderDaily,
   report: renderReport,
   training: mountTraining,
@@ -86,6 +98,8 @@ const ARCADE_KEYS = new Set(['stack', 'rain', 'pulse', 'snap', 'snake', 'merge']
 const KID_KEYS = new Set(['mole', 'catch', 'hop', 'match3', 'memory', 'slide', 'piano', 'doodle', 'spot', 'clap', 'daily', 'report']);
 // 只有这十款是"在玩"，每日一局和成绩单不计入玩的时长
 const KID_GAME_KEYS = new Set(['mole', 'catch', 'hop', 'match3', 'memory', 'slide', 'piano', 'doodle', 'spot', 'clap']);
+// 双人区：四款对战页高亮「双人区」
+const DUO_KEYS = new Set(['duel-snake', 'duel-pong', 'duel-snap', 'duel-2048']);
 
 async function route() {
   const current = ++token;
@@ -95,7 +109,8 @@ async function route() {
   const navKey = LAB_KEYS.has(key) ? 'lab'
     : ARCADE_KEYS.has(key) ? 'arcade'
       : KID_KEYS.has(key) ? 'kids'
-        : key;
+        : DUO_KEYS.has(key) ? 'duo'
+          : key;
 
   if (typeof dispose === 'function') dispose();
   dispose = null;

@@ -6,6 +6,7 @@
 
 import { awardSticker } from './kid-stickers.js';
 import { mascotHTML } from './mascot.js';
+import { noteLocalBest } from './board.js';
 
 const LEVEL_KEY = 'playlab.kids.level.v1';
 
@@ -62,7 +63,11 @@ export function saveKidBest(id, value) {
   const best = Math.max(prev, Math.floor(value));
   patchKidRecord(id, { best });
   // 破纪录才掉贴纸（每人每天最多一张，规则在 kid-stickers 里）
-  if (best > prev && best > 0) awardSticker('刷新了自己的纪录');
+  if (best > prev && best > 0) {
+    awardSticker('刷新了自己的纪录');
+    // 填过班级口令的话，顺手把这条更好的成绩送上去（不阻塞、失败不提示）
+    noteLocalBest(id, best, getKidLevel());
+  }
   return best;
 }
 

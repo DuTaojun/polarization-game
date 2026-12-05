@@ -30,6 +30,13 @@ export const BACK = {
   slide: ['kids', '回童趣区', 'kids'],
   piano: ['kids', '回童趣区', 'kids'],
   doodle: ['kids', '回童趣区', 'kids'],
+  spot: ['kids', '回童趣区', 'kids'],
+  clap: ['kids', '回童趣区', 'kids'],
+  // 双人区四款
+  'duel-snake': ['duo', '回双人区', 'duo'],
+  'duel-pong': ['duo', '回双人区', 'duo'],
+  'duel-snap': ['duo', '回双人区', 'duo'],
+  'duel-2048': ['duo', '回双人区', 'duo'],
 };
 
 export function roomExitHTML(key) {

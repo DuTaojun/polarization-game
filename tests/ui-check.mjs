@@ -53,7 +53,7 @@ try {
   await sleep(400);
 
   const stat = (await page.locator('.hero-stats').textContent()).replace(/\s+/g, ' ');
-  check('英雄区统计房间与玩法数', stat.includes('25玩法') && stat.includes('10房间'), stat);
+  check('英雄区统计房间与玩法数', stat.includes('29玩法') && stat.includes('11房间'), stat);
   await page.screenshot({ path: path.join(SHOTS, 'home-progress.png') });
 
   // 音效开关：点击静音、写进 localStorage、M 键恢复

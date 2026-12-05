@@ -3,6 +3,7 @@
 import { ZONES, KIDS_GAMES } from './catalog.js';
 import { zoneCard } from './zone-card.js';
 import { kidCard } from './kids.js';
+import { DUO_GAMES, duoCard } from './duo.js';
 
 function readBest(key) {
   try {
@@ -25,17 +26,17 @@ export function renderHome(root) {
 
   root.innerHTML = `
     <div class="hero lab-hero">
-      <div class="eyebrow">Field Lab · 十个房间，三种口味</div>
-      <h1>算出来的三个，<br>玩出来的十六款。</h1>
+      <div class="eyebrow">Field Lab · 十一个房间，四种口味</div>
+      <h1>算出来的三个，<br>玩出来的二十款。</h1>
       <p>
         上半层是实验区：偏振、引力、声呐，每个数字都真的算过。
-        下面是游乐区和童趣区：叠塔、躲刀、打拍子、打地鼠、接水果、翻牌、画画——
-        <b>没有公式，只有手感和再来一次</b>。孩子可以直接从童趣区开始，那里默认不会输。
+        下面是游乐区、童趣区和双人区：叠塔、躲刀、打拍子、打地鼠、接水果、翻牌、画画、两个人抢光点——
+        <b>没有公式，只有手感和再来一次</b>。孩子可以直接从童趣区开始，那里默认不会输；两个人来，就去双人区挤一副键盘。
       </p>
 
       <div class="hero-stats">
-        <div><b>10</b><span>房间</span></div>
-        <div><b>25</b><span>玩法</span></div>
+        <div><b>11</b><span>房间</span></div>
+        <div><b>29</b><span>玩法</span></div>
         <div><b>${stackBest ? pad(stackBest) : '—'}</b><span>最高叠塔</span></div>
         <div><b>${arcadeBest || '—'}</b><span>街机最高分</span></div>
       </div>
@@ -49,7 +50,8 @@ export function renderHome(root) {
         <span class="hv-chip c1">实验 ×3</span>
         <span class="hv-chip c2">游乐 ×6</span>
         <span class="hv-chip c3">童趣 ×10</span>
-        <span class="hv-label">TEN ROOMS</span>
+        <span class="hv-chip c4">双人 ×4</span>
+        <span class="hv-label">ELEVEN ROOMS</span>
       </div>
     </div>
 
@@ -82,8 +84,24 @@ export function renderHome(root) {
       <div class="kid-grid">${KIDS_GAMES.map(kidCard).join('')}</div>
     </section>
 
+    <section class="zone-sec duo-sec">
+      <div class="zone-sec-head">
+        <span class="zone-sec-tag duo">双人区 · 两个人一起</span>
+        <h2>一台电脑，一副键盘，四场对战</h2>
+        <p>A 在左边按 WASD，B 在右边按方向键。<b>不用联网、不用登录</b>，两个人挤在屏幕前就能开局，输了按空格再来。</p>
+        <a class="zone-more" href="#duo">进双人区看全部四款 →</a>
+      </div>
+      <div class="duo-grid">${DUO_GAMES.map(duoCard).join('')}</div>
+      <a class="board-entry" href="#board">
+        <span class="board-entry-tag">Class Board</span>
+        <b>跟全班比一比？</b>
+        <span>填一个班级口令，把个人最好成绩交上去 —— 看谁在叠塔、噬光和打地鼠上最强。</span>
+        <i>进班级榜 →</i>
+      </a>
+    </section>
+
     <div class="card manifesto">
-      <h3>十个房间的共同规矩</h3>
+      <h3>十一个房间的共同规矩</h3>
       <div class="manifesto-rows">
         <div><b>不写教程</b><p>第一屏就能动手。规则写在操作里，不写在弹窗里。</p></div>
         <div><b>失败不贵</b><p>撞了、飞了、走错了，只重来当前这一小局，纪录永远留着。</p></div>
