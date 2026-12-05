@@ -163,13 +163,14 @@ function sentScore(classCode, player, id) {
 
 // 把本机所有"比上次传上去更高"的成绩传一遍。返回 { sent, failed, skipped }。
 export async function syncLocalBests(profile, { force = false } = {}) {
-  if (!profile?.classCode || !profile?.player) return { sent: 0, failed: 0, skipped: 0 };
+  if (!profile?.classCode || !profile?.player) return { sent: 0, failed: 0, skipped: 0, empty: 0 };
   let sent = 0;
   let failed = 0;
   let skipped = 0;
+  let empty = 0;
   for (const game of BOARD_GAMES) {
     const best = readLocalBest(game.id);
-    if (best <= 0) { skipped += 1; continue; }
+    if (best <= 0) { empty += 1; continue; }
     if (!force && best <= sentScore(profile.classCode, profile.player, game.id)) { skipped += 1; continue; }
     try {
       await submitScore({ ...profile, game: game.id, score: best });
@@ -179,7 +180,7 @@ export async function syncLocalBests(profile, { force = false } = {}) {
       failed += 1;
     }
   }
-  return { sent, failed, skipped };
+  return { sent, failed, skipped, empty };
 }
 
 // 童趣区破纪录时顺手带一条上去（不阻塞游戏，失败也不提示）。
@@ -472,7 +473,9 @@ export function renderBoard(root) {
     } else if (result.failed > 0) {
       setStatus('连不上班级榜，成绩先留在本机。', 'warn');
     } else if (!quiet) {
-      setStatus('本机成绩都已经在榜上了。');
+      setStatus(result.empty >= BOARD_GAMES.length
+        ? '这台设备还没有成绩，先去玩一局再来。'
+        : '本机成绩都已经在榜上了。');
     }
     return result;
   }
