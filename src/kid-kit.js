@@ -68,7 +68,7 @@ export function saveKidBest(id, value) {
     awardSticker('刷新了自己的纪录');
     // 填过班级口令的话，顺手把这条更好的成绩送上去（不阻塞、失败不提示）
     noteLocalBest(id, best, getKidLevel());
-    // 音乐升一档：几秒后再落回来，孩子不用看字也知道"这次比上次好"
+    // 音乐升一档：几秒后再落回来，不用看字也知道"这次比上次好"
     celebrate();
   }
   return best;
@@ -88,7 +88,7 @@ export function saveKidLeast(id, field, value) {
 
 export const CANDY = ['#ff7aa2', '#ffb340', '#4ee0b0', '#5cc8ff', '#b98cff', '#ffd166'];
 
-// 每款"练的是什么"。给家长看的，也顺便告诉孩子这一局不是在白玩。
+// 每款"练的是什么"。给陪着玩的人看的，也顺便说明这一局不是在白玩。
 // 和 catalog.js 里的 skill 保持一致；写在这里是因为 kidHead 只拿得到编号。
 const SKILL = {
   K1: '注意力 · 手眼',
