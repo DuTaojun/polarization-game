@@ -6,3 +6,8 @@ Thumbs.db
 
 # Playwright 录屏的临时副本
 demos/page@*.webm
+
+# 漫剧：生成物不入库（可用 npm run drama:render 重录）
+drama/shots/*.png
+drama/stills/
+drama/video/

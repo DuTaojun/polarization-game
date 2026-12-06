@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>光只记得最后一次 · 实验场幕后漫剧</title>
+<style>
+  :root{
+    --ink:#eef3f8; --dim:#93a3b4; --amber:#ffb454; --blue:#6fd3ff; --bg:#05070a;
+    --font:"PingFang SC","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif;
+    --serif:"Songti SC","Noto Serif SC","Source Han Serif SC",serif;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0;background:var(--bg);overflow:hidden;font-family:var(--font)}
+  #wrap{position:fixed;inset:0;display:grid;place-items:center}
+  #stage{width:1080px;height:1920px;position:relative;overflow:hidden;background:#05070a;
+         transform-origin:center center;box-shadow:0 0 80px rgba(0,0,0,.8)}
+  .layer{position:absolute;inset:0;background-position:center;background-size:cover;
+         opacity:0;transition:opacity .85s ease;will-change:transform,opacity}
+  .layer.on{opacity:1}
+  .film{position:absolute;inset:0;pointer-events:none;
+        background:radial-gradient(120% 80% at 50% 40%,transparent 40%,rgba(0,0,0,.55) 100%)}
+  .band{position:absolute;left:0;right:0;bottom:0;height:520px;pointer-events:none;
+        background:linear-gradient(to top,rgba(3,6,10,.96) 22%,rgba(3,6,10,.72) 55%,transparent 100%)}
+  .grain{position:absolute;inset:0;pointer-events:none;opacity:.06;mix-blend-mode:screen;
+        background-image:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+  #title{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;
+         justify-content:center;text-align:center;padding:0 88px;opacity:0;transition:opacity .6s;
+         background:radial-gradient(ellipse 62% 34% at 50% 46%,rgba(0,0,0,.66),transparent 78%)}
+  #title.show{opacity:1}
+  #title .eyebrow{font-size:26px;letter-spacing:.42em;color:var(--amber);text-shadow:0 2px 12px rgba(0,0,0,.9)}
+  #title h1{font-family:var(--serif);font-size:88px;line-height:1.22;margin:36px 0 62px;color:#fff;
+            text-shadow:0 6px 34px rgba(0,0,0,.92),0 1px 2px rgba(0,0,0,.8)}
+  #title .sub{font-size:31px;color:#d7e2ec;letter-spacing:.03em;padding:12px 28px;border-radius:999px;
+             background:rgba(4,8,12,.55);backdrop-filter:blur(4px);text-shadow:0 2px 10px rgba(0,0,0,.8)}
+
+  #cap{position:absolute;left:96px;right:96px;bottom:150px;opacity:0;transition:opacity .28s}
+  #cap.show{opacity:1}
+  #cap .who{font-size:26px;letter-spacing:.14em;margin-bottom:14px;color:var(--dim)}
+  #cap .who.b{color:var(--blue)} #cap .who.a{color:var(--amber)}
+  #cap .txt{font-size:50px;line-height:1.52;color:var(--ink);font-weight:400;
+            text-shadow:0 4px 22px rgba(0,0,0,.85)}
+
+  #nums{position:absolute;left:84px;top:236px;display:flex;flex-direction:column;gap:16px;align-items:flex-start}
+  #nums > div{opacity:0;transform:translateY(18px);transition:all .5s ease;text-align:left;
+            background:rgba(5,9,13,.66);border:1px solid rgba(255,255,255,.16);border-radius:18px;
+            padding:14px 26px;backdrop-filter:blur(8px)}
+  #nums > div.on{opacity:1;transform:none}
+  #nums .v{font-family:"SF Mono",Consolas,monospace;font-size:58px;color:#fff;letter-spacing:.02em;line-height:1.1}
+  #nums .k{font-size:24px;color:#aebccb;letter-spacing:.12em;margin-top:4px}
+
+  #end{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:30px;
+       text-align:center;opacity:0;transition:opacity .8s;background:rgba(3,6,10,.72)}
+  #end.show{opacity:1}
+  #end .big{font-family:var(--serif);font-size:84px;color:#fff;letter-spacing:.08em}
+  #end .line{font-size:34px;color:var(--dim)}
+  #end img{width:300px;height:300px;border-radius:16px;background:#fff;padding:14px;margin-top:8px}
+
+  #prog{position:absolute;left:0;top:0;height:5px;width:0;background:linear-gradient(90deg,var(--blue),var(--amber))}
+  #chapter{position:absolute;left:84px;top:80px;font-size:24px;letter-spacing:.24em;color:rgba(255,255,255,.72);
+           background:rgba(4,8,12,.42);padding:10px 20px;border-radius:999px;backdrop-filter:blur(6px)}
+  #ctrl{position:absolute;right:36px;bottom:32px;display:flex;gap:14px;z-index:9}
+  #ctrl button{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.18);
+    border-radius:999px;padding:14px 26px;font-size:24px;font-family:var(--font);cursor:pointer;backdrop-filter:blur(6px)}
+  #ctrl button:hover{background:rgba(255,255,255,.18)}
+  body.record #ctrl{display:none}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div id="stage">
+    <div id="layers"></div>
+    <div class="film"></div>
+    <div class="grain"></div>
+    <div id="chapter"></div>
+    <div id="nums"></div>
+    <div class="band"></div>
+    <div id="title"><div class="eyebrow">实验场 · 幕后漫剧</div><h1>光只记得<br>最后一次</h1><div class="sub">一个偏振实验，和把它做成游戏的六天</div></div>
+    <div id="cap"><div class="who"></div><div class="txt"></div></div>
+    <div id="end"><div class="big">实验场</div><div class="line">扫码进来，自己转一次</div><img src="../screenshots/share-qr.png" alt=""></div>
+    <div id="prog"></div>
+    <div id="ctrl"><button id="bPlay">暂停</button><button id="bMute">声音 开</button><button id="bRestart">重播</button></div>
+  </div>
+</div>
+<script>
+const S = [
+  { img:'P01', dur:8,  kb:[1.04,1.13,-2,-1], chapter:'', title:true },
+  { img:'P02', dur:12, kb:[1.02,1.12,0,-3], chapter:'第一幕 · 全黑',
+    caps:[[0,'旁白','两片都能透光。叠在一起，什么都没了。',7],[7.2,'小满','它坏了？',4]] },
+  { img:'P03', dur:9,  kb:[1.03,1.12,1,-2], chapter:'第一幕 · 全黑',
+    caps:[[0,'阿策','没坏。它只是在按规矩办事。',6],[6.4,'小满','那这算什么规矩。',2.4]] },
+  { img:'P04', dur:10, kb:[1.05,1.16,-1,-3], chapter:'第二幕 · 第三片',
+    caps:[[0,'旁白','他把第三片插到了中间。',4.2],[4.6,'小满','多一片，反而亮了？',4.6]] },
+  { img:'P06', dur:10, kb:[1.04,1.12,0,-2], chapter:'第二幕 · 第三片', nums:true,
+    caps:[[1,'阿策','不是加法。每一片只放行 cos²θ——插在 45°，只剩八分之一。',8]] },
+  { img:'P05', dur:10, kb:[1.02,1.10,-2,0], chapter:'第二幕 · 第三片',
+    caps:[[0,'小满','那转到正呢？',3],[3.4,'阿策','转到 90°，又黑了。光只记得最后一次问它的方向。',6]] },
+  { img:'P07', dur:10, kb:[1.06,1.18,2,-2], chapter:'第三幕 · 转不掉的圆',
+    caps:[[0,'旁白','换一片波片，光的样子就不一样了。',4.8],[5,'阿策','1/4 波片，快轴和慢轴差 90°。',4.6]] },
+  { img:'P08', dur:14, kb:[1.05,1.14,-1,-2], chapter:'第三幕 · 转不掉的圆',
+    caps:[[0,'小满','转一整圈都不变，这不是坏了？',5.4],[5.8,'阿策','圆偏振没有“方向”可挡。',7]] },
+  { img:'P09', dur:10, kb:[1.02,1.11,0,-2], chapter:'第三幕 · 转不掉的圆',
+    caps:[[0,'阿策','第一版只写了马吕斯定律，做到这一关就卡死了。',7],[7.2,'旁白','于是他们把一条公式，换成了 Jones 向量。',2.6]] },
+  { img:'P10', dur:12, kb:[1.02,1.10,-2,-1], chapter:'第四幕 · 写进代码',
+    caps:[[0,'阿策','复数二维向量，2×2 矩阵。强度就是两个分量的平方和。',8],[8.4,'小满','所以转的那一下，是它在算？',3.4]] },
+  { img:'P11', dur:14, kb:[1.06,1.02,0,0], chapter:'第四幕 · 写进代码',
+    caps:[[0,'阿策','每一帧都在算。',3],[3.2,'旁白','取景器里那块反光，按 cos²θ 真的在消失。',6],[9.4,'小满','这是它在算，不是我眼睛花？',4]] },
+  { img:'P12', dur:16, kb:[1.03,1.12,1,-1], chapter:'第五幕 · 六天',
+    caps:[[0,'阿策','压掉反光，屏幕也暗一半——这张没有完美解，好的角度在中间。',8.6],[8.8,'小满','六天？',2.2],[11,'阿策','六天，一百一十次提交，二十九个玩法。',4.8]] },
+  { img:'P01', dur:15, kb:[1.10,1.02,0,-1], chapter:'', end:true,
+    caps:[[0,'小满','我以为做游戏就是写代码。',4.4],[4.6,'阿策','是把“为什么好玩”算清楚。',6]] }
+];
+
+const TOTAL = S.reduce((a, s) => a + s.dur, 0) * 1000;
+const stage = document.getElementById('stage');
+const layers = document.getElementById('layers');
+const capEl = document.getElementById('cap');
+const numsEl = document.getElementById('nums');
+const prog = document.getElementById('prog');
+const chapter = document.getElementById('chapter');
+const title = document.getElementById('title');
+const end = document.getElementById('end');
+const body = document.body;
+const params = new URLSearchParams(location.search);
+const record = params.has('record');
+const seek = parseFloat(params.get('at') || '0') * 1000;
+if (record) body.classList.add('record');
+
+const nodes = S.map((s, i) => {
+  const d = document.createElement('div');
+  d.className = 'layer';
+  d.style.backgroundImage = `url("shots/${s.img}.png")`;
+  layers.appendChild(d);
+  return d;
+});
+S.forEach((s, i) => { s.start = S.slice(0, i).reduce((a, x) => a + x.dur, 0) * 1000; });
+
+numsEl.innerHTML = '<div><div class="v">0.500</div><div class="k">一片</div></div>'
+  + '<div><div class="v">0.000</div><div class="k">两片正交</div></div>'
+  + '<div><div class="v">0.125</div><div class="k">插一片 45°</div></div>';
+const numRow = [...numsEl.children];
+
+let t0 = 0, paused = false, elapsed = 0, raf = 0, cur = -1;
+const fmt = (ms) => { const s = Math.max(0, Math.floor(ms / 1000)); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
+
+function fit() {
+  const k = Math.min(innerWidth / 1080, innerHeight / 1920);
+  stage.style.transform = `scale(${k})`;
+}
+addEventListener('resize', fit); fit();
+
+function showCap(sec, time) {
+  if (sec.end) { capEl.classList.remove('show'); return; }
+  let hit = null;
+  (sec.caps || []).forEach((c) => { if (time >= c[0] && time < c[0] + c[3]) hit = c; });
+  if (!hit) { capEl.classList.remove('show'); return; }
+  const who = capEl.querySelector('.who');
+  const txt = capEl.querySelector('.txt');
+  who.textContent = hit[1];
+  who.className = 'who ' + (hit[1] === '小满' ? 'a' : hit[1] === '阿策' ? 'b' : '');
+  txt.textContent = hit[2];
+  capEl.classList.add('show');
+}
+
+function frame(now) {
+  if (!t0) t0 = now;
+  const ms = paused ? elapsed : now - t0 + elapsed;
+  const p = Math.min(ms / TOTAL, 1);
+  prog.style.width = (p * 100) + '%';
+
+  let idx = S.findIndex((s, i) => ms >= s.start && ms < s.start + s.dur * 1000);
+  if (idx < 0) idx = ms >= TOTAL ? S.length - 1 : 0;
+
+  if (idx !== cur) {
+    if (cur >= 0) nodes[cur].classList.remove('on');
+    nodes[idx].classList.add('on');
+    cur = idx;
+    chapter.textContent = S[idx].chapter || '';
+    title.classList.toggle('show', !!S[idx].title);
+    end.classList.toggle('show', !!S[idx].end);
+    numRow.forEach((n) => n.classList.remove('on'));
+  }
+
+  const sec = S[idx];
+  const local = (ms - sec.start) / 1000;
+  const k = Math.min(local / sec.dur, 1);
+  const [s0, s1, x0, x1] = sec.kb;
+  const sc = s0 + (s1 - s0) * k;
+  const dx = x0 + (x1 - x0) * k;
+  nodes[idx].style.transform = `translate(${dx}%, ${-1 + k * -1}%) scale(${sc})`;
+
+  if (sec.nums) {
+    numRow[0].classList.add('on');
+    const marks = [1.6, 3.4, 5.4];
+    marks.forEach((m, i) => numRow[i].classList.toggle('on', local >= m));
+  }
+
+  showCap(sec, local);
+  if (ms < TOTAL) raf = requestAnimationFrame(frame);
+  else { prog.style.width = '100%'; }
+}
+
+function start(offset) {
+  t0 = performance.now() - (offset || 0); elapsed = 0; cur = -1;
+  cancelAnimationFrame(raf);
+  nodes.forEach((n) => { n.classList.remove('on'); n.style.transform = ''; });
+  raf = requestAnimationFrame(frame);
+}
+
+document.getElementById('bPlay').onclick = (e) => {
+  if (!paused) { elapsed += performance.now() - t0; paused = true; cancelAnimationFrame(raf); e.target.textContent = '继续'; }
+  else { paused = false; t0 = performance.now(); e.target.textContent = '暂停'; raf = requestAnimationFrame(frame); }
+};
+document.getElementById('bRestart').onclick = start;
+addEventListener('keydown', (e) => {
+  if (e.code === 'Space') { e.preventDefault(); document.getElementById('bPlay').click(); }
+  if (e.key === 'r' || e.key === 'R') start();
+});
+
+let audio = null, muted = false;
+document.getElementById('bMute').onclick = (e) => {
+  muted = !muted;
+  if (audio && audio.master) audio.master.gain.value = muted ? 0 : 0.07;
+  e.target.textContent = muted ? '声音 关' : '声音 开';
+};
+function pad() {
+  try {
+    const ac = new (window.AudioContext || window.webkitAudioContext)();
+    const master = ac.createGain(); master.gain.value = muted ? 0 : 0.07; master.connect(ac.destination);
+    const LP = ac.createBiquadFilter(); LP.type = 'lowpass'; LP.frequency.value = 620; LP.Q.value = .6;
+    LP.connect(master);
+    [55, 82.5, 110, 164.8].forEach((f, i) => {
+      const o = ac.createOscillator(); o.type = i % 2 ? 'triangle' : 'sine'; o.frequency.value = f;
+      const g = ac.createGain(); g.gain.value = i === 3 ? .12 : .2;
+      const lfo = ac.createOscillator(); lfo.frequency.value = .05 + i * .017;
+      const lg = ac.createGain(); lg.gain.value = .1;
+      lfo.connect(lg); lg.connect(g.gain); lfo.start();
+      o.connect(g); g.connect(LP); o.start();
+    });
+    const buf = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < d.length; i += 1) d[i] = (Math.random() * 2 - 1) * .05;
+    const nz = ac.createBufferSource(); nz.buffer = buf; nz.loop = true;
+    const ng = ac.createGain(); ng.gain.value = .25;
+    nz.connect(ng); ng.connect(LP); nz.start();
+    audio = { ac, master };
+  } catch (e) { /* 静默：没声音也能看 */ }
+}
+addEventListener('pointerdown', () => { if (!audio) pad(); }, { once: true });
+
+start(seek);
+if (!record) setTimeout(() => { if (!audio) pad(); }, 300);
+
+window.__renderPad = async function (seconds) {
+  const sr = 22050;
+  const oc = new OfflineAudioContext(1, Math.ceil(sr * seconds), sr);
+  const master = oc.createGain(); master.gain.value = 0.07; master.connect(oc.destination);
+  const LP = oc.createBiquadFilter(); LP.type = 'lowpass'; LP.frequency.value = 620; LP.Q.value = .6;
+  LP.connect(master);
+  [55, 82.5, 110, 164.8].forEach((f, i) => {
+    const o = oc.createOscillator(); o.type = i % 2 ? 'triangle' : 'sine'; o.frequency.value = f;
+    const g = oc.createGain(); g.gain.value = i === 3 ? .12 : .2;
+    const lfo = oc.createOscillator(); lfo.frequency.value = .05 + i * .017;
+    const lg = oc.createGain(); lg.gain.value = .1;
+    lfo.connect(lg); lg.connect(g.gain);
+    o.connect(g); g.connect(LP); o.start(); lfo.start();
+  });
+  const nb = oc.createBuffer(1, sr * 2, sr);
+  const nd = nb.getChannelData(0);
+  for (let i = 0; i < nd.length; i += 1) nd[i] = (Math.random() * 2 - 1) * .05;
+  const nz = oc.createBufferSource(); nz.buffer = nb; nz.loop = true;
+  const ng = oc.createGain(); ng.gain.value = .25;
+  nz.connect(ng); ng.connect(LP); nz.start();
+  const out = await oc.startRendering();
+  const ch = out.getChannelData(0);
+  const n = ch.length;
+  const buf = new ArrayBuffer(44 + n * 2);
+  const v = new DataView(buf);
+  const w = (o, s) => { for (let i = 0; i < s.length; i += 1) v.setUint8(o + i, s.charCodeAt(i)); };
+  w(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); w(8, 'WAVEfmt ');
+  v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true); v.setUint16(32, 2, true);
+  v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, n * 2, true);
+  for (let i = 0; i < n; i += 1) {
+    const s = Math.max(-1, Math.min(1, ch[i]));
+    v.setInt16(44 + i * 2, s < 0 ? s * 32768 : s * 32767, true);
+  }
+  const u8 = new Uint8Array(buf);
+  let str = '';
+  for (let i = 0; i < u8.length; i += 8192) str += String.fromCharCode.apply(null, u8.subarray(i, i + 8192));
+  return btoa(str);
+};
+</script>
+</body>
+</html>

@@ -1,6 +1,6 @@
 {
   "name": "polarization-lab",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "private": true,
   "type": "module",
   "description": "实验场：十一个房间，二十九种玩法（偏振实验室 / 引力场 / 回声 / 街机厅六款 / 童趣区十款 / 双人区四款 + 班级榜）",
@@ -16,6 +16,12 @@
     "test:leak": "node tests/leak-check.mjs",
     "test:storage": "node tests/storage-check.mjs",
     "test:poison": "node tests/sync-poison-check.mjs",
-    "test:xss": "node tests/xss-sweep.mjs"
+    "test:xss": "node tests/xss-sweep.mjs",
+    "drama:stills": "node scripts/shot-drama.mjs",
+    "drama:render": "node scripts/render-drama.mjs"
+  },
+  "devDependencies": {
+    "@ffmpeg-installer/ffmpeg": "0.10.1",
+    "playwright-core": "1.65.1"
   }
 }
