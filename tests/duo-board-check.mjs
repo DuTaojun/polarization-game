@@ -168,7 +168,7 @@ try {
   const allText = (await page.locator('#board-panel').textContent()).replace(/\s+/g, ' ');
   check('全能榜统计上榜项目数', allText.includes('1 项'), allText.slice(0, 80));
 
-  // 童趣区破纪录会自动上榜（kid-kit 的 saveKidBest 调 noteLocalBest）
+  // 轻松区破纪录会自动上榜（kid-kit 的 saveKidBest 调 noteLocalBest）
   await page.evaluate(async () => {
     const mod = await import('/src/board.js');
     mod.noteLocalBest('mole', 1234, 'easy');
@@ -179,7 +179,7 @@ try {
   await page.click('#board-refresh');
   await sleep(1500);
   const afterKid = (await page.locator('#board-panel').textContent()).replace(/\s+/g, ' ');
-  check('童趣区破纪录自动上传，同一个人只留最高', afterKid.includes('1234') && !afterKid.includes('321'), afterKid.slice(0, 100));
+  check('轻松区破纪录自动上传，同一个人只留最高', afterKid.includes('1234') && !afterKid.includes('321'), afterKid.slice(0, 100));
 
   // 移动端：两个新页面都不横向溢出
   const mobile = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });

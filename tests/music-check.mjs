@@ -67,7 +67,7 @@ await page.addInitScript(() => {
     }
     return r;
   };
-  // 童趣区首次会弹起名弹层，测试里先填好，免得挡住顶栏按钮
+  // 轻松区首次会弹起名弹层，测试里先填好，免得挡住顶栏按钮
   localStorage.setItem('playlab.kid.profile.v1', JSON.stringify({ name: '小满', animal: 'fox' }));
 });
 

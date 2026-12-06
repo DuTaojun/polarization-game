@@ -109,11 +109,11 @@ try {
   await page.goto(`${BASE}#mole`, { waitUntil: 'networkidle' });
   await page.waitForSelector('#mole-canvas');
   await sleep(1900);   // 启动闪屏会吃掉第一个按键，等它自己退场
-  check('童趣区游戏有回童趣区的按钮',
+  check('轻松区游戏有回轻松区的按钮',
     (await page.locator('.room-exit[href="#kids"]').count()) === 1);
   await page.keyboard.press('Escape');
   await sleep(500);
-  check('Esc 从游戏回到童趣区', (await page.evaluate(() => location.hash)) === '#kids');
+  check('Esc 从游戏回到轻松区', (await page.evaluate(() => location.hash)) === '#kids');
 
   await page.goto(`${BASE}#stack`, { waitUntil: 'networkidle' });
   // 启动闪屏会吃掉第一个按键，等它整块消失再按

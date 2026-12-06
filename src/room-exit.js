@@ -2,7 +2,7 @@
 // 入口统一由 app.js 注入，二十几个游戏模块不用各自记得加返回键，
 // 也就不会出现"某一款进去出不来"的情况。
 //
-// 三个房间的语气不同：实验室是青，街机厅是薄荷，童趣区是粉——
+// 三个房间的语气不同：实验室是青，街机厅是薄荷，轻松区是粉——
 // 认颜色比认字快，看到粉色就知道"这是回我自己的地方"。
 
 export const BACK = {
@@ -21,17 +21,17 @@ export const BACK = {
   snap: ['arcade', '回街机厅', 'arcade'],
   snake: ['arcade', '回街机厅', 'arcade'],
   merge: ['arcade', '回街机厅', 'arcade'],
-  // 童趣区的八款
-  mole: ['kids', '回童趣区', 'kids'],
-  catch: ['kids', '回童趣区', 'kids'],
-  hop: ['kids', '回童趣区', 'kids'],
-  match3: ['kids', '回童趣区', 'kids'],
-  memory: ['kids', '回童趣区', 'kids'],
-  slide: ['kids', '回童趣区', 'kids'],
-  piano: ['kids', '回童趣区', 'kids'],
-  doodle: ['kids', '回童趣区', 'kids'],
-  spot: ['kids', '回童趣区', 'kids'],
-  clap: ['kids', '回童趣区', 'kids'],
+  // 轻松区的十款
+  mole: ['kids', '回轻松区', 'kids'],
+  catch: ['kids', '回轻松区', 'kids'],
+  hop: ['kids', '回轻松区', 'kids'],
+  match3: ['kids', '回轻松区', 'kids'],
+  memory: ['kids', '回轻松区', 'kids'],
+  slide: ['kids', '回轻松区', 'kids'],
+  piano: ['kids', '回轻松区', 'kids'],
+  doodle: ['kids', '回轻松区', 'kids'],
+  spot: ['kids', '回轻松区', 'kids'],
+  clap: ['kids', '回轻松区', 'kids'],
   // 双人区四款
   'duel-snake': ['duo', '回双人区', 'duo'],
   'duel-pong': ['duo', '回双人区', 'duo'],
@@ -40,7 +40,7 @@ export const BACK = {
 };
 
 export function roomExitHTML(key) {
-  // 每日一局是"从童趣区借来的拼图"，退出去应该回每日页，不是街机厅
+  // 每日一局是"从轻松区借来的拼图"，退出去应该回每日页，不是街机厅
   if (key === 'slide' && (location.hash.split('?')[1] || '').includes('daily=1')) {
     return `
       <div class="room-exit-wrap kids">

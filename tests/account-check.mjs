@@ -40,7 +40,7 @@ await sleep(600);
 console.log('\n— 没有账号时的页面 —');
 check('存档页打开是大标题', (await a.locator('.acct-hero h1').count()) === 1);
 check('两张卡：领码 / 认领', (await a.locator('.acct-grid .acct-card').count()) === 2);
-check('昵称预填了童趣区的名字', (await a.inputValue('#acct-name')) === '小满');
+check('昵称预填了轻松区的名字', (await a.inputValue('#acct-name')) === '小满');
 
 console.log('\n— 领一个码 —');
 await a.click('#acct-claim');

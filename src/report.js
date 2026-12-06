@@ -45,7 +45,7 @@ export function renderReport(root) {
     <div class="report-toolbar">
       <a class="room-exit lab" href="#kids" style="margin:0">
         <span class="room-exit-arrow" aria-hidden="true">←</span>
-        <span class="room-exit-label">回童趣区</span>
+        <span class="room-exit-label">回轻松区</span>
       </a>
       <div class="report-toolbar-actions">
         <button type="button" class="ghost" id="report-rename">改名字</button>
@@ -113,7 +113,7 @@ export function renderReport(root) {
 
       <footer class="report-foot">
         <span>${profile.name || '小玩家'} · ${avatar.name}</span>
-        <span>实验场 · 童趣区</span>
+        <span>实验场 · 轻松区</span>
       </footer>
     </div>
   `;

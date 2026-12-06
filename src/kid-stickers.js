@@ -6,7 +6,7 @@ import { kidToast } from './kid-toast.js';
 
 const KEY = 'playlab.kid.stickers.v1';
 
-// 十二张全部是纯 SVG，不引外部图片；颜色沿用童趣区的糖果色
+// 十二张全部是纯 SVG，不引外部图片；颜色沿用轻松区的糖果色
 export const STICKERS = [
   {
     id: 'star', name: '小星星',

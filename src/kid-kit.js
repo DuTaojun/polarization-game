@@ -1,5 +1,5 @@
-// 童趣区共用件：难度档、纪录读写、页头与操作条。
-// 八款小游戏都从这里取，保证「轻松 / 挑战」在八个页面里是同一个意思：
+// 轻松区共用件：难度档、纪录读写、页头与操作条。
+// 十款小游戏都从这里取，保证「轻松 / 挑战」在八个页面里是同一个意思：
 //   轻松 = 不会输，慢一点、目标大一点，时间到就结算；
 //   挑战 = 有失败条件，快一点，分数进纪录。
 // 只有五款真的分难度；音阶琴和涂鸦板没有输赢，页面上会明说。
@@ -108,7 +108,7 @@ export function kidHead({ index, name, en, desc, record = '', recordLabel = '最
   return `
     <div class="play-head kid-head">
       <div class="kid-head-copy">
-        <div class="eyebrow">童趣区 · ${index} · ${en}</div>
+        <div class="eyebrow">轻松区 · ${index} · ${en}</div>
         <h1>${name}</h1>
         <p>${desc}</p>
         ${line ? `<span class="kid-skill">练的是 · ${line}</span>` : ''}

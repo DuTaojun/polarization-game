@@ -1,4 +1,4 @@
-// 童趣区门厅：十款不用学就会的小游戏。和街机厅同一个角色——
+// 轻松区门厅：十款不用学就会的小游戏。和街机厅同一个角色——
 // 只负责把它们摆出来，顺带把「轻松 / 挑战」说清楚、把本机纪录汇总一下。
 // 顶部那条面板回答三个问题：我是谁（头像+名字）、今天玩了多久、还差几张贴纸。
 import { KIDS_GAMES } from './catalog.js';
@@ -64,8 +64,8 @@ export function renderKids(root) {
   root.innerHTML = `
     <div class="kids-hero">
       <div class="page-head room-head kids-head">
-        <div class="eyebrow">Little Playroom · Ten Games</div>
-        <h1>童趣区</h1>
+        <div class="eyebrow">Chill Room · Ten Games</div>
+        <h1>轻松区</h1>
         <p>
           十款不用学就会的小游戏。每一款都只要一个动作：点、拖、跳、换、翻、推、找、拍、敲、画。
           默认是<b>轻松</b>——不会输，随时可以停下；想认真刷分，切到挑战。

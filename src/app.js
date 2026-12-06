@@ -97,7 +97,7 @@ let activeKey = 'home';
 const LAB_KEYS = new Set(['training', 'paradox', 'detective', 'maze', 'exam', 'rogue', 'camera']);
 // 街机厅同理：六款游戏的页面高亮「街机厅」
 const ARCADE_KEYS = new Set(['stack', 'rain', 'pulse', 'snap', 'snake', 'merge']);
-// 童趣区：八款小游戏的页面高亮「童趣区」
+// 轻松区：十款小游戏的页面高亮「轻松区」
 const KID_KEYS = new Set(['mole', 'catch', 'hop', 'match3', 'memory', 'slide', 'piano', 'doodle', 'spot', 'clap', 'daily', 'report']);
 // 只有这十款是"在玩"，每日一局和成绩单不计入玩的时长
 const KID_GAME_KEYS = new Set(['mole', 'catch', 'hop', 'match3', 'memory', 'slide', 'piano', 'doodle', 'spot', 'clap']);
@@ -140,7 +140,7 @@ async function route() {
     if (typeof result === 'function') result();
     return;
   }
-  // 童趣区的十款才计"玩了多久"；门厅、每日一局、成绩单不计
+  // 轻松区的十款才计"玩了多久"；门厅、每日一局、成绩单不计
   const stopClock = KID_GAME_KEYS.has(key) ? startKidClock(key) : null;
   // 指头糖霜：一层透明画布，哪款游戏都自动有
   const stopSugar = KID_GAME_KEYS.has(key) ? installSugar(view.querySelector('.play-stage')) : null;

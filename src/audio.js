@@ -117,7 +117,7 @@ export const sfx = {
   hat() {
     tone({ freq: 5400, to: 3600, dur: 0.028, type: 'square', gain: 0.05 });
   },
-  // 童趣区：任意音高的单音，音阶琴和翻牌配对用
+  // 轻松区：任意音高的单音，音阶琴和翻牌配对用
   note(freq, { dur = 0.7, gain = 0.5, type = 'triangle', delay = 0 } = {}) {
     tone({ freq, dur, type, gain, delay });
   },
@@ -132,7 +132,7 @@ export const sfx = {
   },
   // 连击音阶：第 1 下最低，往上一个一个爬，八下封顶。
   // 用五声音阶（宫商角徵羽）而不是半音，怎么连都不会难听；断了从最低重新爬。
-  // 这是童趣区最划算的一处改动：玩家不需要看数字，就知道自己"连起来了"。
+  // 这是轻松区最划算的一处改动：玩家不需要看数字，就知道自己"连起来了"。
   ladder(step = 1) {
     const scale = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66, 1318.51];
     const i = Math.max(0, Math.min(scale.length - 1, step - 1));

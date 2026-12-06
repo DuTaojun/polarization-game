@@ -63,10 +63,10 @@ export function renderDaily(root) {
     <a class="phys-entry kids-entry" href="#kids">
       <div class="phys-entry-copy">
         <span class="phys-entry-tag">${avatar.emoji} ${profile.name || '小玩家'}</span>
-        <h3>回童趣区，还有十款可以玩</h3>
+        <h3>回轻松区，还有十款可以玩</h3>
         <p>手快的、动脑的、随便玩的，都在那边。</p>
       </div>
-      <span class="phys-entry-go">回童趣区 →</span>
+      <span class="phys-entry-go">回轻松区 →</span>
     </a>
   `;
 }

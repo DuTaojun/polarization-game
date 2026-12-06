@@ -77,7 +77,7 @@ await page.addInitScript(() => {
     }
     return r;
   };
-  // 童趣区起名弹层会挡住顶栏，先填好
+  // 轻松区起名弹层会挡住顶栏，先填好
   localStorage.setItem('playlab.kid.profile.v1', JSON.stringify({ name: '小满', animal: 'fox' }));
   localStorage.setItem('polarization.audio.muted', '0');
   if (!sessionStorage.getItem('__cleared')) {
@@ -181,7 +181,7 @@ const down = await measure(2000);
 check('落回来之后音符回到基线密度', down.src < up.src * 0.9 && down.src <= baseSrc * 1.15, `src base ${baseSrc.toFixed(0)} / up ${up.src} / down ${down.src}`);
 
 console.log('\n— 触发条件：只有真破纪录才升 —');
-// 童趣区：预置一个高纪录，再交一个低分，不该升
+// 轻松区：预置一个高纪录，再交一个低分，不该升
 await page.evaluate(() => {
   localStorage.setItem('playlab.mole.v1', JSON.stringify({ best: 5000 }));
 });
@@ -253,8 +253,8 @@ check('叠塔真破纪录后音乐升了档', soloRes.boost === true && soloRes.
 await solo.close();
 
 const kidkit = fs.readFileSync(path.resolve('src', 'kid-kit.js'), 'utf8');
-check('童趣区 saveKidBest 破纪录时调了 celebrate', /awardSticker\('刷新了自己的纪录'\)[\s\S]{0,220}celebrate\(\)/.test(kidkit));
-check('童趣区 saveKidLeast 只有"比上次少"才升（第一次不算）', /if \(prev > 0\) celebrate\(\)/.test(kidkit));
+check('轻松区 saveKidBest 破纪录时调了 celebrate', /awardSticker\('刷新了自己的纪录'\)[\s\S]{0,220}celebrate\(\)/.test(kidkit));
+check('轻松区 saveKidLeast 只有"比上次少"才升（第一次不算）', /if \(prev > 0\) celebrate\(\)/.test(kidkit));
 
 console.log('\n— 手机端不挤 —');
 const m = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });

@@ -21,12 +21,12 @@ export const BOARD_GAMES = [
   { id: 'snap', name: '猎光', zone: '街机厅', unit: '分' },
   { id: 'snake', name: '噬光', zone: '街机厅', unit: '分' },
   { id: 'merge', name: '合并', zone: '街机厅', unit: '分' },
-  { id: 'mole', name: '打地鼠', zone: '童趣区', unit: '分' },
-  { id: 'catch', name: '接水果', zone: '童趣区', unit: '分' },
-  { id: 'hop', name: '跳一跳', zone: '童趣区', unit: '米' },
-  { id: 'match3', name: '消消乐', zone: '童趣区', unit: '分' },
-  { id: 'spot', name: '找不同', zone: '童趣区', unit: '分' },
-  { id: 'clap', name: '拍手节奏', zone: '童趣区', unit: '分' },
+  { id: 'mole', name: '打地鼠', zone: '轻松区', unit: '分' },
+  { id: 'catch', name: '接水果', zone: '轻松区', unit: '分' },
+  { id: 'hop', name: '跳一跳', zone: '轻松区', unit: '米' },
+  { id: 'match3', name: '消消乐', zone: '轻松区', unit: '分' },
+  { id: 'spot', name: '找不同', zone: '轻松区', unit: '分' },
+  { id: 'clap', name: '拍手节奏', zone: '轻松区', unit: '分' },
 ];
 
 const NAME = Object.fromEntries(BOARD_GAMES.map((g) => [g.id, g.name]));
@@ -107,7 +107,7 @@ export async function fetchScores(classCode, game, limit = 400) {
   return Array.isArray(data) ? data : [];
 }
 
-// 本机纪录：街机厅和童趣区都写在 playlab.<id>.v1 的 best 字段里
+// 本机纪录：街机厅和轻松区都写在 playlab.<id>.v1 的 best 字段里
 export function readLocalBest(id) {
   try {
     const raw = JSON.parse(localStorage.getItem(`playlab.${id}.v1`) || 'null');
@@ -164,7 +164,7 @@ export async function syncLocalBests(profile, { force = false } = {}) {
   return { sent, failed, skipped, empty };
 }
 
-// 童趣区破纪录时顺手带一条上去（不阻塞游戏，失败也不提示）。
+// 轻松区破纪录时顺手带一条上去（不阻塞游戏，失败也不提示）。
 // kid-kit 的 saveKidBest 里调用；同分不重复传。
 export function noteLocalBest(id, score, mode) {
   const profile = readBoardProfile();

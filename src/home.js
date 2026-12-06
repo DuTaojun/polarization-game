@@ -1,4 +1,4 @@
-// 大厅：十个房间的入口，分成「实验区」「游乐区」「童趣区」三排。
+// 大厅：十个房间的入口，分成「实验区」「游乐区」「轻松区」三排。
 // 上面三个是算出来的，中间六个是玩出来的，下面十款是不用学就会的。
 import { ZONES, KIDS_GAMES } from './catalog.js';
 import { zoneCard } from './zone-card.js';
@@ -30,8 +30,8 @@ export function renderHome(root) {
       <h1>算出来的三个，<br>玩出来的二十款。</h1>
       <p>
         上半层是实验区：偏振、引力、声呐，每个数字都真的算过。
-        下面是游乐区、童趣区和双人区：叠塔、躲刀、打拍子、打地鼠、接水果、翻牌、画画、两个人抢光点——
-        <b>没有公式，只有手感和再来一次</b>。想轻松一点就从童趣区开始，那里默认不会输；两个人来，就去双人区挤一副键盘。
+        下面是游乐区、轻松区和双人区：叠塔、躲刀、打拍子、打地鼠、接水果、翻牌、画画、两个人抢光点——
+        <b>没有公式，只有手感和再来一次</b>。不想较劲就去轻松区，那里默认不会输；两个人来，就去双人区挤一副键盘。
       </p>
 
       <div class="hero-stats">
@@ -49,7 +49,7 @@ export function renderHome(root) {
         <span class="hv-beam"></span>
         <span class="hv-chip c1">实验 ×3</span>
         <span class="hv-chip c2">游乐 ×6</span>
-        <span class="hv-chip c3">童趣 ×10</span>
+        <span class="hv-chip c3">轻松 ×10</span>
         <span class="hv-chip c4">双人 ×4</span>
         <span class="hv-label">ELEVEN ROOMS</span>
       </div>
@@ -76,10 +76,10 @@ export function renderHome(root) {
 
     <section class="zone-sec kids-sec">
       <div class="zone-sec-head">
-        <span class="zone-sec-tag kids">童趣区 · 给小孩的</span>
+        <span class="zone-sec-tag kids">轻松区 · 不会输</span>
         <h2>十款小游戏，十个动作</h2>
-        <p>点、拖、跳、换、翻、推、找、拍、敲、画。默认<b>不会输</b>，六岁也能自己拿着玩；想认真刷分，进去切成挑战。</p>
-        <a class="zone-more" href="#kids">进童趣区看全部十款 →</a>
+        <p>点、拖、跳、换、翻、推、找、拍、敲、画。默认<b>不会输</b>，随时可以停下；想认真刷分，进去切成挑战。</p>
+        <a class="zone-more" href="#kids">进轻松区看全部十款 →</a>
       </div>
       <div class="kid-grid">${KIDS_GAMES.map(kidCard).join('')}</div>
     </section>
