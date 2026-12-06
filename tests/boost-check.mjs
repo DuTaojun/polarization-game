@@ -35,15 +35,26 @@ page.on('pageerror', (e) => errors.push(String(e)));
 page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text().slice(0, 160)); });
 
 await page.addInitScript(() => {
-  // 数振荡器：音符越密，这个数越大
+  // 数音源事件：每敲一个音就会新建一个振荡器或一段噪声缓冲。
+  // 只数振荡器不够稳：升档带来的"反拍踏片"是 bufferSource，主旋律高八度才多一个振荡器，
+  // 两者合起来数才是真正被听见的密度（实测 1.35~1.5×，只数振荡器常卡在 1.1× 上下抖）。
   window.__osc = 0;
+  window.__src = 0;
   const AC = window.AudioContext || window.webkitAudioContext;
   if (AC) {
     const orig = AC.prototype.createOscillator;
     AC.prototype.createOscillator = function (...a) {
       window.__osc += 1;
+      window.__src += 1;
       return orig.apply(this, a);
     };
+    const origBuf = AC.prototype.createBufferSource;
+    if (origBuf) {
+      AC.prototype.createBufferSource = function (...a) {
+        window.__src += 1;
+        return origBuf.apply(this, a);
+      };
+    }
   }
   // 两条音频链都插分析器，量真实输出
   const oc = AudioNode.prototype.connect;
@@ -78,6 +89,7 @@ await page.addInitScript(() => {
 const measure = async (ms) => page.evaluate(async (span) => {
   const taps = window.__taps || [];
   window.__osc = 0;
+  window.__src = 0;
   const buf = new Float32Array(2048);
   let sum = 0;
   let peak = 0;
@@ -105,6 +117,7 @@ const measure = async (ms) => page.evaluate(async (span) => {
   const med = sorted.length ? sorted[Math.floor(sorted.length / 2)] : 0;
   return {
     osc: window.__osc,
+    src: window.__src,
     rms: Math.sqrt(sum / Math.max(1, n)),
     rmsMed: med,
     peak,
@@ -130,19 +143,24 @@ await sleep(1600);
 
 const startState = await boostState();
 check('开始时没有升档标记', startState.cls === false);
-// 采样窗口给足 1.4 秒：只测 1 秒会被"调度队列里已排好的旧音符"稀释
-const base = await measure(1400);
-check('基线有声音', base.rms > 0.004, `rms ${base.rms.toFixed(4)} · osc ${base.osc} · peak ${base.peak.toFixed(3)}`);
+// 刚解锁音频的几秒里调度器在追赶，音符数偏高（实测能差 40%），先白跑一段再取样。
+await sleep(2600);
+const b1 = await measure(2000);
+await sleep(400);
+const b2 = await measure(2000);
+const baseSrc = (b1.src + b2.src) / 2;
+const base = b2;
+check('基线有声音', b2.rms > 0.004, `rms ${b2.rms.toFixed(4)} · src ${b1.src}/${b2.src} · osc ${b2.osc} · peak ${b2.peak.toFixed(3)}`);
 
 // 直接调用引擎的 celebrate（游戏结算时调的就是这个）
 await page.evaluate(() => import('/src/music.js').then((m) => m.celebrate()));
-await sleep(500);                        // 等新步长的音符把窗口占满
+await sleep(400);                        // 等新步长的音符把窗口占满
 const hot = await boostState();
 check('破纪录后顶栏挂上升档标记', hot.cls === true && hot.data === '1', JSON.stringify(hot));
 
-const up = await measure(1400);
-// 音符密度：速度 ×1.12，再叠一层高八度主旋律，实测约 1.18×
-check('升档后音符更密', up.osc > base.osc * 1.1, `osc ${base.osc} → ${up.osc}（${(up.osc / base.osc).toFixed(2)}×）`);
+const up = await measure(2000);
+// 音源事件密度：步长 ×1.12、每奇步多一记反拍踏片、主旋律再叠高八度，实测 1.35~1.5×
+check('升档后音符更密', up.src > baseSrc * 1.15, `src ${baseSrc.toFixed(0)} → ${up.src}（${(up.src / baseSrc).toFixed(2)}×）· osc ${base.osc} → ${up.osc}`);
 // 峰值是瞬时量，换个采样窗口就会差一倍，所以只当上限用，不用来证"更响"
 check('升档后没有削顶', up.peak < 0.97, `peak ${up.peak.toFixed(3)}`);
 check('速度标签不变（升档是听感更快，不改房间设定）', hot.bpm === startState.bpm, `${startState.bpm} → ${hot.bpm}`);
@@ -156,11 +174,11 @@ check('连续破纪录不会越叠越响', stack2.peak < 0.97, `peak ${stack2.pe
 await page.screenshot({ path: path.join(SHOTS, 'v11-boost-on.png'), clip: { x: 640, y: 0, width: 640, height: 64 } });
 
 console.log('\n— 6 秒后自己落回来 —');
-await sleep(6200);
+await sleep(4500);
 const after = await boostState();
 check('升档自动结束、标记撤掉', after.cls === false && after.data === '', JSON.stringify(after));
-const down = await measure(1400);
-check('落回来之后音符回到基线密度', down.osc < up.osc * 0.85 && down.osc <= base.osc * 1.25, `osc base ${base.osc} / up ${up.osc} / down ${down.osc}`);
+const down = await measure(2000);
+check('落回来之后音符回到基线密度', down.src < up.src * 0.9 && down.src <= baseSrc * 1.15, `src base ${baseSrc.toFixed(0)} / up ${up.src} / down ${down.src}`);
 
 console.log('\n— 触发条件：只有真破纪录才升 —');
 // 童趣区：预置一个高纪录，再交一个低分，不该升
