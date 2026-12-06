@@ -2,6 +2,7 @@
 // 页面本身可以打印 / 存成 PDF（浏览器自带的打印），所以不带深色背景依赖：
 // 打印样式在 styles.css 的 @media print 里整块换成白纸黑字。
 import { KIDS_GAMES } from './catalog.js';
+import { esc } from './esc.js';
 import { readKidRecord } from './kid-kit.js';
 import { readProfile, avatarOf, openProfileEditor } from './kid-profile.js';
 import { readStickers, stickerWallHTML, STICKERS } from './kid-stickers.js';
@@ -59,7 +60,7 @@ export function renderReport(root) {
           <span class="report-avatar" aria-hidden="true">${avatar.emoji}</span>
           <div>
             <span class="eyebrow">PLAY REPORT</span>
-            <h1>${profile.name || '小玩家'} 的这周</h1>
+            <h1>${esc(profile.name) || '小玩家'} 的这周</h1>
             <p>${today.getFullYear()} 年 ${today.getMonth() + 1} 月 ${today.getDate()} 日 · 日${WEEKDAYS[today.getDay()]}</p>
           </div>
         </div>
@@ -112,7 +113,7 @@ export function renderReport(root) {
       </section>
 
       <footer class="report-foot">
-        <span>${profile.name || '小玩家'} · ${avatar.name}</span>
+        <span>${esc(profile.name) || '小玩家'} · ${avatar.name}</span>
         <span>实验场 · 轻松区</span>
       </footer>
     </div>

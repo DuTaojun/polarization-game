@@ -2,6 +2,7 @@
 // 只存在这台机器上，不上传、不联网。没有名字时，第一次进轻松区问一次，
 // 之后所有纪录都挂在这个名字下面——"我的纪录"比"这台机器的纪录"更能让人回来。
 import { kidToast } from './kid-toast.js';
+import { esc } from './esc.js';
 
 const KEY = 'playlab.kid.profile.v1';
 
@@ -49,7 +50,7 @@ export function profileBadge() {
   const p = readProfile();
   const a = avatarOf(p.avatar);
   return `<span class="kid-avatar" aria-hidden="true">${a.emoji}</span>
-    <span class="kid-who">${p.name || '小玩家'}</span>`;
+    <span class="kid-who">${esc(p.name) || '小玩家'}</span>`;
 }
 
 // 第一次来（或主动改名）时弹一次。返回 Promise，保存后 resolve 出档案。
@@ -75,7 +76,7 @@ export function openProfileEditor({ force = false } = {}) {
         </div>
         <label class="kid-name-field">
           <span>叫什么</span>
-          <input id="kid-name-input" maxlength="8" placeholder="小满" value="${current.name}" autocomplete="off">
+          <input id="kid-name-input" maxlength="8" placeholder="小满" value="${esc(current.name)}" autocomplete="off">
         </label>
         <div class="kid-profile-actions">
           ${force ? '<button type="button" class="ghost" id="kid-profile-cancel">算了</button>' : ''}

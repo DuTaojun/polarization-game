@@ -7,6 +7,8 @@
 // 胜负只记在本机（playlab.duo.v1）。两个人共用一台机器，本来就分不清"谁的成绩"，
 // 个人最好成绩那条线归班级榜，这条线留在双人区。
 
+import { esc } from './esc.js';
+
 const NAMES_KEY = 'playlab.duo.names.v1';
 const STATS_KEY = 'playlab.duo.v1';
 
@@ -86,13 +88,13 @@ export function duoHead({ index, name, en, desc, aKeys = 'W A S D', bKeys = '↑
       <div class="duo-players">
         <div class="duo-player a">
           <b>A</b>
-          <span>${names.a}</span>
+          <span>${esc(names.a)}</span>
           <small>${aKeys}</small>
         </div>
         <span class="duo-vs">VS</span>
         <div class="duo-player b">
           <b>B</b>
-          <span>${names.b}</span>
+          <span>${esc(names.b)}</span>
           <small>${bKeys}</small>
         </div>
       </div>
@@ -116,7 +118,7 @@ export function duoBar({ legend = '', extra = '' } = {}) {  const stats = readDu
       <div class="play-actions">
         <span class="duo-score-tally" title="本机累计战绩">
           <b class="a">${stats.aWins}</b><i>:</i><b class="b">${stats.bWins}</b>
-          <small>${names.a} · ${names.b}</small>
+          <small>${esc(names.a)} · ${esc(names.b)}</small>
         </span>
         ${extra}
         <button type="button" class="ghost" id="duo-reset">重开 <kbd>R</kbd></button>
@@ -141,7 +143,7 @@ export function showDuelOver(stage, {
   const prev = stage.querySelector('.duel-over');
   if (prev) prev.remove();
 
-  const title = winner === 'a' ? `${nameA} 赢` : winner === 'b' ? `${nameB} 赢` : '这一局平了';
+  const title = winner === 'a' ? `${esc(nameA)} 赢` : winner === 'b' ? `${esc(nameB)} 赢` : '这一局平了';
   const tone = winner === 'a' ? 'a' : winner === 'b' ? 'b' : 'draw';
 
   const el = document.createElement('div');
@@ -151,9 +153,9 @@ export function showDuelOver(stage, {
       <div class="duel-over-tag">${winner === 'draw' ? 'DRAW' : 'WINNER'}</div>
       <h3>${title}</h3>
       <div class="duel-over-scores">
-        <div class="a ${winner === 'a' ? 'win' : ''}"><span>${labelA}</span><b>${scoreA}</b><small>${nameA}</small></div>
+        <div class="a ${winner === 'a' ? 'win' : ''}"><span>${labelA}</span><b>${scoreA}</b><small>${esc(nameA)}</small></div>
         <i>:</i>
-        <div class="b ${winner === 'b' ? 'win' : ''}"><span>${labelB}</span><b>${scoreB}</b><small>${nameB}</small></div>
+        <div class="b ${winner === 'b' ? 'win' : ''}"><span>${labelB}</span><b>${scoreB}</b><small>${esc(nameB)}</small></div>
       </div>
       ${note ? `<p class="duel-over-note">${note}</p>` : ''}
       <div class="duel-over-actions">

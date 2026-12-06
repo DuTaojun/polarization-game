@@ -1,6 +1,7 @@
 // 每日一局：门厅页。真正的题目还是滑块拼图（#slide?daily=1），
 // 这里只负责"今天做没做"、七天连成什么样、以及入口。
 import { doneToday, lastSeven, stampRowHTML } from './kid-daily.js';
+import { esc } from './esc.js';
 import { readKidRecord } from './kid-kit.js';
 import { stickerWallHTML, stickerCount } from './kid-stickers.js';
 import { avatarOf, readProfile } from './kid-profile.js';
@@ -62,7 +63,7 @@ export function renderDaily(root) {
 
     <a class="phys-entry kids-entry" href="#kids">
       <div class="phys-entry-copy">
-        <span class="phys-entry-tag">${avatar.emoji} ${profile.name || '小玩家'}</span>
+        <span class="phys-entry-tag">${avatar.emoji} ${esc(profile.name) || '小玩家'}</span>
         <h3>回轻松区，还有十款可以玩</h3>
         <p>手快的、动脑的、随便玩的，都在那边。</p>
       </div>

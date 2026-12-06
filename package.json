@@ -11,6 +11,9 @@
     "test:dataset": "node tests/dataset.test.mjs",
     "dataset": "node scripts/build-dataset.mjs",
     "demo": "node scripts/record-demo.mjs",
-    "test:account": "node tests/account-check.mjs"
+    "test:account": "node tests/account-check.mjs",
+    "test:escape": "node tests/escape-check.mjs",
+    "test:leak": "node tests/leak-check.mjs",
+    "test:storage": "node tests/storage-check.mjs"
   }
 }

@@ -11,6 +11,7 @@
 // 客户端不需要 UPDATE 权限，云端也不给。
 
 import { cloud, reason } from './cloud.js';
+import { esc } from './esc.js';
 import { readState as readLab } from './progress.js';
 
 const KEY = 'playlab.account.v1';
@@ -434,7 +435,7 @@ export function renderAccount(root) {
         <b id="acct-code">${acct.code.slice(0, 3)}-${acct.code.slice(3)}</b>
         <button type="button" class="acct-btn ghost" id="acct-copy">复制</button>
       </div>
-      <p class="acct-sub">昵称 <b>${acct.name || '未填'}</b> · 已存 ${savedCount()} 项纪录 · 换设备打开本站，输这个码就能认回来。</p>
+      <p class="acct-sub">昵称 <b>${esc(acct.name) || '未填'}</b> · 已存 ${savedCount()} 项纪录 · 换设备打开本站，输这个码就能认回来。</p>
       <div class="acct-actions">
         <button type="button" class="acct-btn" id="acct-sync">立即同步</button>
         <button type="button" class="acct-btn ghost" id="acct-signout">在本机退出</button>
@@ -454,7 +455,7 @@ export function renderAccount(root) {
         <p class="acct-sub">码是随机生成的，和你的昵称一起存到云端。不用手机号，不用邮箱，不用密码。</p>
         <label class="acct-field">
           <span>给自己起个昵称</span>
-          <input type="text" id="acct-name" maxlength="12" placeholder="例如 小满" value="${nameGuess.replace(/"/g, '&quot;')}">
+          <input type="text" id="acct-name" maxlength="12" placeholder="例如 小满" value="${esc(nameGuess)}">
         </label>
         <button type="button" class="acct-btn wide" id="acct-claim">生成我的存档码</button>
         <p class="acct-status" id="acct-status" hidden></p>

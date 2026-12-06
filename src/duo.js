@@ -1,6 +1,7 @@
 // 双人区：四款同屏对战，一台电脑一副键盘，两个人挤在一起玩。
 // 这一页只负责摆场子：名字、四张卡、本机战绩、以及"谁该按哪边"的说明。
 import { duoNames, setDuoNames, readDuoStats, DUO_COLORS } from './duo-kit.js';
+import { esc } from './esc.js';
 
 export const DUO_GAMES = [
   {
@@ -152,11 +153,11 @@ export function renderDuo(root) {
       <form class="duo-name-form" id="duo-name-form">
         <label class="duo-name-field a">
           <span>A</span>
-          <input id="duo-name-a" maxlength="10" value="${names.a}" aria-label="玩家 A 的名字">
+          <input id="duo-name-a" maxlength="10" value="${esc(names.a)}" aria-label="玩家 A 的名字">
         </label>
         <label class="duo-name-field b">
           <span>B</span>
-          <input id="duo-name-b" maxlength="10" value="${names.b}" aria-label="玩家 B 的名字">
+          <input id="duo-name-b" maxlength="10" value="${esc(names.b)}" aria-label="玩家 B 的名字">
         </label>
         <button type="submit" class="duo-name-save">保存</button>
       </form>
@@ -169,7 +170,7 @@ export function renderDuo(root) {
       <div class="duo-record-grid">
         <div class="duo-record-total">
           <b><span class="a">${stats.aWins}</span><i>:</i><span class="b">${stats.bWins}</span></b>
-          <p>${names.a} 与 ${names.b} 一共打了 ${stats.matches} 局${stats.draws ? `，平了 ${stats.draws} 局` : ''}</p>
+          <p>${esc(names.a)} 与 ${esc(names.b)} 一共打了 ${stats.matches} 局${stats.draws ? `，平了 ${stats.draws} 局` : ''}</p>
         </div>
         <div class="duo-record-list">
           ${DUO_GAMES.map((g) => {

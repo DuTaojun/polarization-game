@@ -9,6 +9,7 @@ import { stickerCount, stickerWallHTML, STICKERS } from './kid-stickers.js';
 import { minutesToday, weekMinutes } from './kid-time.js';
 import { doneToday } from './kid-daily.js';
 import { mascotHTML, setMascotMood } from './mascot.js';
+import { esc } from './esc.js';
 
 // 每种游戏的纪录长得不一样：分数越高越好，步数越少越好，音阶是越长越好
 const RECORD = {
@@ -85,7 +86,7 @@ export function renderKids(root) {
         <span class="kid-avatar" aria-hidden="true">${avatar.emoji}</span>
         <div class="kid-me-copy">
           <span class="eyebrow">THIS IS ME</span>
-          <b>${profile.name || '还没起名字'}</b>
+          <b>${esc(profile.name) || '还没起名字'}</b>
           <button type="button" class="kid-me-edit" id="kid-edit-profile">改名字</button>
         </div>
       </div>

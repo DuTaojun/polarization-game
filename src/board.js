@@ -8,6 +8,7 @@
 // "暂时连不上"，并把成绩继续留在本机，等能连上再传。
 
 import { cloud } from './cloud.js';
+import { esc } from './esc.js';
 
 const PROFILE_KEY = 'playlab.board.profile.v1';
 const SENT_KEY = 'playlab.board.sent.v1';
@@ -330,10 +331,10 @@ export function renderBoard(root) {
 
     setupEl.innerHTML = `
       <div class="board-me">
-        <span class="board-me-badge">${profile.player.slice(0, 1)}</span>
+        <span class="board-me-badge">${esc(profile.player.slice(0, 1))}</span>
         <div class="board-me-copy">
-          <b>${profile.player}</b>
-          <span class="board-me-class">${profile.classCode}</span>
+          <b>${esc(profile.player)}</b>
+          <span class="board-me-class">${esc(profile.classCode)}</span>
         </div>
         <label class="board-auto">
           <input type="checkbox" id="board-auto" ${profile.auto ? 'checked' : ''}>
@@ -370,7 +371,7 @@ export function renderBoard(root) {
       return;
     }
     if (loading) {
-      panelEl.innerHTML = `<div class="board-empty"><b>正在取榜…</b><p>从云端把 ${profile.classCode} 的成绩拉下来。</p></div>`;
+      panelEl.innerHTML = `<div class="board-empty"><b>正在取榜…</b><p>从云端把 ${esc(profile.classCode)} 的成绩拉下来。</p></div>`;
       return;
     }
     if (!rows.length) {
@@ -400,7 +401,7 @@ export function renderBoard(root) {
       return `
         <div class="board-row${me ? ' me' : ''}${rank <= 3 ? ' top' : ''}">
           <span class="board-rank">${RANK_MARK[rank - 1] || rank}</span>
-          <span class="board-name">${item.player}${me ? '<em>你</em>' : ''}</span>
+          <span class="board-name">${esc(item.player)}${me ? '<em>你</em>' : ''}</span>
           <span class="board-score">${scoreText}</span>
           <span class="board-time">${sub}</span>
         </div>`;
