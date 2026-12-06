@@ -92,6 +92,12 @@ export function renderHome(root) {
         <a class="zone-more" href="#duo">进双人区看全部四款 →</a>
       </div>
       <div class="duo-grid">${DUO_GAMES.map(duoCard).join('')}</div>
+      <a class="board-entry acct-entry" href="#account">
+        <span class="board-entry-tag">Save Code</span>
+        <b>换设备也保住纪录？</b>
+        <span>领一个六位存档码：十六项分数纪录和实验室进度跟着你走 —— 不用手机号，不用密码。</span>
+        <i>领存档码 →</i>
+      </a>
       <a class="board-entry" href="#board">
         <span class="board-entry-tag">Class Board</span>
         <b>跟全班比一比？</b>

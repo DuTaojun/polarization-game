@@ -5,6 +5,7 @@ import { renderArcade } from './arcade.js';
 import { renderKids } from './kids.js';
 import { renderDuo } from './duo.js';
 import { renderBoard } from './board.js';
+import { renderAccount, tick as accountTick } from './account.js';
 import { mountOrbit } from './orbit.js';
 import { mountEcho } from './echo.js';
 import { mountStack } from './stack.js';
@@ -52,6 +53,7 @@ const ROUTES = {
   kids: renderKids,
   duo: renderDuo,
   board: renderBoard,
+  account: renderAccount,
   orbit: mountOrbit,
   echo: mountEcho,
   stack: mountStack,
@@ -159,6 +161,9 @@ async function route() {
   view.classList.add('enter');
 
   window.scrollTo({ top: 0 });
+
+  // 已登录存档码的话，切页面时顺手把新纪录传上去（限流 25 秒，失败静默）
+  accountTick();
 }
 
 // 先挂开机遮罩，再渲染首屏；菜单在背后准备好之后才允许淡出

@@ -3457,3 +3457,99 @@ kbd {
   border-color: rgba(255, 196, 120, .46);
   background: rgba(255, 178, 107, .16);
 }
+
+/* ---------- 存档码（账号） ---------- */
+.acct-hero { margin-bottom: 20px; }
+.acct-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.acct-grid > .card { margin-top: 0; }
+.acct-card { display: flex; flex-direction: column; }
+.acct-card.alt { background: linear-gradient(160deg, rgba(16, 26, 44, .8), rgba(8, 12, 22, .92)); }
+.acct-tag {
+  font-family: var(--mono); font-size: 9.5px; letter-spacing: .18em;
+  color: var(--cyan); text-transform: uppercase;
+}
+.acct-card h3 { margin: 10px 0 8px; font-size: 17px; color: #eaf4ff; }
+.acct-sub { margin: 0; font-size: 12.5px; line-height: 1.7; color: var(--muted); }
+.acct-sub b { color: #cfe2ff; }
+
+.acct-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.acct-head b {
+  font-family: var(--mono); font-size: 24px; letter-spacing: .12em; color: #eaf9ff;
+  padding: 4px 12px; border-radius: 10px;
+  border: 1px solid rgba(92, 225, 255, .3);
+  background: rgba(92, 225, 255, .08);
+}
+.acct-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+
+.acct-field { display: flex; flex-direction: column; gap: 7px; margin: 14px 0 12px; }
+.acct-field span { font-size: 11.5px; color: var(--muted); }
+.acct-field input {
+  height: 42px; padding: 0 14px; border-radius: 10px;
+  border: 1px solid var(--line); background: rgba(6, 10, 20, .62);
+  color: var(--ink); font: inherit; font-size: 14px; outline: none;
+  transition: border-color .16s, box-shadow .16s;
+}
+.acct-field input:focus {
+  border-color: rgba(92, 225, 255, .5);
+  box-shadow: 0 0 0 3px rgba(92, 225, 255, .12);
+}
+#acct-code-input {
+  font-family: var(--mono); font-size: 18px; letter-spacing: .22em; text-transform: uppercase;
+}
+
+.acct-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 40px; padding: 0 18px; border-radius: 10px;
+  border: 1px solid rgba(92, 225, 255, .42);
+  background: linear-gradient(180deg, rgba(92, 225, 255, .2), rgba(92, 225, 255, .07));
+  color: #e2f7ff; font: inherit; font-size: 13px; font-weight: 650;
+  cursor: pointer; transition: border-color .16s, transform .16s, opacity .16s;
+}
+.acct-btn:hover { border-color: rgba(92, 225, 255, .7); transform: translateY(-1px); }
+.acct-btn:disabled { opacity: .55; cursor: progress; transform: none; }
+.acct-btn.ghost {
+  border-color: var(--line-strong); background: transparent; color: #b9c7e4; font-weight: 500;
+}
+.acct-btn.wide { width: 100%; margin-top: auto; }
+
+.acct-status { margin: 12px 0 0; font-size: 12.5px; color: var(--muted); line-height: 1.6; }
+.acct-status[data-tone='ok'] { color: var(--teal); }
+.acct-status[data-tone='warn'] { color: var(--amber); }
+.acct-warn {
+  margin: 14px 0 0; padding-left: 10px; font-size: 11.5px; line-height: 1.7;
+  color: rgba(255, 179, 64, .8); border-left: 2px solid rgba(255, 179, 64, .35);
+}
+
+.acct-list-card h3 { margin: 0 0 6px; font-size: 15px; color: #e6f1ff; }
+.acct-list { list-style: none; margin: 8px 0 0; padding: 0;
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 26px; }
+.acct-list li {
+  display: grid; grid-template-columns: 1fr auto auto; align-items: baseline; gap: 10px;
+  padding: 9px 0; border-bottom: 1px dashed var(--line);
+}
+.acct-list .acct-game { font-size: 12.5px; color: #cdd9f0; }
+.acct-list b { font-family: var(--mono); font-size: 14px; color: #7f8ba8; }
+.acct-list li.has b { color: #f2f8ff; }
+.acct-list em { font-style: normal; font-size: 10px; color: var(--muted); margin-left: 2px; }
+.acct-list i { font-style: normal; font-size: 10.5px; color: rgba(140, 155, 186, .7); min-width: 46px; text-align: right; }
+.acct-list li.has i { color: rgba(46, 230, 168, .75); }
+.acct-notes { margin-top: 18px; }
+
+@media (max-width: 860px) {
+  .acct-grid { grid-template-columns: 1fr; }
+  .acct-list { grid-template-columns: 1fr; }
+  .acct-head b { font-size: 21px; }
+}
+
+/* 首页的存档码入口：和班级榜同一版式，换成蓝色调 */
+.acct-entry {
+  border-color: rgba(92, 225, 255, .2);
+  background:
+    radial-gradient(70% 130% at 4% 0%, rgba(92, 225, 255, .12), transparent 62%),
+    linear-gradient(160deg, rgba(14, 26, 42, .82), rgba(9, 11, 19, .94));
+}
+.acct-entry:hover { border-color: rgba(92, 225, 255, .5); }
+.acct-entry .board-entry-tag { color: #8fe6ff; }
+.acct-entry b { color: #e3f7ff; }
+.acct-entry span:not(.board-entry-tag) { color: #91a8c6; }
+.acct-entry i { color: #8fe6ff; }

@@ -114,7 +114,8 @@ try {
   check('按 W 会把 A 的挡板往上挪', y0 > 0 && y1 > 0 && y1 < y0 - 8, `${y0.toFixed(1)} → ${y1.toFixed(1)}`);
 
   // 班级榜：真实云端往返。先在本机造一条纪录，再从页面上传，最后换一个对手验证排序
-  const TEST_CLASS = 'zidong-ceshi';
+  // 每轮换一个口令：固定口令会把上一轮的成绩留在榜上，断言就跟着飘
+  const TEST_CLASS = `zt-${Date.now().toString(36)}`;
   await page.goto(`${BASE}#board`, { waitUntil: 'networkidle' });
   await page.evaluate(() => {
     localStorage.setItem('playlab.mole.v1', JSON.stringify({ best: 321 }));

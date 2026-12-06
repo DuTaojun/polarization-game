@@ -10,6 +10,7 @@
     "test:duo": "node tests/duo-board-check.mjs",
     "test:dataset": "node tests/dataset.test.mjs",
     "dataset": "node scripts/build-dataset.mjs",
-    "demo": "node scripts/record-demo.mjs"
+    "demo": "node scripts/record-demo.mjs",
+    "test:account": "node tests/account-check.mjs"
   }
 }

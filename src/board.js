@@ -7,11 +7,7 @@
 // 断网、CDN 没加载、后端拒绝写入，都不影响玩游戏——只是这一页会明说
 // "暂时连不上"，并把成绩继续留在本机，等能连上再传。
 
-const CONFIG = {
-  endpoint: 'https://polarization-gate.app.workbuddy.host',
-  oauthRelayBaseUrl: 'https://www.workbuddy.cn/v2/as/genie-baas/oauth',
-  publishableKey: 'wbpk_m30XdBHdjiinQ0LIbDffuF_r4NOd9pw7fnndm7jqjPSlJyGvAS5fcJh',
-};
+import { cloud } from './cloud.js';
 
 const PROFILE_KEY = 'playlab.board.profile.v1';
 const SENT_KEY = 'playlab.board.sent.v1';
@@ -65,21 +61,6 @@ export function saveBoardProfile(next) {
     // 隐私模式：本页有效即可
   }
   return profile;
-}
-
-let client = null;
-let clientTried = false;
-
-function cloud() {
-  if (clientTried) return client;
-  clientTried = true;
-  try {
-    const factory = window.WorkBuddyCloud?.createWorkBuddyCloud;
-    if (typeof factory === 'function') client = factory(CONFIG);
-  } catch {
-    client = null;
-  }
-  return client;
 }
 
 export function cloudReady() {
