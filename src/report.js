@@ -9,17 +9,33 @@ import { readStickers, stickerWallHTML, STICKERS } from './kid-stickers.js';
 import { lastSeven } from './kid-daily.js';
 import { readTimeLog, weekMinutes, weekSeries } from './kid-time.js';
 
+// 和轻松区卡片同一套规则：先归一成数字，再拼单位
+const num = (value) => {
+  const n = Number(value);
+  return Number.isFinite(n) && n > 0 ? Math.floor(n) : 0;
+};
+const withUnit = (value, unit) => {
+  const n = num(value);
+  return n ? `${n} ${unit}` : '—';
+};
+const leastMoves = (r) => {
+  const vals = Object.entries(r || {})
+    .filter(([k, v]) => k.startsWith('bestMoves') && num(v) > 0)
+    .map(([, v]) => num(v));
+  return vals.length ? Math.min(...vals) : 0;
+};
+
 const BEST = {
-  mole: (r) => (r.best ? `${r.best} 分` : '—'),
-  catch: (r) => (r.best ? `${r.best} 分` : '—'),
-  hop: (r) => (r.best ? `${r.best} 米` : '—'),
-  match3: (r) => (r.best ? `${r.best} 分` : '—'),
-  memory: (r) => (r.bestMoves ? `${r.bestMoves} 步` : '—'),
-  slide: (r) => (r.bestMoves ? `${r.bestMoves} 步` : '—'),
-  piano: (r) => (r.bestLen ? `${r.bestLen} 音` : '—'),
-  doodle: (r) => (r.count ? `${r.count} 张` : '—'),
-  spot: (r) => (r.best ? `${r.best} 分` : '—'),
-  clap: (r) => (r.best ? `${r.best} 分` : '—'),
+  mole: (r) => withUnit(r.best, '分'),
+  catch: (r) => withUnit(r.best, '分'),
+  hop: (r) => withUnit(r.best, '米'),
+  match3: (r) => withUnit(r.best, '分'),
+  memory: (r) => withUnit(leastMoves(r), '步'),
+  slide: (r) => withUnit(leastMoves(r), '步'),
+  piano: (r) => withUnit(r.bestLen, '音'),
+  doodle: (r) => withUnit(r.count, '张'),
+  spot: (r) => withUnit(r.best, '分'),
+  clap: (r) => withUnit(r.best, '分'),
 };
 
 const WEEKDAYS = ['日', '一', '二', '三', '四', '五', '六'];
@@ -95,7 +111,7 @@ export function renderReport(root) {
               <tr>
                 <td><b>${g.name}</b><span class="report-verb">${g.verb}</span></td>
                 <td>${g.skill || '—'}</td>
-                <td>${BEST[g.id]?.(readKidRecord(g.id)) || '—'}</td>
+                <td>${esc(BEST[g.id]?.(readKidRecord(g.id)) || '—')}</td>
                 <td>${minutesFor(g.id) ? `${minutesFor(g.id)} 分钟` : '—'}</td>
               </tr>`).join('')}
           </tbody>

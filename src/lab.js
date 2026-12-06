@@ -1,6 +1,7 @@
 // 房间 01：偏振实验室。七个模式仍然各自一个路由，这里只是它们的门厅。
 import { readState } from './progress.js';
 import { LAB_MODES, ROGUE_MODE, loadCounts, cardProgress } from './catalog.js';
+import { esc } from './esc.js';
 
 export async function renderLab(root) {
   const counts = await loadCounts();
@@ -56,7 +57,7 @@ export async function renderLab(root) {
           <span>8 波</span>
           <span>12 张卡</span>
           <span>每日同种子</span>
-          <span class="run-best">${rogueLine}</span>
+          <span class="run-best">${esc(rogueLine)}</span>
         </div>
         <span class="run-cta">开始这一局 <b>→</b></span>
       </div>

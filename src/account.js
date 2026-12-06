@@ -254,47 +254,70 @@ function mergeNumber(a, b, dir) {
   return dir === 'min' ? Math.min(x, y) : Math.max(x, y);
 }
 
+// 云端那一行谁都能写：插入只校验"存在这个码"，不校验内容。
+// 所以合并时不能把云端的键整片抄进本机——那等于让陌生人的字符串
+// 住进 localStorage，再由某个页面渲染出来。只收这个游戏认识的数字字段。
 function mergeRecord(game, mine, theirs) {
-  const out = { ...(theirs || {}), ...(mine || {}) }; // 本机优先，云端只补缺
-  if (!theirs) return out;
-  for (const key of new Set([...Object.keys(theirs), ...Object.keys(mine || {})])) {
-    const a = mine?.[key];
+  const out = { ...(mine || {}) };
+  if (!theirs || typeof theirs !== 'object') return out;
+  const keys = new Set([game.field]);
+  for (const key of Object.keys(theirs)) {
+    if (/^bestMoves[A-Za-z]*$/.test(key)) keys.add(key);
+  }
+  for (const key of keys) {
     const b = theirs[key];
-    if (typeof a === 'number' || typeof b === 'number') {
-      out[key] = mergeNumber(a, b, game.dir);
-    }
+    if (typeof b !== 'number' || !Number.isFinite(b)) continue;
+    out[key] = mergeNumber(mine?.[key], b, game.dir);
   }
   return out;
 }
+
+// 等级只有这几个字母，别的都不认
+const GRADE_OK = /^[SABCD]$/;
+const cleanGrade = (value) => (typeof value === 'string' && GRADE_OK.test(value) ? value : null);
+// 关卡编号是整数；拍照成绩是 0–100 的数字，键名是场景 id
+const cleanCleared = (list) => (Array.isArray(list) ? list : [])
+  .filter((x) => Number.isInteger(x) && x >= 0);
+const cleanShots = (shots) => {
+  const out = {};
+  if (!shots || typeof shots !== 'object') return out;
+  for (const [key, value] of Object.entries(shots)) {
+    if (!/^[a-z0-9_-]{1,32}$/i.test(key)) continue;
+    const n = Number(value);
+    if (Number.isFinite(n) && n >= 0 && n <= 100) out[key] = Math.round(n);
+  }
+  return out;
+};
 
 function mergeLab(mine, theirs) {
   if (!theirs || typeof theirs !== 'object') return mine;
   const out = JSON.parse(JSON.stringify(mine));
   for (const mode of ['training', 'paradox', 'detective', 'maze']) {
-    const a = Array.isArray(mine.cleared?.[mode]) ? mine.cleared[mode] : [];
-    const b = Array.isArray(theirs.cleared?.[mode]) ? theirs.cleared[mode] : [];
+    const a = cleanCleared(mine.cleared?.[mode]);
+    const b = cleanCleared(theirs.cleared?.[mode]);
     out.cleared[mode] = [...new Set([...a, ...b])].sort((x, y) => x - y);
   }
   const examBest = mergeNumber(mine.exam?.best, theirs.exam?.best, 'max');
   out.exam = {
     best: examBest,
-    grade: examBest === Number(mine.exam?.best) ? mine.exam?.grade : theirs.exam?.grade || mine.exam?.grade,
+    grade: examBest === Number(mine.exam?.best) ? mine.exam?.grade : (cleanGrade(theirs.exam?.grade) || mine.exam?.grade),
     plays: Math.max(Number(mine.exam?.plays) || 0, Number(theirs.exam?.plays) || 0),
   };
   const rogueBest = mergeNumber(mine.rogue?.best, theirs.rogue?.best, 'max');
-  const daily = { ...(theirs.rogue?.daily || {}) };
-  for (const [day, score] of Object.entries(mine.rogue?.daily || {})) {
-    daily[day] = Math.max(Number(daily[day]) || 0, Number(score) || 0);
+  const daily = {};
+  for (const [day, score] of Object.entries({ ...(theirs.rogue?.daily || {}), ...(mine.rogue?.daily || {}) })) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) continue;
+    daily[day] = Math.max(Number(theirs.rogue?.daily?.[day]) || 0, Number(score) || 0);
   }
   out.rogue = {
     best: rogueBest,
-    grade: rogueBest === Number(mine.rogue?.best) ? mine.rogue?.grade : theirs.rogue?.grade || mine.rogue?.grade,
+    grade: rogueBest === Number(mine.rogue?.best) ? mine.rogue?.grade : (cleanGrade(theirs.rogue?.grade) || mine.rogue?.grade),
     runs: Math.max(Number(mine.rogue?.runs) || 0, Number(theirs.rogue?.runs) || 0),
     bestHits: Math.max(Number(mine.rogue?.bestHits) || 0, Number(theirs.rogue?.bestHits) || 0),
     daily,
   };
   out.camera = {
-    shots: { ...(theirs.camera?.shots || {}), ...(mine.camera?.shots || {}) },
+    shots: { ...cleanShots(theirs.camera?.shots), ...cleanShots(mine.camera?.shots) },
     taken: Math.max(Number(mine.camera?.taken) || 0, Number(theirs.camera?.taken) || 0),
   };
   return out;
@@ -432,7 +455,7 @@ export function renderAccount(root) {
     <div class="card acct-card">
       <div class="acct-head">
         <span class="acct-tag">我的存档码</span>
-        <b id="acct-code">${acct.code.slice(0, 3)}-${acct.code.slice(3)}</b>
+        <b id="acct-code">${esc(acct.code.slice(0, 3))}-${esc(acct.code.slice(3))}</b>
         <button type="button" class="acct-btn ghost" id="acct-copy">复制</button>
       </div>
       <p class="acct-sub">昵称 <b>${esc(acct.name) || '未填'}</b> · 已存 ${savedCount()} 项纪录 · 换设备打开本站，输这个码就能认回来。</p>

@@ -157,7 +157,7 @@ export function showDuelOver(stage, {
         <i>:</i>
         <div class="b ${winner === 'b' ? 'win' : ''}"><span>${labelB}</span><b>${scoreB}</b><small>${esc(nameB)}</small></div>
       </div>
-      ${note ? `<p class="duel-over-note">${note}</p>` : ''}
+      ${note ? `<p class="duel-over-note">${esc(note)}</p>` : ''}
       <div class="duel-over-actions">
         <button type="button" class="duel-again">再来一局 <kbd>空格</kbd></button>
         <a class="ghost" href="#duo">回双人区</a>

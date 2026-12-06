@@ -12,17 +12,35 @@ import { mascotHTML, setMascotMood } from './mascot.js';
 import { esc } from './esc.js';
 
 // 每种游戏的纪录长得不一样：分数越高越好，步数越少越好，音阶是越长越好
+// 纪录来自 localStorage（还可能从云端合并回来），拼进卡片前先归一成数字。
+// 不这么做的话，一个存成字符串的"最高分"会顶着文案的位置被当成 HTML 解析。
+const num = (value) => {
+  const n = Number(value);
+  return Number.isFinite(n) && n > 0 ? Math.floor(n) : 0;
+};
+const show = (value, word, unit = '') => {
+  const n = num(value);
+  return n ? `${word} ${n}${unit}` : '';
+};
+// 翻牌和滑块按难度分开记，没有单独的 bestMoves；取三档里最少的那个
+const leastMoves = (r) => {
+  const vals = Object.entries(r || {})
+    .filter(([k, v]) => k.startsWith('bestMoves') && num(v) > 0)
+    .map(([, v]) => num(v));
+  return vals.length ? Math.min(...vals) : 0;
+};
+
 const RECORD = {
-  mole: (r) => (r.best ? `最高 ${r.best}` : '还没玩过'),
-  catch: (r) => (r.best ? `最高 ${r.best}` : '还没玩过'),
-  hop: (r) => (r.best ? `最远 ${r.best}` : '还没玩过'),
-  match3: (r) => (r.best ? `最高 ${r.best}` : '还没玩过'),
-  memory: (r) => (r.bestMoves ? `最少 ${r.bestMoves} 步` : '还没拼完'),
-  slide: (r) => (r.bestMoves ? `最少 ${r.bestMoves} 步` : '还没拼完'),
-  piano: (r) => (r.bestLen ? `最长 ${r.bestLen} 音` : '还没跟弹'),
-  doodle: (r) => (r.count ? `画过 ${r.count} 张` : '还没画'),
-  spot: (r) => (r.best ? `最高 ${r.best}` : '还没玩过'),
-  clap: (r) => (r.best ? `最高 ${r.best}` : '还没玩过'),
+  mole: (r) => show(r.best, '最高') || '还没玩过',
+  catch: (r) => show(r.best, '最高') || '还没玩过',
+  hop: (r) => show(r.best, '最远') || '还没玩过',
+  match3: (r) => show(r.best, '最高') || '还没玩过',
+  memory: (r) => show(leastMoves(r), '最少', ' 步') || '还没拼完',
+  slide: (r) => show(leastMoves(r), '最少', ' 步') || '还没拼完',
+  piano: (r) => show(r.bestLen, '最长', ' 音') || '还没跟弹',
+  doodle: (r) => show(r.count, '画过', ' 张') || '还没画',
+  spot: (r) => show(r.best, '最高') || '还没玩过',
+  clap: (r) => show(r.best, '最高') || '还没玩过',
 };
 
 const LEVEL_COPY = {
@@ -46,7 +64,7 @@ export function kidCard(game) {
       <p class="kid-line">${game.line}</p>
       <div class="kid-foot">
         <span class="kid-verb">${game.verb}</span>
-        <span class="kid-record">${record}</span>
+        <span class="kid-record">${esc(record)}</span>
       </div>
     </a>`;
 }

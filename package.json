@@ -14,6 +14,8 @@
     "test:account": "node tests/account-check.mjs",
     "test:escape": "node tests/escape-check.mjs",
     "test:leak": "node tests/leak-check.mjs",
-    "test:storage": "node tests/storage-check.mjs"
+    "test:storage": "node tests/storage-check.mjs",
+    "test:poison": "node tests/sync-poison-check.mjs",
+    "test:xss": "node tests/xss-sweep.mjs"
   }
 }

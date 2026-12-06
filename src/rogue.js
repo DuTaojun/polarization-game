@@ -7,6 +7,7 @@ import {
 } from './rogue-core.js';
 import { readState, recordRogueRun } from './progress.js';
 import { sfx } from './audio.js';
+import { esc } from './esc.js';
 import {
   CW, CH, BEAM_Y, clear, drawBeam, drawElement, drawDetector, drawSource, drawHandle,
   drawTargetLine, drawHoldRing, tintBeam,
@@ -220,7 +221,7 @@ export async function mountRogue(root) {
     const runs = state.rogue?.runs || 0;
     $('#r-records').innerHTML = `
       <div class="record"><b>${best || '—'}</b><span>历史最高分</span></div>
-      <div class="record"><b>${grade || '—'}</b><span>最好评级</span></div>
+      <div class="record"><b>${grade ? esc(grade) : '—'}</b><span>最好评级</span></div>
       <div class="record"><b>${dailyBest || '—'}</b><span>今日挑战</span></div>
       <div class="record"><b>${runs}</b><span>总局数</span></div>
     `;
