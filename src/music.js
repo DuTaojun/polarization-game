@@ -146,6 +146,8 @@ const TRACKS = [
     bpm: 76,
     lead: 'sine',
     soft: true,
+    // 没有鼓撑着，峰值只有有鼓曲的五分之一，单首补一点（不影响音量滑块和升档）
+    lift: 1.5,
     chords: [
       { n: [50, 53, 57, 60], b: 38 },
       { n: [46, 50, 53, 57], b: 34 },
@@ -197,6 +199,8 @@ const TRACKS = [
     bpm: 66,
     lead: 'sine',
     soft: true,
+    // 同上：安静是设计，但小到听不清就白放了
+    lift: 1.5,
     chords: [
       { n: [52, 55, 59, 62], b: 40 },
       { n: [48, 52, 55, 59], b: 36 },
@@ -430,7 +434,9 @@ function ramp(value, seconds) {
 function gainTarget() {
   if (audioEl && state.on) return 0;
   if (!state.on || !playing) return 0;
-  return state.vol * MAX_GAIN * (boosting() ? BOOST_GAIN : 1);
+  // lift 只抬指定的那几首（无鼓氛围曲），其它曲目、音量滑块、破纪录升档都照旧
+  const lift = (active && active.def.lift) || 1;
+  return state.vol * MAX_GAIN * lift * (boosting() ? BOOST_GAIN : 1);
 }
 
 function applyGain(seconds = 0.45) {
