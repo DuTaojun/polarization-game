@@ -1,6 +1,7 @@
 // 叠塔：一块一块往上叠。点一下就落，偏一点就少一块，全偏就没了。
 // 纯娱乐向：没有物理解算，也没有关卡，只有一条越收越窄的塔和一个"再来一次"。
 import { sfx } from './audio.js';
+import { celebrate } from './music.js';
 import { openSplash } from './splash.js';
 
 const W = 560;
@@ -230,6 +231,7 @@ export function mountStack(root) {
     if (blocks.length - 1 > best) {
       best = blocks.length - 1;
       saveBest(best);
+      celebrate();
       bestEl.textContent = best;
     }
 

@@ -3433,3 +3433,27 @@ kbd {
   .music-auto-row { flex-wrap: wrap; gap: 4px; }
   .music-list { max-height: min(470px, calc(100vh - 360px)); }
 }
+
+/* 破纪录的六秒：背景音乐升一档，顶栏跟着变成暖金色（不弹窗，不挡游戏） */
+.music-box.is-boost .music-btn {
+  color: #ffe8c9;
+  border-color: rgba(255, 196, 120, .58);
+  background: linear-gradient(180deg, rgba(255, 196, 120, .3), rgba(255, 150, 70, .1));
+  box-shadow: inset 0 0 14px rgba(255, 205, 150, .16), 0 0 28px -9px rgba(255, 180, 100, .95);
+}
+.music-box.is-boost .music-icon i {
+  background: #ffd29c;
+  box-shadow: 0 0 8px rgba(255, 200, 140, .9);
+  animation-duration: .48s;
+}
+.music-box.is-boost .music-name::after {
+  content: '↑';
+  margin-left: 3px;
+  color: #ffd29c;
+  font-size: .92em;
+}
+.music-box.is-boost .music-open {
+  color: #ffe0bd;
+  border-color: rgba(255, 196, 120, .46);
+  background: rgba(255, 178, 107, .16);
+}

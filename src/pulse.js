@@ -1,6 +1,7 @@
 // 脉冲：四条轨道，方块随着节拍落下来。按 D F J K（或点轨道）在判定线上打掉它。
 // 纯娱乐向：谱面是现场生成的，越打越快；四条命，打完就结算。
 import { sfx } from './audio.js';
+import { celebrate } from './music.js';
 import { openSplash } from './splash.js';
 
 const W = 1000;
@@ -185,6 +186,7 @@ export function mountPulse(root) {
     if (score > best) {
       best = score;
       saveBest(best);
+      celebrate();
       bestEl.textContent = best;
     }
   }

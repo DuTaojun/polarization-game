@@ -11,6 +11,11 @@
 const KEY = 'playlab.music.v1';
 const MAX_GAIN = 1;
 
+// 破纪录时"升一档"：速度提 12%、鼓补一档反拍、主旋律叠八度、音量抬一点。
+// 四样一起上才听得出来——只提音量像被人拧了旋钮，只提速度像卡带跑快了。
+const BOOST_RATE = 1.12;
+const BOOST_GAIN = 1.35;
+
 const TRACKS = [
   {
     id: 'neon',
@@ -331,10 +336,26 @@ let sceneKey = 'home';
 let audioEl = null;
 let audioUrl = null;
 let localName = '';
+let boostUntil = 0;
+let boostTimer = 0;
 
 const midi = (m) => 440 * Math.pow(2, (m - 69) / 12);
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const byId = (id) => TRACKS.find((t) => t.id === id) || TRACKS[0];
+
+// 用 performance.now() 而不是 audio 时钟：这个标记要在没有音频上下文时也能读
+const clock = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
+
+// 只在"真的在出声的合成曲"上才算升档；本机文件不归这里管
+function boosting() {
+  return boostUntil > clock() && playing && !audioEl;
+}
+
+// 每一步多长：升档期间整首会稍微跑快一点
+function stepDurOf() {
+  const bpm = active.bpm * (boosting() ? BOOST_RATE : 1);
+  return 60 / bpm / 4;
+}
 
 function sceneFor(key) {
   return SCENES[key] || SCENES.home;
@@ -408,7 +429,8 @@ function ramp(value, seconds) {
 
 function gainTarget() {
   if (audioEl && state.on) return 0;
-  return state.on && playing ? state.vol * MAX_GAIN : 0;
+  if (!state.on || !playing) return 0;
+  return state.vol * MAX_GAIN * (boosting() ? BOOST_GAIN : 1);
 }
 
 function applyGain(seconds = 0.45) {
@@ -496,7 +518,8 @@ function schedule(at0, i) {
   const bar = Math.floor(i / 16) % 4;
   const def = active.def;
   const chord = def.chords[bar];
-  const stepDur = 60 / active.bpm / 4;
+  const stepDur = stepDurOf();
+  const hot = boosting();
   // 摇摆：把反拍往后挪一点，听起来是"拖"而不是电子节拍器
   const at = def.swing && s % 2 === 1 ? at0 + stepDur * 0.3 : at0;
 
@@ -504,6 +527,8 @@ function schedule(at0, i) {
     if (def.kick.includes(s)) kick(at);
     if (def.snare.includes(s)) noiseHit({ t: at, dur: 0.13, gain: 0.2, type: 'bandpass', freq: 1900 });
     if (def.hat.includes(s)) noiseHit({ t: at, dur: 0.035, gain: 0.06, freq: 7600 });
+    // 升档时补一档反拍踏片：节奏密度翻倍，是最容易被"听出来"的那一层
+    if (hot && s % 2 === 1) noiseHit({ t: at, dur: 0.028, gain: 0.04, type: 'highpass', freq: 8600 });
   }
 
   // 长音铺底：每小节一次，撑住和声；氛围曲让长音更靠前
@@ -544,7 +569,7 @@ function schedule(at0, i) {
     freq: midi(chord.n[arpIndex] + 12),
     dur: stepDur * 1.6,
     type: 'triangle',
-    gain: arpBase * (def.soft ? 0.6 : 1),
+    gain: arpBase * (def.soft ? 0.6 : 1) * (hot ? 1.35 : 1),
     attack: 0.006,
     send: def.soft ? 0.5 : 0.34,
   });
@@ -553,23 +578,37 @@ function schedule(at0, i) {
   const line = def.mel[bar];
   for (const [noteStep, noteMidi, noteLen] of line) {
     if (noteStep !== s) continue;
+    const dur = stepDur * noteLen * 0.92;
     tone({
       t: at,
       freq: midi(noteMidi),
-      dur: stepDur * noteLen * 0.92,
+      dur,
       type: def.lead,
-      gain: def.soft ? 0.07 : 0.088,
+      gain: (def.soft ? 0.07 : 0.088) * (hot ? 1.15 : 1),
       attack: 0.02,
       cutoff: def.lead === 'square' ? 2600 : 0,
       send: 0.42,
     });
+    // 升档：同一句再叠一个高八度，音色一下变亮——这是"升一档"最直接的信号
+    if (hot) {
+      tone({
+        t: at,
+        freq: midi(noteMidi + 12),
+        dur: dur * 0.94,
+        type: def.lead,
+        gain: (def.soft ? 0.07 : 0.088) * 0.46,
+        attack: 0.018,
+        cutoff: def.lead === 'square' ? 3200 : 0,
+        send: 0.3,
+      });
+    }
   }
 }
 
 function tick() {
   if (!playing || !ctx || !active) return;
-  const stepDur = 60 / active.bpm / 4;
   const now = ctx.currentTime;
+  const stepDur = stepDurOf();
   // 后台标签页会把定时器压到一秒一次，回来时 nextTime 可能落后好几秒。
   // 直接补的话几十个音符会挤在同一刻炸响，所以先跳到当前时间。
   if (nextTime < now - 0.25) {
@@ -596,6 +635,12 @@ function stopSynth(immediate = false) {
     clearTimeout(swapTimer);
     swapTimer = 0;
   }
+  // 换曲/暂停时把"升档"也一起收掉，免得下一首一上来就是跑快的
+  if (boostTimer) {
+    clearTimeout(boostTimer);
+    boostTimer = 0;
+  }
+  boostUntil = 0;
   if (immediate && ctx) {
     try {
       master.gain.cancelScheduledValues(ctx.currentTime);
@@ -659,6 +704,26 @@ function fadeTo(w) {
     playSynth();
     paint();
   }, 190);
+}
+
+// 破纪录时调一次：接下来几秒整首升一档，然后自然落回来。
+// 已经在升档里就不重复叠——接水果、打拍子这种一局破几十次纪录的游戏，
+// 否则会越玩越吵、整局都挂在上面，听起来就不像"升一档"了。
+export function celebrate(seconds = 6) {
+  if (typeof window === 'undefined') return;
+  if (!state.on || audioEl || !playing) return;
+  if (boosting()) return;
+  const span = Math.max(1.5, Number(seconds) || 6) * 1000;
+  boostUntil = clock() + span;
+  if (boostTimer) clearTimeout(boostTimer);
+  boostTimer = setTimeout(() => {
+    boostTimer = 0;
+    boostUntil = 0;
+    applyGain(0.6);
+    paint();
+  }, span + 40);
+  applyGain(0.3);
+  paint();
 }
 
 // 由路由调用：进哪个房间，自动模式下就换成哪个房间的曲风
@@ -780,6 +845,10 @@ function paint() {
   // 按钮上的"在播"要跟真实出声一致：打开开关但还没解锁音频时，不该显示成正在放
   const live = state.on && (playing || Boolean(audioEl));
   box.classList.toggle('is-playing', live);
+
+  const hot = boosting();
+  box.classList.toggle('is-boost', hot);
+  box.dataset.boost = hot ? '1' : '';
 
   const cur = active ? active.def : want().def;
   const curBpm = active ? active.bpm : want().bpm;

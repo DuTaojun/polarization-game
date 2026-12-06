@@ -1,6 +1,7 @@
 // 合并：4×4 的格子，方向键一推，同数的两块并成一块。
 // 纯娱乐向的慢节奏一款：没有时间限制，只有一步走错之后还想再开一局。
 import { sfx } from './audio.js';
+import { celebrate } from './music.js';
 import { openSplash } from './splash.js';
 
 const COLS = 4;
@@ -242,6 +243,7 @@ export function mountMerge(root) {
     if (score > best) {
       best = score;
       saveBest(best);
+      celebrate();
       bestEl.textContent = best;
     }
 

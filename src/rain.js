@@ -1,6 +1,7 @@
 // 骤雨：天上下刀。左右躲，贴着刀锋擦过去加分，被碰到掉一条命。
 // 纯娱乐向的街机，一局通常不到两分钟——短、紧、立刻想再来一次。
 import { sfx } from './audio.js';
+import { celebrate } from './music.js';
 import { openSplash } from './splash.js';
 
 const W = 1000;
@@ -136,6 +137,7 @@ export function mountRain(root) {
     if (score > best) {
       best = score;
       saveBest(best);
+      celebrate();
       bestEl.textContent = best;
     }
   }
@@ -185,6 +187,7 @@ export function mountRain(root) {
       if (score > best) {
         best = score;
         saveBest(best);
+        celebrate();
         bestEl.textContent = best;
       }
     }

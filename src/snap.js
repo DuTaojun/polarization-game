@@ -1,6 +1,7 @@
 // 猎光：光点在黑暗里亮一下，手快点掉它。点空、放过都会掉时间。
 // 纯娱乐向的反应游戏，一局 40 秒上下，靠连击把时间续下去。
 import { sfx } from './audio.js';
+import { celebrate } from './music.js';
 import { openSplash } from './splash.js';
 
 const W = 1000;
@@ -151,6 +152,7 @@ export function mountSnap(root) {
     if (score > best) {
       best = score;
       saveBest(best);
+      celebrate();
       bestEl.textContent = best;
     }
   }

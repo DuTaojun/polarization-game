@@ -7,6 +7,7 @@
 import { awardSticker } from './kid-stickers.js';
 import { mascotHTML } from './mascot.js';
 import { noteLocalBest } from './board.js';
+import { celebrate } from './music.js';
 
 const LEVEL_KEY = 'playlab.kids.level.v1';
 
@@ -67,6 +68,8 @@ export function saveKidBest(id, value) {
     awardSticker('刷新了自己的纪录');
     // 填过班级口令的话，顺手把这条更好的成绩送上去（不阻塞、失败不提示）
     noteLocalBest(id, best, getKidLevel());
+    // 音乐升一档：几秒后再落回来，孩子不用看字也知道"这次比上次好"
+    celebrate();
   }
   return best;
 }
@@ -76,7 +79,10 @@ export function saveKidLeast(id, field, value) {
   const prev = Number(readKidRecord(id)[field]) || 0;
   const next = prev > 0 ? Math.min(prev, Math.floor(value)) : Math.floor(value);
   patchKidRecord(id, { [field]: next });
-  if (prev === 0 || next < prev) awardSticker('比上次少走了几步');
+  if (prev === 0 || next < prev) {
+    awardSticker('比上次少走了几步');
+    if (prev > 0) celebrate();
+  }
   return next;
 }
 

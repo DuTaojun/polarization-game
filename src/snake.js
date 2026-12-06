@@ -1,6 +1,7 @@
 // 噬光：极简贪吃蛇。吃光点变长，越长越快，撞墙或咬到自己就结束。
 // 纯娱乐向：没有关卡，只有一条越来越长的光和一局比一局长。
 import { sfx } from './audio.js';
+import { celebrate } from './music.js';
 import { openSplash } from './splash.js';
 
 const CELL = 40;
@@ -227,6 +228,7 @@ export function mountSnake(root) {
     if (score > best) {
       best = score;
       saveBest(best);
+      celebrate();
       bestEl.textContent = best;
     }
   }
