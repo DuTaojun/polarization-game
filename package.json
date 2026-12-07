@@ -18,7 +18,8 @@
     "test:poison": "node tests/sync-poison-check.mjs",
     "test:xss": "node tests/xss-sweep.mjs",
     "drama:stills": "node scripts/shot-drama.mjs",
-    "drama:render": "node scripts/render-drama.mjs"
+    "drama:render": "node scripts/render-drama.mjs",
+    "qr": "python scripts/make-qr.py"
   },
   "devDependencies": {
     "@ffmpeg-installer/ffmpeg": "0.10.1",
