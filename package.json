@@ -20,6 +20,7 @@
     "drama:stills": "node scripts/shot-drama.mjs",
     "drama:render": "node scripts/render-drama.mjs",
     "qr": "python scripts/make-qr.py",
+    "dub": "python scripts/dub-film.py",
     "serve": "node scripts/serve.mjs",
     "test:film": "node tests/film-check.mjs",
     "film:web": "node scripts/make-film-web.mjs",

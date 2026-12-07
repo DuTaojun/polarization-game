@@ -10,6 +10,8 @@ demos/page@*.webm
 # 漫剧：分镜图入库（生成成本高、重跑不可复现），帧与成片不入库
 drama/stills/
 drama/video/
+# 配音是中间产物：python scripts/dub-film.py 一分钟就能重出
+drama/voice/
 
 # 测试与巡检截图：本机证据，可重跑生成，不随仓库同步
 screenshots/

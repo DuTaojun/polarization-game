@@ -41,11 +41,19 @@ node scripts/render-drama.mjs               # 录屏 152 秒 + 混入垫乐 + �
 
 - 换分镜：把新图按 `P01..P12` 覆盖进 `shots/`，保持 2:3 竖构图。
 - 每张图的右下角有生成水印，靠底部渐变字幕带遮掉（字幕带高 520px，别把关键画面放太低）。
-- 想加配音：录好后放到 `video/`，`render-drama.mjs` 里把 `-i pad.wav` 换成配音轨、再加 `-filter_complex amix` 混低音量垫乐即可。
+
+## 配音
+
+`python scripts/dub-film.py` 会按 `player.html` 里 `S` 数组的 caps 时间轴，把 25 句台词逐条合成、排进各自窗口，拼成 `voice/voice.wav`（22050Hz 单声道，与成片等长）。再跑 `npm run film:web`，混音这一步自动带上：人声压过垫乐，垫乐在人说话时侧链让路。
+
+- 声部：小满 `zh-CN-YunxiNeural`、阿策 `zh-CN-YunjianNeural`、旁白 `zh-CN-XiaoxiaoNeural`（edge-tts，免费接口，需要联网）。
+- **朗读稿和字幕分开写**：字幕里的 `cos²θ`、`2×2`、`Jones`、`90°` 得改成 TTS 念得对的写法（"cos 平方 theta"、"二乘二"、"琼斯"、"九十度"），改字幕文案时两处都要动。
+- **成片比母版晚 0.6 秒**：录屏从 context 创建就开始录，开头多了页面加载的黑场。这个偏移是用亮度突变比对母版切换点（39/49/69/83/93/135 秒）测出来的，写死在 `dub-film.py` 的 `OFFSET` 里。重录成片后要重新量。
+- 单句超过字幕窗口时会用 `atempo` 轻微加速（上限 1.35 倍），不变调。
 
 ## 已知取舍
 
-- 全片**没有配音**，只有字幕 + 合成氛围垫乐：这样谁都能看懂，也不用忍受机器音色。
+- 配音是机器合成，不是真人；好处是 25 句能随时重排、重录，坏处是 `cos²θ` 这类符号得手动改写朗读稿。
 - 分镜是 AI 生的静帧 + 2.5D 运镜，不是逐帧动画；特写和手部动作靠镜头推拉补足。
 - `P02` 的黑板、`P12` 的便签上有 AI 生成的伪文字，缩到成片尺度看不清，未重做。
 
@@ -53,7 +61,7 @@ node scripts/render-drama.mjs               # 录屏 152 秒 + 混入垫乐 + �
 
 成片已经接进站点：导航「幕后影片」→ `#film`（`src/film.js` + `styles.css` 里的 `.film-*`）。
 
-- 网页版是 `media/film.mp4`（720×1280、CRF 25、faststart、约 12MB），由 `npm run film:web` 从 `drama/video/光只记得最后一次.mp4` 转出来，顺带抽 18 秒那帧当海报。
+- 网页版是 `media/film.mp4`（540×960、CRF 28、faststart、约 6MB），由 `npm run film:web` 从 `drama/video/光只记得最后一次.mp4` 转出来，顺带抽 18 秒那帧当海报；`voice/voice.wav` 在的话会一并混入配音。
 - **进度条靠 Blob**：线上静态服务对 Range 请求回 200 全量、不给 `Accept-Ranges`，浏览器会把视频判成不可寻址，`video.currentTime = x` 静默失效。页面先把整段抓成 Blob（Cache Storage 留着，第二次直接命中），src 是本地对象 URL，拖动才真的生效。
 - 交互：拖动/点击进度条、方向键 ±5 秒（Shift ±15）、Home/End、五幕跳转、静音、全屏、记住上次看到的位置。
 - 本地预览用 `npm run serve`（自带 Range），别用 `python -m http.server`——它不认 Range。
