@@ -23,7 +23,8 @@
     "serve": "node scripts/serve.mjs",
     "test:film": "node tests/film-check.mjs",
     "film:web": "node scripts/make-film-web.mjs",
-    "test:film:slow": "node tests/film-slow.mjs"
+    "test:film:slow": "node tests/film-slow.mjs",
+    "test:film:play": "node tests/film-play-slow.mjs"
   },
   "devDependencies": {
     "@ffmpeg-installer/ffmpeg": "0.10.1",

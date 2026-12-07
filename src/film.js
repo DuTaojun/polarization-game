@@ -104,7 +104,10 @@ export function renderFilm(root) {
     <div class="film-wrap">
       <div class="film-shell">
         <div class="film-stage" id="film-stage">
-          <video id="film-video" poster="${POSTER}" preload="auto" playsinline
+          <video id="film-video" poster="${POSTER}" preload="auto"
+                 playsinline webkit-playsinline x5-playsinline
+                 x5-video-player-type="h5" x5-video-player-fullscreen="false"
+                 x5-video-orientation="portrait"
                  controlslist="nodownload" disablepictureinpicture></video>
 
           <div class="film-cache" id="film-cache" hidden>
@@ -208,6 +211,7 @@ export function renderFilm(root) {
   let pendingSeek = 0;
   let rafId = 0;
   let saveTimer = 0;
+  let swapQueued = false; // 整段抓好了，但正在播——等暂停再换源，别打断
   const abort = new AbortController();
 
   // 进度条上的幕次刻度
@@ -240,6 +244,9 @@ export function renderFilm(root) {
     // 还没缓存完时，服务器不认 Range，浏览器判这段视频"不可寻址"，
     // 给 currentTime 赋值会被静默忽略——所以先拦住，别让进度条撒谎。
     if (!seekReady) {
+      // 片子其实已经在内存里，只是为了让正在播的那条别断，一直没换源。
+      // 这会儿是用户自己要跳，换过去正好——他要的就是这个位置。
+      if (blobUrl) { useBlob(t, !video.paused); return; }
       cachePill.hidden = false;
       return;
     }
@@ -322,10 +329,13 @@ export function renderFilm(root) {
   function onPlayable() { spinner.hidden = true; }
 
   function onError() {
+    // 换源时浏览器会掐掉上一个请求，报的错没意义
+    if (!video.error) return;
     spinner.hidden = true;
-    loading.hidden = true;
+    cachePill.hidden = true;
+    if (root.querySelector('.film-missing')) return;
     stage.insertAdjacentHTML('beforeend',
-      '<p class="film-missing">片子没能加载。请用静态服务打开这一页（<code>npm run serve</code>），直接双击 index.html 会因为同源策略读不到 <code>media/film.mp4</code>。</p>');
+      '<p class="film-missing">片子没能载入。先确认网络是通的，再刷新这一页。如果一直这样，说明这台设备拿不到 <code>media/film.mp4</code>。</p>');
   }
 
   video.addEventListener('loadedmetadata', onMeta);
@@ -368,18 +378,12 @@ export function renderFilm(root) {
     video.play().catch(() => {});
   });
 
-  paint();
-
-  // 先直连开播，别让人对着海报等十几兆；同时在后台把整段抓下来，
-  // 抓完换成 blob:，进度条从这一刻起才真的能拖。
-  video.src = SRC;
-  ready = true;
-  video.load();
-  paint();
-
-  function enableSeek() {
+  // 进度条从"整段在本机"这一刻起才算数
+  function markSeekable() {
+    if (seekReady) return;
     seekReady = true;
     stage.classList.add('can-seek');
+    stage.classList.remove('no-seek');
     cachePill.hidden = true;
     const saved = readPos();
     if (saved > 10 && saved < TOTAL - 10) {
@@ -389,14 +393,46 @@ export function renderFilm(root) {
     }
   }
 
+  // 换成内存里的 blob: 源。at 是要停的位置，resume 表示换完接着播。
+  // 手机上的自动播放策略只认"用户手势当场发起"的 play()，这里被拒是常态；
+  // 被拒就把播放键亮出来让人点，而不是静静停在上一帧装作没事。
+  function useBlob(at, resume) {
+    if (!blobUrl) return;
+    swapQueued = false;
+    const restore = () => {
+      video.removeEventListener('loadedmetadata', restore);
+      const limit = Math.max(0, (video.duration || TOTAL) - 0.2);
+      try { video.currentTime = Math.min(Math.max(0, at), limit); } catch { /* ignore */ }
+      paint();
+      markSeekable();
+      if (resume) video.play().catch(() => { if (video.paused) syncPlayState(); });
+      else syncPlayState();
+    };
+    video.addEventListener('loadedmetadata', restore);
+    video.src = blobUrl;
+    video.load();
+  }
+
+  // 抓好了但当时正在播：等他暂停再换源，别把画面掐断
+  video.addEventListener('pause', () => {
+    if (swapQueued && !video.ended) useBlob(video.currentTime, false);
+  });
+
+  paint();
+
+  // 先直连开播，别让人对着海报等十几兆；同时在后台把整段抓下来。
+  // 服务端不认 Range，直连只能顺着看；整段落本机之后进度条才真的能拖。
+  video.src = SRC;
+  ready = true;
+  video.load();
+  syncPlayState();
+
   (async () => {
     try {
       if (blobUrl) {
-        seekReady = true;
-        stage.classList.add('can-seek');
         video.src = blobUrl;
         video.load();
-        enableSeek();
+        markSeekable();
         return;
       }
 
@@ -413,24 +449,22 @@ export function renderFilm(root) {
       });
       if (abort.signal.aborted) return;
 
-      // 换 src 会重置进度，先把"看到哪儿了"记下来
-      const at = video.currentTime;
-      const wasPlaying = !video.paused;
       blobUrl = URL.createObjectURL(blob);
-      const restore = () => {
-        video.removeEventListener('loadedmetadata', restore);
-        try { video.currentTime = at; } catch { /* ignore */ }
-        if (wasPlaying) video.play().catch(() => {});
-        enableSeek();
-      };
-      video.addEventListener('loadedmetadata', restore);
-      video.src = blobUrl;
-      video.load();
+
+      // 正在播就先不动它：换源会掐断画面，而手机上重新 play() 未必起得来。
+      // 等他自己暂停，或者直接去拖进度条——那时候再换，正好是他要的。
+      if (video.paused) {
+        useBlob(video.currentTime, false);
+      } else {
+        swapQueued = true;
+        cacheText.textContent = '已存到本机 · 暂停后可拖动';
+        cachePill.hidden = false;
+      }
     } catch (err) {
       if (abort.signal.aborted) return;
       // 抓不下来就一直直连播：能看，但这个服务器下进度条会失灵，如实说
       cachePill.hidden = false;
-      cacheText.textContent = '这台服务器不支持拖动，先从网络播';
+      cacheText.textContent = '网络慢，先顺着看';
       stage.classList.add('no-seek');
     }
   })();

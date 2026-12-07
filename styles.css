@@ -3666,6 +3666,9 @@ kbd {
 }
 .film-bar:hover .film-bar-knob, .film-bar:focus-visible .film-bar-knob { transform: scale(1.25); }
 .film-bar:focus-visible .film-bar-track { outline: 1px solid rgba(92, 225, 255, .5); outline-offset: 4px; }
+/* 整段还没落到本机时拖动是无效的，别让指针装成能用 */
+.film-shell.no-seek .film-bar { cursor: progress; }
+.film-shell.no-seek .film-bar-knob { opacity: .45; }
 
 /* “接着上次看” */
 .film-resume {
