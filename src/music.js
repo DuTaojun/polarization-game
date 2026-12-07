@@ -735,6 +735,7 @@ export function celebrate(seconds = 6) {
 // 由路由调用：进哪个房间，自动模式下就换成哪个房间的曲风
 export function applyScene(key) {
   sceneKey = key || 'home';
+  if (held) return;
   if (!state.auto || audioEl) {
     paint();
     return;
@@ -925,7 +926,7 @@ function arm() {
     const el = event.target;
     if (el instanceof Element && el.closest('.music-box')) return;
     disarm();
-    if (state.on) play();
+    if (state.on && !held) play();
   };
   armed = fire;
   window.addEventListener('pointerdown', fire, true);
@@ -984,6 +985,41 @@ export function installMusic() {
   });
 
   if (state.on) arm();
+}
+
+// 影片页要安静：进页时先把它收掉，但不动用户的开关状态。
+// 离开影片页再把之前该放的曲接回去。
+let held = false;
+
+export function holdMusic() {
+  if (held) return;
+  held = true;
+  disarm();
+  if (audioEl) {
+    audioEl.pause();
+    paint();
+    return;
+  }
+  if (playing) {
+    stopSynth();
+    ramp(0, 0.2);
+  }
+  paint();
+}
+
+export function releaseMusic() {
+  if (!held) return;
+  held = false;
+  if (audioEl) {
+    if (state.on) audioEl.play().catch(() => {});
+    return;
+  }
+  if (state.on && !playing) {
+    const w = want();
+    active = w;
+    step = 0;
+    playSynth();
+  }
 }
 
 // 给别处用：现在有没有在放

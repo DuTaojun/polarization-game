@@ -115,6 +115,17 @@ export function renderHome(root) {
       </div>
     </div>
 
+
+    <a class="film-entry" href="#film">
+      <img class="film-entry-poster" src="./media/film-poster.jpg" alt="" loading="lazy" decoding="async">
+      <div class="film-entry-copy">
+        <span class="film-entry-tag">Backstage · 2′33″</span>
+        <h3>「多一片，反而亮了？」</h3>
+        <p>两分半的竖屏漫剧：一个大一新生被一片偏振片难住，一个学长负责告诉他为什么。片子里每个数字，都是这台实验室真的算出来的。</p>
+      </div>
+      <span class="film-entry-go">看片子 →</span>
+    </a>
+
     <a class="phys-entry" href="#physics">
       <div class="phys-entry-copy">
         <span class="phys-entry-tag">Physics Notes</span>

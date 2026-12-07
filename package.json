@@ -19,7 +19,10 @@
     "test:xss": "node tests/xss-sweep.mjs",
     "drama:stills": "node scripts/shot-drama.mjs",
     "drama:render": "node scripts/render-drama.mjs",
-    "qr": "python scripts/make-qr.py"
+    "qr": "python scripts/make-qr.py",
+    "serve": "node scripts/serve.mjs",
+    "test:film": "node tests/film-check.mjs",
+    "film:web": "node scripts/make-film-web.mjs"
   },
   "devDependencies": {
     "@ffmpeg-installer/ffmpeg": "0.10.1",

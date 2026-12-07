@@ -48,3 +48,12 @@ node scripts/render-drama.mjs               # 录屏 152 秒 + 混入垫乐 + �
 - 全片**没有配音**，只有字幕 + 合成氛围垫乐：这样谁都能看懂，也不用忍受机器音色。
 - 分镜是 AI 生的静帧 + 2.5D 运镜，不是逐帧动画；特写和手部动作靠镜头推拉补足。
 - `P02` 的黑板、`P12` 的便签上有 AI 生成的伪文字，缩到成片尺度看不清，未重做。
+
+## 站内页面
+
+成片已经接进站点：导航「幕后影片」→ `#film`（`src/film.js` + `styles.css` 里的 `.film-*`）。
+
+- 网页版是 `media/film.mp4`（720×1280、CRF 25、faststart、约 12MB），由 `npm run film:web` 从 `drama/video/光只记得最后一次.mp4` 转出来，顺带抽 18 秒那帧当海报。
+- **进度条靠 Blob**：线上静态服务对 Range 请求回 200 全量、不给 `Accept-Ranges`，浏览器会把视频判成不可寻址，`video.currentTime = x` 静默失效。页面先把整段抓成 Blob（Cache Storage 留着，第二次直接命中），src 是本地对象 URL，拖动才真的生效。
+- 交互：拖动/点击进度条、方向键 ±5 秒（Shift ±15）、Home/End、五幕跳转、静音、全屏、记住上次看到的位置。
+- 本地预览用 `npm run serve`（自带 Range），别用 `python -m http.server`——它不认 Range。

@@ -6,6 +6,7 @@ import { renderKids } from './kids.js';
 import { renderDuo } from './duo.js';
 import { renderBoard } from './board.js';
 import { renderAccount, tick as accountTick } from './account.js';
+import { renderFilm } from './film.js';
 import { mountOrbit } from './orbit.js';
 import { mountEcho } from './echo.js';
 import { mountStack } from './stack.js';
@@ -40,7 +41,7 @@ import { mountCamera } from './camera.js';
 import { mountPhysicsNotes } from './physics-page.js';
 import { installFx } from './fx.js';
 import { installAudio } from './audio.js';
-import { installMusic, applyScene } from './music.js';
+import { installMusic, applyScene, holdMusic, releaseMusic } from './music.js';
 import { playBoot } from './boot.js';
 import { installExitKey, roomExitHTML } from './room-exit.js';
 import { startKidClock } from './kid-time.js';
@@ -86,6 +87,7 @@ const ROUTES = {
   rogue: mountRogue,
   camera: mountCamera,
   physics: mountPhysicsNotes,
+  film: renderFilm,
 };
 
 const view = document.querySelector('#view');
@@ -110,7 +112,9 @@ async function route() {
   const key = ROUTES[name] ? name : 'home';
   activeKey = key;
   // 每个房间有自己的曲风：进哪一间就换哪一间的（用户固定成某一首时不换）
-  applyScene(key);
+  // 影片页例外：片子自己有声音，先把背景乐让开，离开再接回
+  if (key === 'film') holdMusic();
+  else { applyScene(key); releaseMusic(); }
   const navKey = LAB_KEYS.has(key) ? 'lab'
     : ARCADE_KEYS.has(key) ? 'arcade'
       : KID_KEYS.has(key) ? 'kids'
