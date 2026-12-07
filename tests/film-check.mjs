@@ -36,6 +36,9 @@ const meta = await page.evaluate(() => {
   return { dur: v.duration, w: v.videoWidth, h: v.videoHeight, poster: v.poster };
 });
 ok('视频有元数据', meta.dur > 100, `${meta.dur.toFixed(2)}s`);
+
+// 先播后缓存：整段落到本机（.can-seek）之后，进度条才允许拖
+await page.waitForSelector('.film-stage.can-seek', { timeout: 90000 });
 ok('竖屏 9:16', Math.abs(meta.w / meta.h - 9 / 16) < 0.02, `${meta.w}×${meta.h}`);
 ok('时长显示已同步', (await page.textContent('#film-dur')) === '2:33', await page.textContent('#film-dur'));
 

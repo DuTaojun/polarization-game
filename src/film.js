@@ -107,9 +107,9 @@ export function renderFilm(root) {
           <video id="film-video" poster="${POSTER}" preload="auto" playsinline
                  controlslist="nodownload" disablepictureinpicture></video>
 
-          <div class="film-loading" id="film-loading">
-            <div class="film-load-track"><span id="film-load-bar"></span></div>
-            <p id="film-load-text">正在把片子装进这一页…</p>
+          <div class="film-cache" id="film-cache" hidden>
+            <span class="film-cache-dot" aria-hidden="true"></span>
+            <span id="film-cache-text">缓存中…</span>
           </div>
 
           <button type="button" class="film-bigplay" id="film-bigplay" aria-label="播放" hidden>
@@ -199,11 +199,11 @@ export function renderFilm(root) {
   const resumeBtn = root.querySelector('#film-resume');
   const actBtns = [...root.querySelectorAll('.film-act')];
   const spinner = root.querySelector('#film-spinner');
-  const loading = root.querySelector('#film-loading');
-  const loadBar = root.querySelector('#film-load-bar');
-  const loadText = root.querySelector('#film-load-text');
+  const cachePill = root.querySelector('#film-cache');
+  const cacheText = root.querySelector('#film-cache-text');
 
-  let ready = false;
+  let ready = false;      // 元数据到了，能播放
+  let seekReady = false;  // 整段已经落到本机，进度条才算数
   let dragging = false;
   let pendingSeek = 0;
   let rafId = 0;
@@ -237,11 +237,16 @@ export function renderFilm(root) {
 
   // 拖动时用 rAF 合帧：一次手势别塞进几十次 currentTime 赋值
   function seekTo(t) {
+    // 还没缓存完时，服务器不认 Range，浏览器判这段视频"不可寻址"，
+    // 给 currentTime 赋值会被静默忽略——所以先拦住，别让进度条撒谎。
+    if (!seekReady) {
+      cachePill.hidden = false;
+      return;
+    }
     pendingSeek = Math.min(Math.max(0, t), Math.max(0, len() - 0.15));
     if (rafId) return;
     rafId = requestAnimationFrame(() => {
       rafId = 0;
-      if (!ready) return;
       try { video.currentTime = pendingSeek; } catch { /* 偶发非法状态，忽略 */ }
       paint();
     });
@@ -287,6 +292,7 @@ export function renderFilm(root) {
 
   function toggle() {
     if (!ready) return;
+
     if (video.paused) video.play().catch(() => { /* 自动播放被拦，留给用户点 */ });
     else video.pause();
   }
@@ -364,48 +370,68 @@ export function renderFilm(root) {
 
   paint();
 
-  // 开始装片子：有缓存直接命中，没有就边下边报进度
+  // 先直连开播，别让人对着海报等十几兆；同时在后台把整段抓下来，
+  // 抓完换成 blob:，进度条从这一刻起才真的能拖。
+  video.src = SRC;
+  ready = true;
+  video.load();
+  paint();
+
+  function enableSeek() {
+    seekReady = true;
+    stage.classList.add('can-seek');
+    cachePill.hidden = true;
+    const saved = readPos();
+    if (saved > 10 && saved < TOTAL - 10) {
+      resumeBtn.hidden = false;
+      resumeBtn.textContent = `接着上次看 · ${fmt(saved)}`;
+      resumeBtn.dataset.t = String(saved);
+    }
+  }
+
   (async () => {
     try {
       if (blobUrl) {
+        seekReady = true;
+        stage.classList.add('can-seek');
         video.src = blobUrl;
-        ready = true;
         video.load();
-        loading.hidden = true;
-      } else {
-        const blob = await fetchFilm(abort.signal, (got, total, cached) => {
-          if (cached) {
-            loadBar.style.width = '100%';
-            loadText.textContent = '本机已有这一部，直接开始';
-            return;
-          }
-          const p = total ? got / total : 0;
-          loadBar.style.width = `${Math.min(100, p * 100).toFixed(0)}%`;
-          loadText.textContent = total
-            ? `正在装片子 ${(got / 1048576).toFixed(1)} / ${(total / 1048576).toFixed(1)} MB`
-            : `正在装片子 ${(got / 1048576).toFixed(1)} MB`;
-        });
-        if (abort.signal.aborted) return;
-        blobUrl = URL.createObjectURL(blob);
-        video.src = blobUrl;
-        ready = true;
-        video.load();
-        loading.hidden = true;
+        enableSeek();
+        return;
       }
 
-      const saved = readPos();
-      if (saved > 10 && saved < TOTAL - 10) {
-        resumeBtn.hidden = false;
-        resumeBtn.textContent = `接着上次看 · ${fmt(saved)}`;
-        resumeBtn.dataset.t = String(saved);
-      }
+      cachePill.hidden = false;
+      const blob = await fetchFilm(abort.signal, (got, total, cached) => {
+        if (cached) {
+          cacheText.textContent = '本机已有这一部';
+          return;
+        }
+        const pct = total ? Math.round((got / total) * 100) : 0;
+        cacheText.textContent = total
+          ? `缓存 ${pct}% · ${(got / 1048576).toFixed(1)}/${(total / 1048576).toFixed(1)}MB`
+          : `缓存 ${(got / 1048576).toFixed(1)}MB`;
+      });
+      if (abort.signal.aborted) return;
+
+      // 换 src 会重置进度，先把"看到哪儿了"记下来
+      const at = video.currentTime;
+      const wasPlaying = !video.paused;
+      blobUrl = URL.createObjectURL(blob);
+      const restore = () => {
+        video.removeEventListener('loadedmetadata', restore);
+        try { video.currentTime = at; } catch { /* ignore */ }
+        if (wasPlaying) video.play().catch(() => {});
+        enableSeek();
+      };
+      video.addEventListener('loadedmetadata', restore);
+      video.src = blobUrl;
+      video.load();
     } catch (err) {
       if (abort.signal.aborted) return;
-      // 抓不下来就退回直连：能播，只是服务器不认 Range 时进度条会迟钝
-      video.src = SRC;
-      ready = true;
-      video.load();
-      loading.hidden = true;
+      // 抓不下来就一直直连播：能看，但这个服务器下进度条会失灵，如实说
+      cachePill.hidden = false;
+      cacheText.textContent = '这台服务器不支持拖动，先从网络播';
+      stage.classList.add('no-seek');
     }
   })();
 

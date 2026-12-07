@@ -1,4 +1,6 @@
-// 把成片转成网页版：720×1280、CRF 25、faststart（moov 在前，元数据秒到）。
+// 把成片转成网页版：540×960、CRF 28、faststart（moov 在前，元数据秒到）。
+// 线上出口实测只有 ~180KB/s，12MB 要下一分多钟，6MB 差不多半分钟；
+// 540 宽在手机上仍然清晰（字幕、数字都锐），再大就只是等得更久。
 // 源文件是 drama/video/光只记得最后一次.mp4（1080×1920，不入库），
 // 产物 media/film.mp4 入库，因为线上就是靠它播。
 import { spawnSync } from 'node:child_process';
@@ -22,10 +24,10 @@ fs.mkdirSync(path.dirname(OUT), { recursive: true });
 const args = [
   '-hide_banner', '-loglevel', 'error',
   '-i', SRC,
-  '-vf', 'scale=720:1280:flags=lanczos',
-  '-c:v', 'libx264', '-preset', 'medium', '-crf', '25',
+  '-vf', 'scale=540:960:flags=lanczos',
+  '-c:v', 'libx264', '-preset', 'medium', '-crf', '28',
   '-profile:v', 'high', '-pix_fmt', 'yuv420p',
-  '-c:a', 'aac', '-b:a', '96k',
+  '-c:a', 'aac', '-b:a', '64k',
   '-movflags', '+faststart',
   '-y', OUT,
 ];
@@ -44,5 +46,5 @@ spawnSync(ffmpeg, [
 ], { stdio: 'inherit' });
 
 const mb = (fs.statSync(OUT).size / 1048576).toFixed(1);
-console.log(`写出 ${OUT}（${mb}MB，720×1280，faststart）`);
+console.log(`写出 ${OUT}（${mb}MB，540×960，faststart）`);
 if (fs.existsSync(poster)) console.log(`海报 ${poster}`);
