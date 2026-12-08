@@ -11,7 +11,8 @@
   旁白  第三人称，慢一点，留白
 
 产出的 drama/voice/voice.wav 是 22050Hz 单声道 16bit，和成片等长，
-再由 mix-film.mjs 混进 media/film.mp4（视频流直接 copy，不重编码）。
+再由 make-film-web.mjs 混进 media/film.mp4（视频流直接 copy，不重编码）。
+排布表另存为 drama/voice/schedule.json，供 check-dub.py 做波形级复核。
 
 用法：
   python scripts/dub-film.py            # 合成 + 拼轨
@@ -38,6 +39,9 @@ OFFSET = 0.6          # 母版 → 成片的固定偏移
 FILM_LEN = 153.5      # 成片时长
 GAP = 0.22            # 同段内两句之间的最小间隔
 TAIL = 0.15           # 距离段尾至少留这么多
+TRIM_HEAD = 0.04      # 裁首静音后保留的起音余量
+TRIM_TAIL = 0.15      # 裁尾静音后保留的收音余量
+SIL_DB = 30.0         # 比峰值低这么多就算静音
 
 VOICE = {
     '小满': dict(voice='zh-CN-YunxiNeural', rate='+3%', pitch='+3Hz'),
@@ -131,6 +135,40 @@ def read_wav(path):
         return array('h', w.readframes(w.getnframes()))
 
 
+def trim_take(src, dst, head=TRIM_HEAD, tail=TRIM_TAIL):
+    """裁掉 TTS 自带的句首/句尾静音，返回裁后时长。
+
+    edge-tts 每句平均带 0.20s 首静音、0.9s 尾静音（实测 25 句）。
+    不裁的话有两个后果：①字幕已经亮了，声音还慢半拍才起；
+    ②尾静音被当成"说话长度"，把排布空间白白吃掉，逼着句子加速。
+    阈值取峰值 -30dB——比它轻的不是人声，是房间底噪。
+    """
+    import numpy as np
+    with wave.open(src, 'rb') as w:
+        sr = w.getframerate()
+        x = np.frombuffer(w.readframes(w.getnframes()), dtype='<i2')
+    hop = int(0.01 * sr)
+    c = len(x) // hop
+    if c < 3:
+        return len(x) / sr
+    fr = x[:c * hop].reshape(c, hop).astype(np.float32) / 32768.0
+    db = 20.0 * np.log10(np.maximum(np.sqrt((fr * fr).mean(axis=1)), 1e-9))
+    loud = db > (db.max() - SIL_DB)
+    on = int(np.argmax(loud))                       # 第一帧有声
+    off = len(db) - int(np.argmax(loud[::-1]))      # 最后一帧有声的下一帧
+    a = max(0, int((on * 0.01 - head) * sr))
+    b = min(len(x), int(((off - 1) * 0.01 + tail) * sr))
+    if b - a < hop * 3:
+        a, b = 0, len(x)
+    seg = x[a:b]
+    with wave.open(dst, 'wb') as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(sr)
+        w.writeframes(seg.tobytes())
+    return len(seg) / sr
+
+
 async def synth_one(idx, cue, force):
     who, text = cue['who'], cue['tts']
     cfg = VOICE[who]
@@ -147,7 +185,13 @@ async def synth_one(idx, cue, force):
                        check=True)
     cue['wav'] = wav
     cue['mp3'] = mp3
-    cue['dur'] = probe_seconds(wav)
+    # 每次重算而不是用缓存：改了余量立刻生效，不用 --force 全重合成。
+    # trim_take 是幂等的，同样的输入总得到同样的输出。
+    trim = os.path.join(CACHE_DIR, key + '-t.wav')
+    cue['raw'] = probe_seconds(wav)
+    cue['dur'] = trim_take(wav, trim)
+    cue['wav'] = trim
+    cue['trim'] = trim
     return cue
 
 
@@ -226,6 +270,34 @@ async def main():
         w.writeframes(buf.tobytes())
 
     print(f'· 写出 {WAV_OUT}（{FILM_LEN}s）')
+
+    # 清掉派生文件的孤儿：改稿/改余量后，旧的 -t / -x 版本会留下来，
+    # 只按建立关系删，不碰原始合成缓存（那个重合成很慢）。
+    keep = {os.path.abspath(c['trim']) for c in plan} | \
+           {os.path.abspath(c['wav']) for c in plan}
+    dropped = 0
+    for name in os.listdir(CACHE_DIR):
+        if not name.endswith('.wav'):
+            continue
+        if '-t.wav' not in name and '-x' not in name:
+            continue                      # 原始合成缓存，留着
+        p = os.path.abspath(os.path.join(CACHE_DIR, name))
+        if p not in keep:
+            os.remove(p)
+            dropped += 1
+    if dropped:
+        print(f'· 清掉 {dropped} 个不再引用的派生文件')
+
+    # 排布表落盘：给 check-dub.py 做波形级核对，也方便以后回看
+    import json
+    sched = [dict(i=i, who=c['who'], sub=c['sub'], at=round(c['at'], 3),
+                  dur=round(c['dur'], 3), earliest=round(c['earliest'], 3),
+                  cap_end=round(c['cap_end'], 3), seg_end=round(c['seg_end'], 3),
+                  tempo=round(c['tempo'], 3), wav=os.path.relpath(c['wav'], ROOT))
+             for i, c in enumerate(plan)]
+    with open(os.path.join(OUT_DIR, 'schedule.json'), 'w', encoding='utf-8') as f:
+        json.dump(dict(offset=OFFSET, sr=SR, len=FILM_LEN, cues=sched), f,
+                  ensure_ascii=False, indent=1)
 
     # 逐句核对：声音是不是落在字幕亮着的那段里
     print('· 对表（声音 vs 字幕窗口）：')

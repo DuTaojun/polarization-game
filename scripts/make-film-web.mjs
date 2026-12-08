@@ -34,7 +34,8 @@ const args = [
   '-vf', 'scale=540:960:flags=lanczos',
   '-c:v', 'libx264', '-preset', 'medium', '-crf', '28',
   '-profile:v', 'high', '-pix_fmt', 'yuv420p',
-  '-c:a', 'aac', '-b:a', '64k',
+  // 中间产物只当混音的垫乐底子，音轨原样搬过去，别再压一遍
+  '-c:a', 'copy',
   '-movflags', '+faststart',
   '-y', fs.existsSync(VOICE) ? SILENT : OUT,
 ];
@@ -47,22 +48,53 @@ if (r.status !== 0) {
 
 // 垫乐压到背景，人声顶上来；sidechaincompress 让垫乐在人说话时自己退
 if (fs.existsSync(VOICE)) {
-  const graph = [
+  const base = [
     '[0:a]volume=2.4[bg]',
     '[1:a]volume=1.3,alimiter=limit=0.94:attack=5:release=60[voc]',
     '[voc]asplit=2[v1][sc]',
     '[bg][sc]sidechaincompress=threshold=0.02:ratio=6:attack=15:release=320[duck]',
-    // 这版 ffmpeg 的 amix 没有 normalize 参数，默认按 1/n 缩放，故乘回来
-    '[duck][v1]amix=inputs=2:duration=first,volume=2.0,alimiter=limit=0.97[a]',
+    // 这版 ffmpeg 的 amix 没有 normalize 参数，默认按 1/n 缩放，故乘回来。
+    // duration 必须取 longest：垫乐轨比配音轨短 1.5s，取 first 会把片尾截掉。
+    '[duck][v1]amix=inputs=2:duration=longest,volume=2.0,alimiter=limit=0.97[a]',
   ].join(';');
+
+  // 两句法响度归整：先量，再按量到目标。
+  // 目标取 -17 LUFS / -1.5 dBTP：手机外放够响，又给 AAC 留出解码过冲的余量
+  // （之前 -0.3 dBTP 贴顶，部分机型会削）。动态模式会自动压峰。
+  const TARGET = 'I=-17:TP=-1.5:LRA=9';
+  const measure = spawnSync(ffmpeg, [
+    '-hide_banner', '-loglevel', 'info',
+    '-i', SILENT, '-i', VOICE,
+    '-filter_complex', `${base};[a]loudnorm=${TARGET}:print_format=json[out]`,
+    '-map', '[out]', '-f', 'null', '-',
+  ], { encoding: 'utf8' });
+
+  let norm = `loudnorm=${TARGET}`;
+  const tail = (measure.stderr || '').trim();
+  const i = tail.lastIndexOf('{');
+  const j = tail.lastIndexOf('}');
+  if (i >= 0 && j > i) {
+    try {
+      const m = JSON.parse(tail.slice(i, j + 1));
+      norm = `loudnorm=${TARGET}`
+        + `:measured_I=${m.input_i}:measured_TP=${m.input_tp}`
+        + `:measured_LRA=${m.input_lra}:measured_thresh=${m.input_thresh}`
+        + `:offset=${m.target_offset}:linear=false`;
+      console.log(`  响度实测 ${m.input_i} LUFS / ${m.input_tp} dBTP`);
+    } catch { /* 量不出来就退回单遍动态模式 */ }
+  }
 
   const mix = spawnSync(ffmpeg, [
     '-hide_banner', '-loglevel', 'error',
     '-i', SILENT, '-i', VOICE,
-    '-filter_complex', graph,
-    '-map', '0:v', '-map', '[a]',
-    '-c:v', 'copy', '-c:a', 'aac', '-b:a', '64k',
-    '-shortest', '-movflags', '+faststart',
+    '-filter_complex', `${base};[a]${norm}[out]`,
+    '-map', '0:v', '-map', '[out]',
+    '-c:v', 'copy', '-c:a', 'aac', '-b:a', '96k',
+    // loudnorm 会把采样率抬到 192k，这里压回 22050，单声道就够（全片是人声+轻垫乐）
+    '-ar', '22050', '-ac', '1',
+    // 不加 -shortest：它配合 -c:v copy 会把音频多切掉几秒（实测少了 3s），
+    // 而两条流本就只差 0.02s，留着不碍事。
+    '-movflags', '+faststart',
     '-y', OUT,
   ], { stdio: 'inherit' });
 
@@ -70,7 +102,7 @@ if (fs.existsSync(VOICE)) {
     console.error('混音失败，保留无配音版');
     fs.copyFileSync(SILENT, OUT);
   }
-  fs.rmSync(SILENT, { force: true });
+  if (!process.env.KEEP_SILENT) fs.rmSync(SILENT, { force: true });
   console.log('已混入配音 drama/voice/voice.wav');
 }
 

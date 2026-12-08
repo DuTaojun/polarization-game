@@ -351,12 +351,15 @@ I(θ) = I₀/2 · [1 + p · cos(2(θ − θp))]
 - **测试**：物理验算 + 逻辑测试 + 七个浏览器实测脚本
 - **自动演示**：`scripts/record-demo.mjs` 真实浏览器录制 + `demo/story.html` 复盘幻灯片
 - **游戏数据集**：`scripts/build-dataset.mjs` 从关卡 JSON 与物理内核生成 `dataset/`，附 schema、CSV、JSONL 与浏览页
+- **幕后影片**：`#film` 页播放 2′33″ 竖屏漫剧（`src/film.js`）。线上静态服务不认 Range，所以播放器先把整段抓成 Blob 才能拖进度条；片源、配音与制作流程见 `drama/README.md`
 
 ## 怎么验证
 
 ```
 npm test              # 物理、逻辑、补考核心、数据集测试（含 Jones 内核独立复算）
 npm run test:browser  # 浏览器实测（需先起本地服务器，且装了 playwright-core）
+npm run test:film     # 影片页播放器（16 项，需 npm run serve）
+npm run check:dub     # 配音波形级复核：片长、偏移、逐句起音、人声对垫乐
 npm run dataset       # 重新生成数据集
 ```
 
