@@ -2,6 +2,23 @@
 
 一个从没写过游戏的人，借助 AI Agent 做的小游戏集。十一个房间，二十九种玩法。
 
+## 如果只有一分钟
+
+**做了什么**：一个打开就能玩的浏览器小游戏集——十一个房间、二十九种玩法，外加一部 2 分 33 秒的竖屏幕后漫剧。纯静态网页，不装东西、不登录、手机也能玩。
+
+**先点哪里**：<https://polarization-gate.app.workbuddy.host/?sharecode=PVAUQBL77X>
+
+进首页点第一张卡「**补考现场**」。十道读数题，不需要懂物理，转一转、看数字掉进绿框就行，三十秒能明白这个游戏在干什么。
+
+**接着看什么**：
+
+| 想看 | 去哪 |
+| --- | --- |
+| 物理是不是真的 | 房间 01「偏振实验室」七个玩法，数字全是现算的 |
+| 我怎么做出来的 | 右上角「幕后影片」，2′33″ 漫剧，有配音和字幕 |
+| 每个数字怎么来的 | `#physics` 物理原理页，十节，含三篇复现论文的位置 |
+| 代码 | `src/jones.js` 是全部物理的唯一来源，四个解谜模式共用它 |
+
 ## 十一个房间
 
 分四层：上面三间是实验区，每个数字都真的算过；中间六间是游乐区，没有公式，只有手感和再来一次；下面一间是轻松区，十款不用学就会的小游戏，默认不会输；最后是双人区，四款一台电脑、一副键盘就能对打的游戏。
@@ -446,7 +463,8 @@ polarization-game/
 │   ├── camera-core.js         取景器核心逻辑（部分偏振、残留、评分，可单测）
 │   ├── camera-scene.js        五个场景的程序化绘制（底图/反光层/压暗层）
 │   ├── camera.js              取景器界面、转镜与快门
-│   └── physics-page.js        物理原理页（十节解释 + 圆偏振演示画布）
+│   ├── physics-page.js        物理原理页（十节解释 + 圆偏振演示画布）
+│   └── film.js                幕后影片页（Blob 缓存、可拖进度条、五幕章节、音乐让位）
 ├── tests/
 │   ├── physics.test.mjs       标量公式验算
 │   ├── game.test.mjs          旧逻辑测试
@@ -462,11 +480,33 @@ polarization-game/
 │   ├── camera-check.mjs       浏览器实测（转镜消反光、快门出片、液晶屏取舍、移动端）
 │   ├── physics-check.mjs      浏览器实测（读数恒为 0.5、版块结构、手机端导航）
 │   ├── ui-check.mjs           首页进度、音效开关与移动端布局实测
+│   ├── duo-board-check.mjs    双人区四款对战 + 班级榜云端往返实测
+│   ├── music-check.mjs        九首合成曲的曲风切换与真实电平
+│   ├── film-check.mjs         影片页播放器 16 项（可拖动、章节、快捷键）
+│   ├── film-slow.mjs          限速 180KB/s 下的边播边缓存
+│   ├── dub-cue-check.mjs      母版分镜表 ↔ 配音排布表逐条核对
 │   └── browser-check.mjs      旧版浏览器实测
 ├── scripts/
 │   ├── build-dataset.mjs      游戏数据集生成脚本
 │   ├── record-demo.mjs        自动演示录制脚本
+│   ├── shot-drama.mjs         漫剧母版抽帧（`?at=秒`）
+│   ├── render-drama.mjs       漫剧录制 + 合成 mp4
+│   ├── make-film-web.mjs      网页版转码 + 混音（垫乐 / 人声 / 响度规整）
+│   ├── dub-film.py            配音合成与排布（edge-tts，25 句）
+│   ├── check-dub.py           配音波形级复核（片长、偏移、起音、遮盖）
+│   ├── make-qr.py             分享二维码（深色 / 浅色 / 纯码）
+│   ├── serve.mjs              本地静态服务（支持 Range，拖进度条要用）
 │   └── upload_to_github.py    早期 REST API 上传脚本
+├── drama/
+│   ├── script.md              五幕 13 拍剧本（台词、镜头、字幕）
+│   ├── player.html            1080×1920 母版（分镜数据 + 字幕 + 数字卡 + 尾卡）
+│   ├── shots/                 13 张分镜原图（P00 设定图 + P01–P12）
+│   └── README.md              漫剧怎么做、怎么改、怎么重出
+├── media/
+│   ├── film.mp4               网页版成片（540×960、带配音、6MB）
+│   └── film-poster.jpg        影片页海报（第 18 秒那一帧）
+├── share/                     分享二维码（浅色 / 深色 / 纯码）
+├── docs/evidence/             14 张关键画面（压缩后入库，评审可直接看）
 ├── demo/
 │   ├── index.html             演示入口页（内嵌视频）
 │   └── story.html             演示复盘幻灯片
@@ -483,9 +523,10 @@ polarization-game/
 │   ├── stats.json             统计信息
 │   ├── index.html             可视化浏览页
 │   └── README.md              数据集说明
-├── screenshots/               验证输出与真实画面截图
-├── README.md                  作品说明
-├── PROCESS.md                 制作过程记录
+├── screenshots/               验证输出（文本已入库；过程 PNG 只在本地，可重跑生成）
+├── README.md                  作品说明（先看这个）
+├── PROCESS.md                 制作过程记录（含全部 AI 工具与当时原话）
+├── SUBMISSION.md              提交清单：表单每个字段填什么、附件在哪
 └── EXECUTION.md               流程与验收方法
 ```
 
