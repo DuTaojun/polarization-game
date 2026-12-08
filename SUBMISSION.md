@@ -9,8 +9,8 @@
 | 作品类型 | 代码项目（有源码的网站 / 小游戏集） |
 | 作品链接 | `https://github.com/DuTaojun/polarization-game` |
 | 补充链接 | `https://polarization-gate.app.workbuddy.host/?sharecode=PVAUQBL77X` |
-| 补充附件 | `submit/光只记得最后一次-540x960-带配音.mp4`（2′33″，6.9MB，优先传这个）<br>`submit/光只记得最后一次-1080x1920-带配音.mp4`（同一条片的高清版，39.7MB，表单限重宽裕时传）<br>`submit/qr-share.png`（分享二维码，方便手机打开） |
-| 说明文档 | 仓库根目录的 `README.md` 与 `PROCESS.md` |
+| 补充附件 | **只传一个**：`submit/光只记得最后一次-提交包.zip`。源码、两份 Markdown、1080p 成片、分享二维码都在里面，解压后先看根目录的 `附件说明.md`。<br>万一表单限重装不下，退一步改传单个 `submit/光只记得最后一次-540x960-带配音.mp4`（6.9MB，同一条片） |
+| 说明文档 | 仓库根目录的 `README.md` 与 `PROCESS.md`（ZIP 根目录里各有一份同样的） |
 
 **链接必须带 `?sharecode=PVAUQBL77X`**，少了这一串会返回 403。二维码里编的也是完整地址，扫码即可。
 
@@ -28,20 +28,21 @@
 
 1. **在线试玩**（点开就能玩，手机也行）：首页第一张卡「补考现场」，十道读数题，三十秒能明白在干什么。
 2. **仓库 README 开头**有「如果只有一分钟」，列了四条路线。
-3. **幕后影片**：站点右上角「幕后影片」，或直接看 `submit/` 里的 MP4。
+3. **幕后影片**：站点右上角「幕后影片」，或直接看 ZIP 里 `影片/` 那条 MP4。
 4. **PROCESS.md**：从选题到最后一版配音对齐，39 个具体问题和 40 多条当时的原话。
 
 ## 四、材料在哪
 
 | 材料 | 位置 |
 | --- | --- |
+| **一个包（推荐）** | `submit/光只记得最后一次-提交包.zip`，解压即得下面所有东西 |
 | 源码 | 仓库根目录，`src/` 是全部逻辑，`index.html` + `styles.css` 是外壳 |
-| 两份说明 | 仓库根目录 `README.md`、`PROCESS.md` |
+| 两份说明 | 仓库根目录 `README.md`、`PROCESS.md`；ZIP 根目录里各有一份 |
 | 关键截图 | 仓库 `docs/evidence/`（14 张，压缩过，直接能看） |
-| 漫剧分镜 | 仓库 `drama/shots/`（13 张原图） |
+| 漫剧分镜 | 仓库 `drama/shots/`（13 张原图，只在仓库里，不进 ZIP） |
 | 漫剧母版 | 仓库 `drama/player.html`（网页即母版，`?at=秒` 可跳转） |
-| 漫剧成片 | `submit/光只记得最后一次-540x960-带配音.mp4`（6.9MB）/ `...-1080x1920-带配音.mp4`（39.7MB） |
-| 分享二维码 | `submit/qr-share.png`（深色版 `submit/qr-share-dark.png`） |
+| 漫剧成片 | ZIP 内 `影片/…-1080x1920-带配音.mp4`（39.7MB）<br>备用单文件 `submit/…-540x960-带配音.mp4`（6.9MB，与站内 `media/film.mp4` 同一个文件） |
+| 分享二维码 | ZIP 内 `share/qr-share.png`（深色版 `qr-share-dark.png`） |
 
 ## 五、提交前自查
 
@@ -49,7 +50,8 @@
 - [ ] 仓库根目录能看到 `README.md` 与 `PROCESS.md`
 - [ ] 在线链接带 `?sharecode=PVAUQBL77X` 能打开，手机能玩
 - [ ] 「幕后影片」能播、能拖进度条、有声音
-- [ ] MP4 已上传到补充附件（优先 6.9MB 版；限重宽裕再传 39.7MB 高清版）
+- [ ] 附件只上传了一个 ZIP；解压后根目录能看到 `附件说明.md`、`README.md`、`PROCESS.md`
+- [ ] ZIP 里 `影片/` 那条 MP4 能直接播，有声有字幕；`drama/player.html` 能打开
 - [ ] 用同一个飞书账号提交，之后可「查看提交记录」补传
 
 ## 六、已知不足（先自己说）
