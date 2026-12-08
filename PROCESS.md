@@ -594,54 +594,6 @@ AI 之外，命令行里用到的工具（严格说不算 AI，但不列出来"�
 
 ---
 
-## 证据文件
-
-### 关键画面（都在仓库 `docs/evidence/`，点开就能看）
-
-| 文件 | 内容 |
-| --- | --- |
-| `docs/evidence/home.jpg` | 首页全景：十一个房间、二十九种玩法、班级榜与存档入口 |
-| `docs/evidence/exam-play.jpg` | 补考现场答题中（命中保持、亮度条、目标虚线） |
-| `docs/evidence/exam-drift.jpg` | 漂移题（"第一片在转"标签，站着不动一定掉出区间） |
-| `docs/evidence/maze-solved.jpg` | 光路迷宫第二关通关（上下两路都达标） |
-| `docs/evidence/physics.jpg` | 物理原理页（圆偏振演示 + 公式对照表） |
-| `docs/evidence/viewfinder.jpg` | 取景器：转检偏器压掉水面反光 |
-| `docs/evidence/orbit.jpg` | 引力场：预测虚线与实际轨迹重合 |
-| `docs/evidence/echo.jpg` | 回声：声呐波前点亮一圈墙 |
-| `docs/evidence/stack.jpg` | 叠塔：连续完美吸附成一根柱子 |
-| `docs/evidence/easy-room.jpg` | 轻松区门厅（十款小游戏 + 难度切换） |
-| `docs/evidence/easy-games.jpg` | 轻松区十款缩略图 |
-| `docs/evidence/film-page.jpg` | 幕后影片页：播放器、五幕章节、片中的数字对照表 |
-| `docs/evidence/film-mobile.jpg` | 手机端影片页（竖屏、可拖进度条） |
-| `docs/evidence/qr-card.jpg` | 分享二维码卡（扫出来是带 sharecode 的完整链接） |
-
-### 原始输出（文本，已入库）
-
-| 文件 | 内容 |
-| --- | --- |
-| `screenshots/physics-check.txt` | 标量公式四组验算 |
-| `screenshots/jones-and-physics-check.txt` | 全套单元测试输出 |
-| `screenshots/lab-check.txt` | 四个模式打开实测 |
-| `screenshots/lab-playthrough.txt` | 四个模式通关实测 |
-| `screenshots/exam-check.txt` | 补考现场浏览器实测输出 |
-| `screenshots/ui-check.txt` | 导航、宽度、移动端溢出的断言输出 |
-| `screenshots/angle-before.txt` / `angle-after.txt` | 修改前后同一读数 |
-| `demos/demo-steps.txt` | 自动演示的分镜、每一步读数与页面错误记录 |
-
-### 只在本地、没有入库的
-
-| 文件 | 为什么没进仓库 |
-| --- | --- |
-| `screenshots/` 另外 180 多张过程图（122MB） | 每个版本、每次改动都留了图，体积大且能重跑生成。挑出来的 14 张见上表 |
-| `drama/video/光只记得最后一次.mp4`（1080×1920，37MB） | 成片源文件，作为「补充附件」单独上传，不塞进 Git |
-| `drama/stills/`（26MB） | 从母版抽的静帧，`npm run drama:stills` 可重出 |
-| `drama/voice/` | 配音中间产物，`npm run dub` 一分钟重出 |
-| `node_modules/` | 依赖，`npm i` 重装 |
-
-漫剧的 13 张分镜（`drama/shots/P00–P12`，29MB）**已入库**——生成成本高、重跑不可复现，这类素材留在仓库里比"能重跑"更值钱。
-
----
-
 ## 自动演示怎么做的
 
 **目的**：把"先玩一遍迷宫，再对着 PROCESS.md 讲 bug 怎么改"这件事变成可重复生成的文件，不用人工录屏。
@@ -1086,6 +1038,54 @@ AI 之外，命令行里用到的工具（严格说不算 AI，但不列出来"�
 **二维码**：用 `qrcode` 生成，再用 `jsQR` 逐像素解码验证。分享链接必须带 `?sharecode=`，否则 403，所以码里编的是完整 URL。深色版（跟游戏配色一致）里，二维码本体**不反色**——微信扫一扫不认反色码，只用淡冰蓝面板配深藏青模块折中。
 
 **发布**：每次覆盖同一个地址。踩过两次 `SITES_UPLOAD_FAILED`，都不是网络，是上传目录 399MB（截图 122MB + 漫剧素材 92MB）。把大目录临时移开，19MB 一次通过。
+
+---
+
+# 证据文件
+
+### 关键画面（都在仓库 `docs/evidence/`，点开就能看）
+
+| 文件 | 内容 |
+| --- | --- |
+| `docs/evidence/home.jpg` | 首页全景：十一个房间、二十九种玩法、班级榜与存档入口 |
+| `docs/evidence/exam-play.jpg` | 补考现场答题中（命中保持、亮度条、目标虚线） |
+| `docs/evidence/exam-drift.jpg` | 漂移题（"第一片在转"标签，站着不动一定掉出区间） |
+| `docs/evidence/maze-solved.jpg` | 光路迷宫第二关通关（上下两路都达标） |
+| `docs/evidence/physics.jpg` | 物理原理页（圆偏振演示 + 公式对照表） |
+| `docs/evidence/viewfinder.jpg` | 取景器：转检偏器压掉水面反光 |
+| `docs/evidence/orbit.jpg` | 引力场：预测虚线与实际轨迹重合 |
+| `docs/evidence/echo.jpg` | 回声：声呐波前点亮一圈墙 |
+| `docs/evidence/stack.jpg` | 叠塔：连续完美吸附成一根柱子 |
+| `docs/evidence/easy-room.jpg` | 轻松区门厅（十款小游戏 + 难度切换） |
+| `docs/evidence/easy-games.jpg` | 轻松区十款缩略图 |
+| `docs/evidence/film-page.jpg` | 幕后影片页：播放器、五幕章节、片中的数字对照表 |
+| `docs/evidence/film-mobile.jpg` | 手机端影片页（竖屏、可拖进度条） |
+| `docs/evidence/qr-card.jpg` | 分享二维码卡（扫出来是带 sharecode 的完整链接） |
+
+### 原始输出（文本，已入库）
+
+| 文件 | 内容 |
+| --- | --- |
+| `screenshots/physics-check.txt` | 标量公式四组验算 |
+| `screenshots/jones-and-physics-check.txt` | 全套单元测试输出 |
+| `screenshots/lab-check.txt` | 四个模式打开实测 |
+| `screenshots/lab-playthrough.txt` | 四个模式通关实测 |
+| `screenshots/exam-check.txt` | 补考现场浏览器实测输出 |
+| `screenshots/ui-check.txt` | 导航、宽度、移动端溢出的断言输出 |
+| `screenshots/angle-before.txt` / `angle-after.txt` | 修改前后同一读数 |
+| `demos/demo-steps.txt` | 自动演示的分镜、每一步读数与页面错误记录 |
+
+### 只在本地、没有入库的
+
+| 文件 | 为什么没进仓库 |
+| --- | --- |
+| `screenshots/` 另外 180 多张过程图（122MB） | 每个版本、每次改动都留了图，体积大且能重跑生成。挑出来的 14 张见上表 |
+| `drama/video/光只记得最后一次.mp4`（1080×1920，37MB） | 成片源文件，作为「补充附件」单独上传，不塞进 Git |
+| `drama/stills/`（26MB） | 从母版抽的静帧，`npm run drama:stills` 可重出 |
+| `drama/voice/` | 配音中间产物，`npm run dub` 一分钟重出 |
+| `node_modules/` | 依赖，`npm i` 重装 |
+
+漫剧的 13 张分镜（`drama/shots/P00–P12`，29MB）**已入库**——生成成本高、重跑不可复现，这类素材留在仓库里比"能重跑"更值钱。
 
 ---
 
