@@ -228,6 +228,59 @@ def main():
             print(f'  ! 第{i}句与第{i + 1}句只隔 {gap:.2f}s：{cues[i]["sub"][:16]}')
     print('  两句之间都有气口' if not tight else f'  {tight} 处贴得太近')
 
+    # 6. 覆盖：不拿排布表当基准，反过来从波形里找所有语音，
+    #    看有没有"说了但表里没有"的，和"表里有但没说"的。
+    #    这一项防的是排布表本身漏句——前面的逐句检查看不出来。
+    print('\n[覆盖]')
+    env, hop = rms_frames(voice_x, voice_sr, FRAME)
+    db = to_db(env)
+    loud = (db > db.max() - 30.0).tolist() if len(db) else []
+    runs = []
+    i = 0
+    while i < len(loud):
+        if loud[i]:
+            j = i
+            while j + 1 < len(loud) and loud[j + 1]:
+                j += 1
+            runs.append([i * hop, (j + 1) * hop])
+            i = j + 1
+        else:
+            i += 1
+    merged = []
+    for a, b in runs:                       # 句内音节之间的短空档并回去
+        if merged and a - merged[-1][1] < 0.30:
+            merged[-1][1] = b
+        else:
+            merged.append([a, b])
+
+    def windows(c):
+        return c['at'] - 0.06, c['at'] + c['dur'] + 0.06
+
+    orphan = []
+    for a, b in merged:
+        if not any(min(b, windows(c)[1]) - max(a, windows(c)[0]) >= (b - a) * 0.8
+                   for c in cues):
+            orphan.append((a, b))
+    silent = [c for c in cues
+              if not any(min(b, windows(c)[1]) - max(a, windows(c)[0]) > 0.05
+                         for a, b in merged)]
+
+    print(f'  全片检出 {len(merged)} 段语音，分布在 {len(cues)} 句里')
+    if orphan:
+        print(f'  ! {len(orphan)} 段语音不在任何一句的窗口里：')
+        for a, b in orphan[:6]:
+            print(f'    {a:6.2f}–{b:6.2f}（{b - a:.2f}s）')
+    if silent:
+        print(f'  ! {len(silent)} 句没有声音：')
+        for c in silent[:6]:
+            print(f'    {c["at"]:6.2f}  {c["who"]}  {c["sub"][:22]}')
+    if not orphan and not silent:
+        print('  没有落单的语音，也没有哑掉的句子')
+
+    bad.extend((c, '没有声音') for c in silent)
+    if orphan:
+        bad.append((dict(sub='（表外语音）', who=''), f'{len(orphan)} 段'))
+
     print()
     if bad:
         print(f'✗ {len(bad)}/{len(cues)} 句需要处理')
