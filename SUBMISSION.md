@@ -41,7 +41,8 @@
 | 关键截图 | 仓库 `docs/evidence/`（14 张，压缩过，直接能看） |
 | 漫剧分镜 | 仓库 `drama/shots/`（13 张原图，只在仓库里，不进 ZIP） |
 | 漫剧母版 | 仓库 `drama/player.html`（网页即母版，`?at=秒` 可跳转） |
-| 漫剧成片 | ZIP 内 `影片/…-1080x1920-带配音.mp4`（39.7MB）<br>备用单文件 `submit/…-540x960-带配音.mp4`（6.9MB，与站内 `media/film.mp4` 同一个文件） |
+| 漫剧成片 | ZIP 内 `影片/…-1080x1920-带配音.mp4`（39.7MB）<br>仓库 `drama/video/光只记得最后一次.mp4`（垫乐版母版录屏）+ `media/film.mp4`（540p 带配音，站内播放用）<br>备用单文件 `submit/…-540x960-带配音.mp4`（6.9MB，与 `media/film.mp4` 同一个文件） |
+| 漫剧素材 | 仓库 `drama/shots/`（13 张分镜）、`drama/stills/`（11 张静帧）、`drama/voice/`（84 段配音中间产物） |
 | 分享二维码 | ZIP 内 `share/qr-share.png`（深色版 `qr-share-dark.png`） |
 
 ## 五、提交前自查
@@ -51,6 +52,7 @@
 - [ ] 在线链接带 `?sharecode=PVAUQBL77X` 能打开，手机能玩
 - [ ] 「幕后影片」能播、能拖进度条、有声音
 - [ ] 附件只上传了一个 ZIP；解压后根目录能看到 `附件说明.md`、`README.md`、`PROCESS.md`
+- [ ] 仓库 `drama/` 里分镜、静帧、成片、配音都在（clone 下来约 145MB，不联网也能听到每句原始录音）
 - [ ] ZIP 里 `影片/` 那条 MP4 能直接播，有声有字幕；`drama/player.html` 能打开
 - [ ] 用同一个飞书账号提交，之后可「查看提交记录」补传
 
