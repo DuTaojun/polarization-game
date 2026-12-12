@@ -10,6 +10,7 @@
 //
 // 用拦截代替真实数据库：要验的是客户端的合并与渲染，不是数据库本身。
 import { chromium } from 'playwright-core';
+import { CHROME } from '../scripts/chrome.mjs';
 
 const BASE = process.env.BASE || 'http://127.0.0.1:8000/index.html';
 const CODE = 'TEST01';
@@ -36,7 +37,7 @@ const ROWS = [
   },
 ];
 
-const browser = await chromium.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe' });
+const browser = await chromium.launch({ executablePath: CHROME });
 const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
 const errs = [];
 page.on('pageerror', (e) => errs.push(e.message.split('\n')[0].slice(0, 100)));

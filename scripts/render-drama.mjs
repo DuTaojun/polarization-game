@@ -6,6 +6,7 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { CHROME } from './chrome.mjs';
 
 const require = createRequire(import.meta.url);
 // 优先用 @ffmpeg-installer（二进制在 npm 包里，国内装得动）；回退到 ffmpeg-static
@@ -16,7 +17,6 @@ const ffmpegPath = (() => {
 const ROOT = path.resolve('drama');
 const OUT = path.join(ROOT, 'video');
 const TOTAL = 152;               // 片子 150 秒，尾部多留 2 秒
-const CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 const ENCODE_ONLY = process.argv.includes('--encode-only');
 fs.mkdirSync(OUT, { recursive: true });
 

@@ -6,6 +6,7 @@
 //
 // 判据只有两条：注入的脚本有没有执行、页面上有没有多出图片标签。
 import { chromium } from 'playwright-core';
+import { CHROME } from '../scripts/chrome.mjs';
 
 const BASE = process.env.BASE || 'http://127.0.0.1:8000/index.html';
 const X = '<img src=x onerror=window.__x=(window.__x||0)+1>';
@@ -22,7 +23,7 @@ const RECORD_KEYS = ['stack', 'rain', 'pulse', 'snap', 'snake', 'merge',
   'mole', 'catch', 'hop', 'match3', 'spot', 'clap', 'piano', 'doodle',
   'memory', 'slide'];
 
-const browser = await chromium.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe' });
+const browser = await chromium.launch({ executablePath: CHROME });
 const hits = [];
 let pass = 0;
 

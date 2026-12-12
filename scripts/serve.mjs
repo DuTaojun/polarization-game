@@ -27,7 +27,9 @@ const server = http.createServer((req, res) => {
   const rel = url === '/' ? 'index.html' : url.replace(/^\/+/, '');
   const file = path.join(ROOT, rel);
 
-  if (!file.startsWith(ROOT)) {
+  // 目录边界要比字符串前缀严一格：`/a/b/game` 和 `/a/b/game-old` 共享前缀，
+  // 只 startsWith 会放行后者。补上分隔符，或直接落在根目录本身，才算在范围内。
+  if (file !== ROOT && !file.startsWith(ROOT + path.sep)) {
     res.writeHead(403).end('forbidden');
     return;
   }

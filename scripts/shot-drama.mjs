@@ -2,10 +2,10 @@ import { chromium } from 'playwright-core';
 import path from 'node:path';
 import fs from 'node:fs';
 import { pathToFileURL } from 'node:url';
+import { CHROME } from './chrome.mjs';
 
 const ROOT = path.resolve('drama');
 const OUT = path.join(ROOT, 'stills');
-const CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 fs.mkdirSync(OUT, { recursive: true });
 
 const marks = process.argv.slice(2).map(Number);

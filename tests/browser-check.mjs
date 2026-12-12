@@ -3,11 +3,11 @@
 import { chromium } from 'playwright-core';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import { CHROME } from '../scripts/chrome.mjs';
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const SHOTS = path.join(ROOT, 'screenshots');
 const URL = process.env.GAME_URL || 'http://127.0.0.1:8000/index.html';
-const CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 
 // Canvas 内部坐标，和 src/training.js / render.js 保持一致
 const W = 900, H = 340;

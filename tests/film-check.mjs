@@ -2,9 +2,9 @@
 // 用法：node tests/film-check.mjs [BASE]
 // 默认打本地 8123；线上传 BASE=https://...?sharecode=...
 import { chromium } from 'playwright-core';
+import { CHROME } from '../scripts/chrome.mjs';
 
 const BASE = process.env.BASE || process.argv[2] || 'http://127.0.0.1:8123/index.html';
-const CHROME = process.env.CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 
 let pass = 0;
 let fail = 0;

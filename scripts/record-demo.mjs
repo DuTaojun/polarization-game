@@ -4,10 +4,10 @@ import { chromium } from 'playwright-core';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import fs from 'node:fs';
+import { CHROME } from './chrome.mjs';
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const BASE = process.env.GAME_URL || 'http://127.0.0.1:8000';
-const CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 const OUT = path.join(ROOT, 'demos');
 const W = 900, H = 340; // 画布内部坐标，与 tests/lab-playthrough.mjs 一致
 const VIEW_W = 1080, VIEW_H = 1000;

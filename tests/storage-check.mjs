@@ -1,6 +1,7 @@
 import { chromium } from 'playwright-core';
+import { CHROME } from '../scripts/chrome.mjs';
 const BASE = 'http://127.0.0.1:8000/index.html';
-const browser = await chromium.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe' });
+const browser = await chromium.launch({ executablePath: CHROME });
 
 const cases = [
   { name: '坏 JSON + 类型错乱', setup: () => {

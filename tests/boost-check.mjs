@@ -13,6 +13,7 @@
 import { chromium } from 'playwright-core';
 import path from 'node:path';
 import fs from 'node:fs';
+import { CHROME } from '../scripts/chrome.mjs';
 
 const BASE = process.env.BASE || 'http://127.0.0.1:8000/index.html';
 const SHOTS = path.resolve('screenshots');
@@ -27,7 +28,7 @@ function check(name, ok, detail = '') {
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const browser = await chromium.launch({
-  executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe',
+  executablePath: CHROME,
 });
 const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
 const errors = [];

@@ -7,14 +7,26 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { solveAngle } from '../src/exam-core.js';
+import { spawnSync } from 'node:child_process';
+import ffmpeg from '@ffmpeg-installer/ffmpeg';
+import { CHROME } from './chrome.mjs';
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const BASE = process.env.GAME_URL || 'http://127.0.0.1:8010';
-const CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 const OUT = process.env.TOUR_OUT || path.join(ROOT, '..', 'submit', '_tour');
 const W = 1440;
 const H = 900;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// 第一次进轻松区会弹"挑个朋友"的浮层，它盖住整个舞台。
+// 已经在 addInitScript 里预置了昵称，这里再兜一层：真弹出来就顺手关掉。
+async function dismissProfile() {
+  const save = page.locator('#kid-profile-save');
+  if (!(await save.count())) return;
+  await page.locator('#kid-name-input').fill('小满').catch(() => {});
+  await save.click({ timeout: 4000 }).catch(() => {});
+  await sleep(700);
+}
 
 // 补考现场画布的内部坐标（与 tests/exam-check.mjs 保持一致）
 const CW = 900;
@@ -56,7 +68,14 @@ const page = await context.newPage();
 // 视频从上下文创建那一刻开始录，标记时间必须对齐这条时间轴，否则字幕会整体偏前
 t0 = Date.now();
 // 关掉开机动画：它要吃掉 3.7 秒的所有点击，录屏里也用不上
-await page.addInitScript(() => sessionStorage.setItem('pl.boot.played.v1', '1'));
+await page.addInitScript(() => {
+  sessionStorage.setItem('pl.boot.played.v1', '1');
+  // 录屏用空存档的话，进轻松区会弹"先给自己挑个朋友"的浮层，把涂鸦板挡住——
+  // 而且它什么时候弹取决于上一拍等了多久，同一份脚本两次录出来不一样。
+  // 预先写一个昵称，浮层就不出来，画面也稳定。
+  localStorage.setItem('pl.kid.profile.v1', JSON.stringify({ name: '小满', avatar: 'fox' }));
+  localStorage.setItem('playlab.kid.profile.v1', JSON.stringify({ name: '小满', avatar: 'fox' }));
+});
 const errors = [];
 page.on('pageerror', (e) => errors.push(e.message));
 page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
@@ -145,24 +164,28 @@ try {
       await sleep(280);
     };
     // 读数还高就小步走（能看清镜片在转），快见底时一步大一点，
-    // 一旦转过头立刻退半步收手——来回摆动的画面没法看
+    // 一旦转过头就退回半步再收手——来回摆动的画面没法看
     let prev = await residual();
-    for (let i = 0; i < 8 && prev > 8; i += 1) {
-      await drag(prev > 55 ? 40 : 80);
+    for (let i = 0; i < 14 && prev > 10; i += 1) {
+      const step = prev > 60 ? 45 : prev > 30 ? 70 : 95;
+      await drag(step);
       const after = await residual();
-      if (after > prev) {
-        await drag(-40);
+      if (after > prev + 4) {
+        // 转过了：退半程，量一次，别再摆
+        await drag(-step / 2);
         break;
       }
       prev = after;
     }
-    await sleep(1400);
+    // 收尾时把读数停在画面里两秒，让人看清"反光压下去了"
+    await sleep(1500);
   });
 
   // ---- 5. 轻松区：十款小游戏，随手画两笔 ----
   await beat('轻松区', async () => {
     await go('#kids');
     await page.waitForSelector('.kid-card', { timeout: 8000 });
+    await dismissProfile();
     await sleep(1100);
     mark('轻松区');
     await page.mouse.wheel(0, 280);
@@ -254,10 +277,55 @@ const src = path.join(OUT, files[0]);
 const dst = path.join(OUT, 'tour.webm');
 if (src !== dst) fs.renameSync(src, dst);
 
+const duration = (Date.now() - t0) / 1000;
 fs.writeFileSync(
   path.join(OUT, 'marks.json'),
-  JSON.stringify({ duration: (Date.now() - t0) / 1000, marks, errors }, null, 2),
+  JSON.stringify({ duration, marks, errors }, null, 2),
 );
 console.log(`\n视频：${dst}`);
-console.log(`时长约 ${((Date.now() - t0) / 1000).toFixed(1)} 秒；页面错误 ${errors.length} 处`);
+console.log(`时长约 ${duration.toFixed(1)} 秒；页面错误 ${errors.length} 处`);
 if (errors.length) console.log(errors.slice(0, 5).join('\n'));
+
+/* ------------------------- 转 mp4（并配上垫乐） ------------------------- */
+
+// 这一段以前在命令行里手敲，所以 README 写着 `npm run tour` 会产出 media/tour.mp4，
+// 实际只落了 webm —— 别人重跑一遍得不到仓库里那个文件。现在收进脚本里。
+// webm 是 VP8/VP9，Safari 不解；mp4 才能直接进 GitHub 文件页、微信和 QuickTime。
+const FF = ffmpeg.path;
+const BED = path.join(ROOT, 'drama', 'video', '光只记得最后一次.mp4');
+const MP4 = process.env.TOUR_MP4 || path.join(ROOT, 'media', 'tour.mp4');
+
+function probeSeconds(file) {
+  const r = spawnSync(FF, ['-hide_banner', '-i', file], { encoding: 'utf8' });
+  const m = /Duration: (\d+):(\d+):(\d+\.\d+)/.exec(r.stderr || '');
+  if (!m) throw new Error(`量不出时长：${file}`);
+  return Number(m[1]) * 3600 + Number(m[2]) * 60 + Number(m[3]);
+}
+
+if (process.env.TOUR_SKIP_MP4) {
+  console.log('跳过转码（TOUR_SKIP_MP4=1）');
+} else {
+  const real = probeSeconds(dst);
+  const fadeOut = Math.max(0.4, real - 2.2);
+  const video = `[0:v]scale=${W}:${H},fps=25,format=yuv420p[v]`;
+  const useBed = fs.existsSync(BED);
+  const args = ['-hide_banner', '-loglevel', 'warning', '-y', '-i', dst, '-t', real.toFixed(2)];
+  if (useBed) {
+    args.push('-i', BED);
+    args.push(
+      '-filter_complex',
+      `${video};[1:a]volume=13dB,alimiter=limit=0.9,`
+      + `afade=t=in:st=0:d=1.4,afade=t=out:st=${fadeOut.toFixed(2)}:d=2.2[a]`,
+      '-map', '[v]', '-map', '[a]',
+      '-c:a', 'aac', '-b:a', '112k',
+    );
+  } else {
+    args.push('-filter_complex', video, '-map', '[v]', '-an');
+  }
+  args.push('-c:v', 'libx264', '-crf', '24', '-preset', 'slow', '-movflags', '+faststart', MP4);
+
+  const r = spawnSync(FF, args, { encoding: 'utf8' });
+  if (r.status !== 0) throw new Error(`转码失败：\n${(r.stderr || '').slice(-800)}`);
+  const mb = (fs.statSync(MP4).size / 1048576).toFixed(1);
+  console.log(`成片：${MP4}（${mb} MB，${useBed ? '配了母版垫乐' : '无音轨'}）`);
+}

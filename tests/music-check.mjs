@@ -1,6 +1,7 @@
 // 背景音乐实测：用一台"会数振荡器"的假 AudioContext 证明声音真的在响，
 // 不是只看按钮颜色。顺带验证暂停、切曲、音量、面板互斥、以及不影响音效。
 import { chromium } from 'playwright-core';
+import { CHROME } from '../scripts/chrome.mjs';
 
 const BASE = process.env.BASE || 'http://127.0.0.1:8000/index.html';
 const SHOTS = new URL('../screenshots/', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
@@ -18,7 +19,7 @@ function check(name, ok, info = '') {
   }
 }
 
-const browser = await chromium.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe' });
+const browser = await chromium.launch({ executablePath: CHROME });
 const page = await browser.newPage({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 2 });
 
 const errors = [];

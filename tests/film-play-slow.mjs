@@ -1,8 +1,8 @@
 // 临时：慢网下"边播边缓存"，验证缓存完成那一刻不会把画面掐停
 import { chromium } from 'playwright-core';
+import { CHROME } from '../scripts/chrome.mjs';
 
 const BASE = process.argv[2] || 'http://127.0.0.1:8123/index.html';
-const CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 
 const browser = await chromium.launch({ executablePath: CHROME });
 const page = await browser.newPage({ viewport: { width: 430, height: 932 }, isMobile: true, hasTouch: true });

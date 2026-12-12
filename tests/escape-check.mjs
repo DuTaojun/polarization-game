@@ -3,11 +3,12 @@
 //
 // 榜单用本地拦截伪造，不依赖网络：这里要验的是渲染，不是数据库。
 import { chromium } from 'playwright-core';
+import { CHROME } from '../scripts/chrome.mjs';
 // 默认打本地；BASE 指向线上时，同一份断言也能验线上
 const BASE = process.env.BASE || 'http://127.0.0.1:8000/index.html';
 const EVIL = '<img src=x onerror="window.__xss=1">';
 
-const browser = await chromium.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe' });
+const browser = await chromium.launch({ executablePath: CHROME });
 const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
 const errs = [];
 page.on('pageerror', (e) => errs.push(e.message.split('\n')[0].slice(0, 100)));
