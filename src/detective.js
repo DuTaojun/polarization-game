@@ -71,6 +71,10 @@ export async function mountDetective(root) {
     return;
   }
 
+  // 等数据期间用户可能已经切走：画布已经被换下去了，
+  // 这时再往上写会写到别的页面上（或者在 null 上抛错），直接放手。
+  if (!canvas.isConnected) return;
+
   let index = 0;
   let analyzerAngle = 0;
   let samples = [];

@@ -239,6 +239,18 @@ export async function pushAll() {
   return { sent };
 }
 
+// 本机这条比云端好多少算"还没传上去"？这里必须看方向：
+// 翻牌和滑块比的是步数，越少越好。早先这里一律用 ">"，于是本机 32 步
+// 对云端 40 步会被判成"不比云端好"，直接标成已同步——那台设备从此再也
+// 不会把它传上去，换台机器看还以为自己没进步。
+export function isBetter(game, mine, cloudScore) {
+  const a = Math.floor(Number(mine) || 0);
+  const b = Math.floor(Number(cloudScore) || 0);
+  if (a <= 0) return false;      // 本机没成绩，谈不上更好
+  if (b <= 0) return true;       // 云端还没有这一局
+  return game.dir === 'min' ? a < b : a > b;
+}
+
 function emptyLab() {
   return { v: 1, cleared: { training: [], paradox: [], detective: [], maze: [] }, exam: {}, rogue: {}, camera: {} };
 }
@@ -360,7 +372,7 @@ export async function pullAll(code) {
       writeRecord(game.id, merged);
       restored += 1;
     }
-    if (scoreOf(game, mine) > (Number(row.score) || 0)) delete next[game.id];
+    if (isBetter(game, scoreOf(game, mine), Number(row.score) || 0)) delete next[game.id];
     else next[game.id] = stable(merged);
   }
 

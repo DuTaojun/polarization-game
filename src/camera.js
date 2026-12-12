@@ -32,16 +32,21 @@ function verdict(m) {
 }
 
 export async function mountCamera(root) {
+  // 数据是异步取的，取回来之前用户可能已经切走了。这时 root 里装的是别的
+  // 页面，再往里写就会把那页顶掉——真踩到过：快速进出取景器，首页变成橱窗。
+  const left = () => document.body.dataset.route !== 'camera';
   let config;
   try {
     const res = await fetch('./data/camera.json');
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     config = await res.json();
   } catch {
+    if (left()) return () => {};
     root.innerHTML = `<div class="card"><h2 style="margin-top:0">取景器没加载出来</h2>
       <p style="color:var(--muted);font-size:13px">关卡数据 <code>./data/camera.json</code> 没读到，刷新一次试试。</p></div>`;
     return () => {};
   }
+  if (left()) return () => {};
 
   const scenes = config.scenes || [];
   if (!scenes.length) return () => {};

@@ -5,8 +5,8 @@
   "type": "module",
   "description": "实验场：十一个房间，二十九种玩法（偏振实验室 / 引力场 / 回声 / 街机厅六款 / 童趣区十款 / 双人区四款 + 班级榜）",
   "scripts": {
-    "test": "node tests/physics.test.mjs && node tests/game.test.mjs && node tests/jones.test.mjs && node tests/exam.test.mjs && node tests/rogue.test.mjs && node tests/camera.test.mjs && node tests/dataset.test.mjs",
-    "test:browser": "node tests/lab-check.mjs && node tests/lab-playthrough.mjs && node tests/exam-check.mjs && node tests/rogue-check.mjs && node tests/camera-check.mjs && node tests/physics-check.mjs && node tests/ui-check.mjs && node tests/duo-board-check.mjs",
+    "test": "node tests/physics.test.mjs && node tests/game.test.mjs && node tests/jones.test.mjs && node tests/exam.test.mjs && node tests/rogue.test.mjs && node tests/camera.test.mjs && node tests/dataset.test.mjs && node tests/account.test.mjs && node tests/board.test.mjs",
+    "test:browser": "node tests/lab-check.mjs && node tests/lab-playthrough.mjs && node tests/exam-check.mjs && node tests/rogue-check.mjs && node tests/camera-check.mjs && node tests/physics-check.mjs && node tests/ui-check.mjs && node tests/duo-board-check.mjs && node tests/route-race.mjs",
     "test:duo": "node tests/duo-board-check.mjs",
     "test:dataset": "node tests/dataset.test.mjs",
     "dataset": "node scripts/build-dataset.mjs",

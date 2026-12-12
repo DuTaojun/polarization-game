@@ -93,19 +93,35 @@ export async function submitScore(entry) {
   if (error) throw new Error(friendly(error));
 }
 
-export async function fetchScores(classCode, game, limit = 400) {
+// 一页取多少行。Supabase 单次上限就是 1000，取不满一页说明到头了。
+const PAGE = 1000;
+// 兜底：真到了两万行，说明这个口令被刷了，别让浏览器一直翻下去。
+const MAX_ROWS = 20000;
+
+// 翻页取全量，而不是"按分数取前 400 行"。
+// 全能榜算的是"玩过几款 + 各款最好成绩之和"，如果先按单条分数截断再聚合，
+// 低分项目（音阶琴十几音、叠塔几百层）的行会先被切掉，人数和总分都少算。
+// 排序里补一个 created_at，并列分翻页时不会把某行翻重或翻漏。
+export async function fetchScores(classCode, game, page = PAGE) {
   const c = cloud();
   if (!c) throw new Error('班级榜脚本没加载出来');
-  let query = c.database
-    .from('class_scores')
-    .select('player, game, score, mode, created_at')
-    .eq('class_code', normClass(classCode))
-    .order('score', { ascending: false })
-    .limit(limit);
-  if (game) query = query.eq('game', game);
-  const { data, error } = await query;
-  if (error) throw new Error(friendly(error));
-  return Array.isArray(data) ? data : [];
+  const rows = [];
+  for (let from = 0; from < MAX_ROWS; from += page) {
+    let query = c.database
+      .from('class_scores')
+      .select('player, game, score, mode, created_at')
+      .eq('class_code', normClass(classCode))
+      .order('score', { ascending: false })
+      .order('created_at', { ascending: true })
+      .range(from, from + page - 1);
+    if (game) query = query.eq('game', game);
+    const { data, error } = await query;
+    if (error) throw new Error(friendly(error));
+    const batch = Array.isArray(data) ? data : [];
+    rows.push(...batch);
+    if (batch.length < page) break;
+  }
+  return rows;
 }
 
 // 本机纪录：街机厅和轻松区都写在 playlab.<id>.v1 的 best 字段里
@@ -216,14 +232,19 @@ function collapse(rows) {
   return [...best.values()];
 }
 
-function allRound(rows) {
+// 全能榜：一个人玩了几款、各款最好成绩之和。
+// 导出是为了让 tests/board.test.mjs 直接拿假数据验"翻页取全"这件事——
+// 先按单条分数截断再聚合，低分项目的行会被切掉，人数和总分都少算。
+export function allRound(rows) {
   const map = new Map();
   for (const row of rows) {
     const player = String(row.player || '').slice(0, 16);
     if (!player) continue;
     const cur = map.get(player) || { player, games: new Map(), at: row.created_at };
-    const prev = cur.games.get(row.game) || 0;
-    if ((Number(row.score) || 0) > prev) cur.games.set(row.game, Number(row.score) || 0);
+    const prev = cur.games.get(row.game);
+    const score = Number(row.score) || 0;
+    // 0 分也算"玩过这一款"：只写 0 分的人，不该从"玩了几款"里消失
+    if (prev === undefined || score > prev) cur.games.set(row.game, score);
     if (row.created_at && row.created_at > (cur.at || '')) cur.at = row.created_at;
     map.set(player, cur);
   }

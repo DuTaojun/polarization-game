@@ -195,6 +195,10 @@ export async function mountRogue(root) {
     return;
   }
 
+  // 等数据期间用户可能已经切走：画布已经被换下去了，
+  // 这时再往上写会写到别的页面上（或者在 null 上抛错），直接放手。
+  if (!canvas.isConnected) return;
+
   const totalWaves = Number(config.maxWaves) || 8;
   $('#r-total').textContent = String(totalWaves);
   $('#r-seedline').textContent = `今日种子 ${dailySeed(todayKey()).replace('daily-', '')} · 同一个种子，同样的八道题`;
