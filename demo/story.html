@@ -63,7 +63,7 @@
     <p class="bad">辅助函数写成 <span class="code">$ = (id) =&gt; root.querySelector('#' + id)</span>，调用时却传 <span class="code">$('#t-reset')</span>，拼出 <span class="code">##t-reset</span>，控制台直接抛 invalid selector。</p>
     <p class="good">改成直接接收完整选择器：<span class="code">$ = (s) =&gt; root.querySelector(s)</span>，四个模式统一处理。重跑实测，读数全部正常。</p>
   </div>
-  <div><img src="../screenshots/lab-maze.png" alt="迷宫模式读数正常显示"><div class="caption">修复后：迷宫模式四个读数正常显示</div></div>
+  <div><img src="img/lab-maze.jpg" alt="迷宫模式读数正常显示"><div class="caption">修复后：迷宫模式四个读数正常显示</div></div>
   <div class="bar"></div>
 </section>
 
@@ -74,7 +74,7 @@
     <p class="bad">各模式 <span class="code">mount</span> 是 async，返回的是 Promise。路由直接判断 <span class="code">typeof result === 'function'</span>，永远拿不到清理函数，切走后旧循环还在操作已删除的 DOM。</p>
     <p class="good">路由改为 <span class="code">await mount()</span> 再取 dispose；加 token，等待期间又切模式就放弃这次结果并清理。页面错误清零。</p>
   </div>
-  <div><img src="../screenshots/lab-home.png" alt="游戏集首页"><div class="caption">修复后：四个模式可以来回切换</div></div>
+  <div><img src="img/lab-home.jpg" alt="游戏集首页"><div class="caption">修复后：四个模式可以来回切换</div></div>
   <div class="bar"></div>
 </section>
 
@@ -85,7 +85,7 @@
     <p class="bad">PBS 画在 y=210，下路透射光却画在 y=280。透射光应该沿原方向直行，不该偏到另一个高度，画面上出现一段空白。</p>
     <p class="good">把 <span class="code">LOWER_Y</span> 改为等于 <span class="code">PBS_Y</span>，透射光从 PBS 边缘向右画。现在一束光清楚劈成「向上反射」和「向右透射」两路。</p>
   </div>
-  <div><img src="../screenshots/lab-maze-solved.png" alt="迷宫通关画面"><div class="caption">修复后：两路光束连贯，第二关通关</div></div>
+  <div><img src="img/lab-maze-solved.jpg" alt="迷宫通关画面"><div class="caption">修复后：两路光束连贯，第二关通关</div></div>
   <div class="bar"></div>
 </section>
 
@@ -96,7 +96,7 @@
     <p class="bad">通关实测里放下半波片后角度一直是 0°。元件放上去了，但 <span class="code">placeAt</span> 没设置 <span class="code">dragging=true</span>，后续 <span class="code">pointermove</span> 全被忽略。</p>
     <p class="good">放下元件时直接进入拖动状态，一次手势摆好并旋转。重跑实测：半波片转到 22.5°，上下两路都是 0.25。</p>
   </div>
-  <div><img src="../screenshots/lab-maze-solved.png" alt="半波片22.5度两路均衡"><div class="caption">修复后：一次手势放到位并旋转</div></div>
+  <div><img src="img/lab-maze-solved.jpg" alt="半波片22.5度两路均衡"><div class="caption">修复后：一次手势放到位并旋转</div></div>
   <div class="bar"></div>
 </section>
 
@@ -107,7 +107,7 @@
     <p class="bad">解谜第一关在 0° 和 90° 之间插一片 0° 偏振片，读数还是 0——这个角度什么都没改变，玩家以为点击无效。</p>
     <p class="good">先试 22.5°，读数只有 0.063；改成 35°，读数约 0.11，看得见变化又留了调整空间。物理没让步，默认角度改了而已。</p>
   </div>
-  <div><img src="../screenshots/lab-paradox-solved.png" alt="解谜第一关破解"><div class="caption">修复后：插片立刻有读数，转到 45° 破解</div></div>
+  <div><img src="img/lab-paradox-solved.jpg" alt="解谜第一关破解"><div class="caption">修复后：插片立刻有读数，转到 45° 破解</div></div>
   <div class="bar"></div>
 </section>
 
